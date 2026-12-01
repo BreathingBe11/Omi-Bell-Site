@@ -258,7 +258,7 @@ ${ta('reflection_prompt', 'Reflection question', d.reflection_prompt, 2, `Versio
 ${ta('action_body', 'Practical action', d.action_body, 4)}
 <div class="field"><label for="tool_id">Interactive tool (from the Omi Toolkit)</label><select id="tool_id"><option value="">None</option>
 ${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
-<p class="help">Shows a Get started card in this day’s Business Action Toolkit. Each member’s answers save to their account, and you can read them on their member card.</p></div>
+<p class="help">Shows a Get started card in this day’s Small Doable Actions. Each member’s answers save to their account, and you can read them on their member card.</p></div>
 <div class="field"><label for="practice">Guided practice</label><select id="practice"><option value="">None</option>
 ${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"${practice && practice.resource_id === r.id ? ' selected' : ''}>${esc(r.title)} (${r.status})</option>`).join('')}</select></div>
 <fieldset class="field" style="border:0;padding:0"><legend class="label">Templates & supporting resources</legend>
@@ -640,7 +640,7 @@ ${c.status ? '<button type="button" class="linklike" data-reset>Revert to defaul
         if (d.state !== 'available') return `<p><strong>Day ${d.day_number}</strong>: members see ${d.state === 'locked' ? `a locked preview (“${esc(d.title || 'Preview coming soon')}”), unlocking ${esc(dt(d.unlock_at))}` : '“This day’s content is being prepared.”'}.</p>`;
         return `<p class="eyebrow">Day ${d.day_number} · ${esc(d.date)}${d.pillar_label ? ` · ${esc(d.pillar_label)}` : ''}</p><h2 style="margin-top:0">${esc(d.title)}</h2>${d.purpose ? `<p class="muted">${esc(d.purpose)}</p>` : ''}
 ${d.content ? SO.paras(d.content) : ''}<h3>Guided Audio</h3><p>${d.practice ? esc(d.practice.title) : '<em>No published audio</em>'}</p>
-<h3>Leadership Journal Prompt</h3><p class="question">${esc(d.reflection_prompt || '')}</p><h3>Business Action Toolkit</h3>${SO.paras(d.action_body || '')}
+<h3>Leadership Journal Prompt</h3><p class="question">${esc(d.reflection_prompt || '')}</p><h3>Small Doable Actions</h3><p class="muted">You’re busy running a business. Here’s one simple thing you can do today.</p>${SO.paras(d.action_body || '')}
 ${d.tool ? toolPreview(d, r) : ''}
 ${d.templates.length ? `<p>Templates: ${d.templates.map(t => esc(t.title)).join(', ')}</p>` : ''}${d.call ? `<p>Call banner: ${esc(dt(d.call.starts_at))}</p>` : ''}`;
       };
