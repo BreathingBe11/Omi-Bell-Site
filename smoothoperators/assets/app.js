@@ -2072,9 +2072,13 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     const params = new URLSearchParams(location.search);
     let p = readPreview();
     if (params.get('preview') === '1') {
-      p = p || { at: null };
+      // ?at= opens Member view on a given moment (e.g. from the admin day preview).
+      const at = params.get('at');
+      const atOk = at && !Number.isNaN(new Date(at).getTime());
+      p = atOk ? { at: new Date(at).toISOString() } : (p || { at: null });
       savePreview(p);
       params.delete('preview');
+      params.delete('at');
       history.replaceState({}, '', location.pathname + (params.toString() ? `?${params}` : '') + location.hash);
     }
     if (!p) return;

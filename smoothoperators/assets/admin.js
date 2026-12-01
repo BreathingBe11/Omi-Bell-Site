@@ -641,8 +641,13 @@ ${c.status ? '<button type="button" class="linklike" data-reset>Revert to defaul
         return `<p class="eyebrow">Day ${d.day_number} · ${esc(d.date)}${d.pillar_label ? ` · ${esc(d.pillar_label)}` : ''}</p><h2 style="margin-top:0">${esc(d.title)}</h2>${d.purpose ? `<p class="muted">${esc(d.purpose)}</p>` : ''}
 ${d.content ? SO.paras(d.content) : ''}<h3>Guided Audio</h3><p>${d.practice ? esc(d.practice.title) : '<em>No published audio</em>'}</p>
 <h3>Leadership Journal Prompt</h3><p class="question">${esc(d.reflection_prompt || '')}</p><h3>Business Action Toolkit</h3>${SO.paras(d.action_body || '')}
+${d.tool ? toolPreview(d, r) : ''}
 ${d.templates.length ? `<p>Templates: ${d.templates.map(t => esc(t.title)).join(', ')}</p>` : ''}${d.call ? `<p>Call banner: ${esc(dt(d.call.starts_at))}</p>` : ''}`;
       };
+      // The day's interactive tool, with a way to try it exactly as members will (nothing is saved).
+      const toolPreview = (d, r) => `<div class="card tool-card"><div><p class="tool-card-kicker">Interactive tool</p><h3>${esc(d.tool.title)}</h3><p>${esc(d.tool.summary || '')}</p>
+<p class="small muted">Members see a Get started button here.${r.draft_preview ? ' Publish this day to try the tool in Member view.' : ''}</p></div>
+${r.draft_preview ? '' : `<a class="btn btn-primary btn-sm" href="/smoothoperators/app/day/${d.day_number}/tool?preview=1&amp;at=${encodeURIComponent(r.at)}">Try it in Member view</a>`}</div>`;
       if (r.view === 'day') return `<div class="card">${head}${r.draft_preview ? '<p class="notice notice-warn">Showing draft content. Members can’t see this yet.</p>' : ''}${dayHtml(r.day)}</div>`;
       const hm = r.home;
       const label = { pre_intros: 'Welcome + countdown; introductions teaser (no button)', intros_open: 'Welcome + countdown; “Introduce Yourself”', live: `Today = Day ${hm.current_day}`, complete: '“Keep what you’ve built in motion.” completion view' }[hm.phase];

@@ -120,3 +120,19 @@ test('member view: admin sees the member platform read-only, on any date', async
   await page.goto(`${base()}/smoothoperators/app`);
   await expect(page.getByRole('region', { name: 'Member view' })).toHaveCount(0);
 });
+
+test('day preview shows the interactive tool and opens it in member view on that date', async ({ page }) => {
+  const sql = require('postgres')(process.env.SO_DATABASE_URL, { max: 1, onnotice: () => {} });
+  await sql`update so_cohorts set start_date = '2027-01-04', unlock_time = '00:00' where is_default`;
+  await sql`update so_days set status = 'published', is_sample = false, preview_published = true, published_at = now(), tool_id = 'operations-audit' where day_number = 1`;
+  await sql.end();
+  await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);
+  await page.goto(`${base()}/smoothoperators/admin#program/preview/day-1`);
+  const card = page.locator('#out .tool-card');
+  await expect(card.getByRole('heading', { name: 'Operations Audit' })).toBeVisible();
+  await card.getByRole('link', { name: 'Try it in Member view' }).click();
+  await expect(page.getByRole('region', { name: 'Member view' })).toBeVisible();
+  await expect(page).toHaveURL(/\/smoothoperators\/app\/day\/1\/tool$/);
+  await expect(page.getByRole('heading', { name: 'Operations Checklist' })).toBeVisible();
+  await expect(page.locator('#pv-at')).toHaveValue(/^2027-01-0[34]T/);
+});
