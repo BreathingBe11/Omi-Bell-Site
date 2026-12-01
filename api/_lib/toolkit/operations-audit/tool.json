@@ -1,0 +1,16 @@
+{
+  "id": "operations-audit",
+  "title": "Operations Audit",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": { "1": "definition.v1.json" },
+  "parts": ["Operations Checklist", "Clarity Check"],
+  "result": "Operator Profile",
+  "contexts": ["reset", "standalone"],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  }
+}

@@ -2,7 +2,7 @@
    Routes (under /smoothoperators):
      /login, /login/help, /checkout, /checkout/success,
      /app, /app/calendar, /app/library, /app/journal, /app/calls-help,
-     /app/day/:n, /app/resource/:id, /app/introductions, /app/introductions/edit, /app/account */
+     /app/day/:n, /app/day/:n/tool, /app/resource/:id, /app/introductions, /app/introductions/edit, /app/account */
 (function () {
   'use strict';
   const SO = window.SO;
@@ -98,6 +98,7 @@
     [/^\/app\/journal\/(new|[0-9a-f-]{36})$/, viewNote, { shell: true, nav: '/app/journal' }],
     [/^\/app\/calls-help$/, viewCalls, { shell: true, nav: '/app/calls-help' }],
     [/^\/app\/day\/(\d{1,2})$/, viewDay, { shell: true, nav: '/app/calendar' }],
+    [/^\/app\/day\/(\d{1,2})\/tool$/, viewTool, { shell: true, nav: '/app/calendar' }],
     [/^\/app\/resource\/([0-9a-f-]{36})$/, viewResource, { shell: true, nav: '/app/library' }],
     [/^\/app\/introductions$/, viewIntroductions, { shell: true, nav: null }],
     [/^\/app\/introductions\/edit$/, viewIntroEdit, { shell: true, nav: null }],
@@ -1122,6 +1123,7 @@ ${content}
   <p class="step-hint">About 20–40 minutes to apply today’s work to your business. Some days take up to an hour; lighter days about 20 minutes.</p>
   ${day.action_title && day.action_title !== 'Today’s action' ? `<h3 style="font-family:var(--sans);font-size:1.1rem;font-weight:500">${esc(day.action_title)}</h3>` : ''}
   <div class="content-body">${SO.paras(day.action_body || '')}</div>
+  ${day.tool ? toolCard(day.tool, day.day_number) : ''}
   ${templates}
   ${day.week_assignment ? `<p class="small muted" style="margin-top:1rem"><strong>This week:</strong> ${esc(day.week_assignment)} Today’s work feeds into it.</p>` : ''}
 </section>
@@ -1133,6 +1135,41 @@ ${content}
     completeToggle(q('#complete-box', main), day);
     wireJoin(main);
     wireResourceButtons(main);
+  }
+
+  // ------------------------------------------------------- toolkit tools
+  // Card for a day's interactive tool: on Today, the day page and the Library.
+  function toolCard(t, dayNumber, { showDay = false } = {}) {
+    const href = `${B}/app/day/${dayNumber}/tool`;
+    const status = t.status === 'completed' ? `Completed${t.profile ? ` · ${esc(t.profile)}` : ''}`
+      : t.status === 'in_progress' ? `${t.answered} of ${t.total} answered` : 'Not started';
+    const cta = t.status === 'completed' ? 'View my results' : t.status === 'in_progress' ? 'Continue' : 'Get started';
+    return `<div class="card tool-card"><div><p class="tool-card-kicker">${showDay ? `Day ${dayNumber} · ` : ''}Interactive tool</p>
+<h3>${esc(t.title)}</h3><p>${esc(t.summary || '')}</p><p class="small muted">${status}</p></div>
+<a class="btn ${t.status === 'completed' ? 'btn-secondary' : 'btn-primary'}" href="${href}">${cta}<span class="sr-only">: ${esc(t.title)}</span></a></div>`;
+  }
+
+  // The Tool Player: one page per day's tool. The day is the assignment, so
+  // Today, the calendar and the Library all open the same saved work.
+  async function viewTool(main, [n]) {
+    const r = await SO.api('GET', `day/${n}/tool`);
+    const tool = window.OmiToolkit && window.OmiToolkit.tools[r.definition.id];
+    if (!tool) throw new SO.ApiError(500, 'tool_missing', 'This tool couldn’t load. Refresh the page to try again.');
+    main.innerHTML = `<a class="back-link" href="${B}/app/day/${r.day_number}">Back to Day ${r.day_number}</a>
+<p class="eyebrow">Day ${r.day_number} · Business Action Toolkit</p>
+<h1 class="tool-h1">${esc(r.definition.title)}</h1>
+<div id="tool-root"></div>`;
+    const base = `day/${r.day_number}/tool`;
+    const adapter = {
+      load: async () => r.state,
+      save: answers => SO.api('PUT', base, { answers }),
+      completeSection: (id, answers) => SO.api('POST', `${base}/sections/${id}/complete`, { answers }),
+      submit: answers => SO.api('POST', `${base}/submit`, { answers }),
+      setFocus: focus => SO.api('PUT', `${base}/focus`, { focus_gap: focus }),
+    };
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, timeZone: SO.viewerTz() });
+    onCleanup(() => ctl.destroy());
+    return `Day ${r.day_number}: ${r.definition.title}`;
   }
 
   function resourceRow(r) {
@@ -1339,6 +1376,7 @@ ${content}
         const inner = `<span class="day-card-top"><span>Day ${d.day_number} · ${esc(SO.fmtCohortDate(d.date, { weekday: 'short', year: undefined }))}</span><span class="pill ${cls}">${today ? 'Today' : txt}</span></span>
 <span class="day-card-title">${esc(d.title || 'Preview coming soon')}</span>
 ${d.preview_summary ? `<span class="day-card-sum">${esc(d.preview_summary)}</span>` : ''}
+${d.tool_title ? `<span class="day-card-tool">Tool · ${esc(d.tool_title)}</span>` : ''}
 ${d.status === 'upcoming' ? `<span class="day-card-sum">Unlocks ${esc(new Date(d.unlock_at).toLocaleDateString('en-US', { timeZone: tz, month: 'short', day: 'numeric' }))}</span>` : ''}`;
         const clickable = ['available', 'in_progress', 'complete'].includes(d.status);
         return `<li>${clickable
@@ -1369,9 +1407,11 @@ ${d.status === 'upcoming' ? `<span class="day-card-sum">Unlocks ${esc(new Date(d
   }
 
   async function viewLibrary(main, _p, query) {
-    const lib = await SO.api('GET', 'library');
+    const [lib, mine] = await Promise.all([SO.api('GET', 'library'), SO.api('GET', 'tools').catch(() => ({ tools: [] }))]);
     let tab = query.tab === 'practices' ? 'practices' : 'templates';
     main.innerHTML = `<div class="page-head"><h1>Library</h1><p>Every template and practice released so far, in one place.</p></div>
+${mine.tools.length ? `<section class="my-tools" aria-labelledby="my-tools-h"><h2 id="my-tools-h">My Tools</h2>
+<div class="tool-cards">${mine.tools.map(t => toolCard(t, t.day_number, { showDay: true })).join('')}</div></section>` : ''}
 <div id="tabs"></div>
 <div class="field"><label for="lib-search" class="sr-only">Search the library</label><input id="lib-search" type="search" placeholder="Search released resources"></div>
 <div id="panel" role="tabpanel" tabindex="0"></div>`;

@@ -1,0 +1,144 @@
+{
+  "id": "operations-audit",
+  "schema_version": 1,
+  "version": 1,
+  "title": "Operations Audit",
+  "summary": "See what your business has in place and how clearly it runs, then get your Operator Profile.",
+  "definition_text": "A Smooth Operator knows what matters, how the work gets done, and who owns the next move.",
+  "sections": [
+    {
+      "id": "checklist",
+      "type": "checklist",
+      "step": "1 of 2",
+      "title": "Operations Checklist",
+      "instructions": "Think about what your business has in place today. Choose Yes if it meets the description, Partly if it’s incomplete or covers only some of the business, and No if it doesn’t exist yet.",
+      "options": [
+        { "id": "yes", "label": "Yes", "points": 2 },
+        { "id": "partly", "label": "Partly", "points": 1 },
+        { "id": "no", "label": "No", "points": 0 },
+        { "id": "not_applicable_yet", "label": "Not applicable yet", "points": null, "only_when_allowed": true }
+      ],
+      "areas": [
+        { "id": "direction", "title": "Direction", "items": [
+          { "id": "mission", "label": "Mission", "question": "Do you have a written mission that says why your business exists and whom it serves?" },
+          { "id": "vision", "label": "Vision", "question": "Do you have a written vision that describes what you’re working toward?" },
+          { "id": "core_values", "label": "Core values", "question": "Do you have written core values that you can share with people who work with you?" },
+          { "id": "current_priority", "label": "Current priority", "question": "Do you have your current top business priority written down?" }
+        ] },
+        { "id": "roles_ownership", "title": "Roles and ownership", "items": [
+          { "id": "role_map", "label": "Role map", "question": "Do you have an org chart or role map showing who owns the main areas of the business, even if one person fills several roles?" },
+          { "id": "current_role_descriptions", "label": "Current role descriptions", "question": "Do you have written job or role descriptions covering every current role, including your own and any recurring contractor roles?" },
+          { "id": "planned_role_descriptions", "label": "Planned role descriptions", "question": "Do you have draft job descriptions for roles you’re actively planning to hire for?", "not_applicable": { "allowed": true, "hint": "I don’t have any planned hires." } }
+        ] },
+        { "id": "people_routines", "title": "People and routines", "items": [
+          { "id": "onboarding", "label": "Onboarding", "question": "Do you have a defined onboarding process someone can follow when they start working with you?", "not_applicable": { "allowed": true, "hint": "I work alone and have no plans to bring anyone on." } },
+          { "id": "review_cadence", "label": "Review cadence", "question": "Do you have a recurring time to review priorities and make decisions, on your own or with your team?" }
+        ] },
+        { "id": "how_work_gets_done", "title": "How work gets done", "items": [
+          { "id": "written_sops", "label": "Written SOPs", "question": "Do you have written SOPs for the most important recurring work in your business?" },
+          { "id": "sop_access", "label": "SOP access", "question": "Are your written SOPs stored where the people doing the work can find them?",
+            "condition": { "depends_on": "written_sops", "show_when": ["yes", "partly"], "exclude_when": ["no"],
+              "pending_note": "Answer the written SOPs question first.",
+              "excluded_note": "Skipped: you don’t have written SOPs yet.",
+              "print_note": "Skip this question if you answered No to written SOPs." } }
+        ] },
+        { "id": "progress_tracking", "title": "How progress is tracked", "items": [
+          { "id": "defined_metrics", "label": "Defined metrics", "question": "Have you defined which numbers you use to track how the business is doing?" },
+          { "id": "reviewed_scorecard", "label": "Reviewed scorecard", "question": "Do you have a scorecard or dashboard that someone reviews regularly?" }
+        ] }
+      ],
+      "tally_instructions": "Score each answer: Yes = 2, Partly = 1, No = 0. Leave out anything marked Not applicable yet and any skipped question. Points possible = 2 × the number of questions you scored. For each area, count how many are in place (Yes), partial (Partly) and missing (No)."
+    },
+    {
+      "id": "clarity",
+      "type": "clarity",
+      "step": "2 of 2",
+      "title": "Clarity Check",
+      "instructions": "Pick the answer that best describes how your business actually operated over the last 30 days. If you work solo, answer based on how you make decisions and carry out the work yourself.",
+      "questions": [
+        { "id": "purpose", "label": "Purpose", "question": "When you decide which work to take on, how does your purpose guide you?", "options": [
+          { "id": "a", "points": 1, "text": "I decide case by case based on what’s in front of me." },
+          { "id": "b", "points": 2, "text": "I can explain why the business exists, but I use that purpose inconsistently when deciding what to take on." },
+          { "id": "c", "points": 3, "text": "I can name a recent opportunity I accepted, shaped, or passed on because of what the business is here to do." }
+        ] },
+        { "id": "behavior", "label": "Behavior", "question": "When something goes wrong with a customer or teammate, how do you know what to do?", "options": [
+          { "id": "a", "points": 1, "text": "We figure it out in the moment." },
+          { "id": "b", "points": 2, "text": "I know what I expect, but I usually have to explain it or step in." },
+          { "id": "c", "points": 3, "text": "We have a clear expectation for how to respond, and I can point to a recent situation where we followed it." }
+        ] },
+        { "id": "business_model", "label": "Business model", "question": "If someone asked how your business makes money, how clearly could you explain it?", "options": [
+          { "id": "a", "points": 1, "text": "My answer would depend on which project or customer came to mind." },
+          { "id": "b", "points": 2, "text": "I can name what we sell, but I’d have to think through who usually buys it, how we deliver it, or where most revenue comes from." },
+          { "id": "c", "points": 3, "text": "I can explain what customers pay for, who buys it, how we deliver it, and which offers drive revenue." }
+        ] },
+        { "id": "strategy", "label": "Strategy", "question": "When a new opportunity shows up, how do you decide whether to pursue it?", "options": [
+          { "id": "a", "points": 1, "text": "I decide mainly based on what the opportunity offers in the moment." },
+          { "id": "b", "points": 2, "text": "I have a general direction, but I sometimes say yes before checking whether it fits." },
+          { "id": "c", "points": 3, "text": "I use clear criteria, and I can name a recent decision those criteria shaped." }
+        ] },
+        { "id": "priorities", "label": "Priorities", "question": "When multiple things are competing for attention, what gets the time?", "options": [
+          { "id": "a", "points": 1, "text": "Whatever is loudest or most urgent usually wins." },
+          { "id": "b", "points": 2, "text": "I know the top priority, but it often gets bumped." },
+          { "id": "c", "points": 3, "text": "I can name the top priority and show where it got time, attention, or resources." }
+        ] },
+        { "id": "ownership", "label": "Ownership", "question": "When recurring work or a decision comes up, how clear is it who handles it?", "options": [
+          { "id": "a", "points": 1, "text": "I work out who handles it when it comes up." },
+          { "id": "b", "points": 2, "text": "We usually know who does the work, but approvals or decisions still get fuzzy." },
+          { "id": "c", "points": 3, "text": "It’s clear who owns the work, who can make the call, and when to involve someone else. If I’m solo, I know which responsibilities I’m handling and when." }
+        ] }
+      ]
+    }
+  ],
+  "profiles": [
+    { "id": "hands_on_operator", "name": "Hands-On Operator", "min": 6, "max": 9,
+      "description": "You’re keeping the business moving. A lot of the answers still live with you. The Reset will help you turn the decisions you keep making into clear expectations you can use again and share when you need to." },
+    { "id": "building_operator", "name": "Building Operator", "min": 10, "max": 14,
+      "description": "Some parts of the business already have a clear way of working. Other parts still depend on you to explain, decide, or follow up. The Reset will help you build on what’s working and close the gaps that keep pulling you back in." },
+    { "id": "smooth_operator", "name": "Smooth Operator", "min": 15, "max": 18,
+      "description": "You have a clear way of running much of the business. The Reset will help you capture what works, strengthen the areas that still depend on you, and make it easier to carry those standards forward as you grow." }
+  ],
+  "flags": {
+    "checklist": { "high": ["no"], "low": ["partly"] },
+    "clarity": { "high_points": [1], "low_points": [2] }
+  },
+  "recommendations": {
+    "default_context": "standalone",
+    "contexts": {
+      "reset": {
+        "heading": "What You’ll Build in the Reset",
+        "intro": "Based on your answers, here’s where the Reset will help most.",
+        "max": 3,
+        "groups": [
+          { "id": "business_architecture", "order": 1, "label": "Week 1 · Business Architecture Blueprint",
+            "items": ["checklist.mission", "checklist.vision", "checklist.core_values", "checklist.current_priority", "clarity.purpose", "clarity.behavior", "clarity.business_model", "clarity.strategy", "clarity.priorities"] },
+          { "id": "roles", "order": 2, "label": "Week 1 · Role map and role descriptions",
+            "items": ["checklist.role_map", "checklist.current_role_descriptions", "checklist.planned_role_descriptions", "clarity.ownership"] },
+          { "id": "operating_systems", "order": 3, "label": "Week 2 · Operating systems and tools",
+            "items": ["checklist.onboarding", "checklist.review_cadence", "checklist.written_sops", "checklist.sop_access"] },
+          { "id": "scorecard", "order": 4, "label": "Week 3 · Business scorecard",
+            "items": ["checklist.defined_metrics", "checklist.reviewed_scorecard"] }
+        ]
+      },
+      "standalone": {
+        "heading": "Where to Focus",
+        "intro": "Based on your answers, these are the areas to strengthen first.",
+        "max": 3,
+        "profile_descriptions": {
+          "hands_on_operator": "You’re keeping the business moving. A lot of the answers still live with you. Your next step is turning the decisions you keep making into clear expectations you can use again and share when you need to.",
+          "building_operator": "Some parts of the business already have a clear way of working. Other parts still depend on you to explain, decide, or follow up. Your next step is building on what’s working and closing the gaps that keep pulling you back in.",
+          "smooth_operator": "You have a clear way of running much of the business. Your next step is capturing what works, strengthening the areas that still depend on you, and making it easier to carry those standards forward as you grow."
+        },
+        "groups": [
+          { "id": "business_architecture", "order": 1, "label": "Direction and decision-making",
+            "items": ["checklist.mission", "checklist.vision", "checklist.core_values", "checklist.current_priority", "clarity.purpose", "clarity.behavior", "clarity.business_model", "clarity.strategy", "clarity.priorities"] },
+          { "id": "roles", "order": 2, "label": "Roles and ownership",
+            "items": ["checklist.role_map", "checklist.current_role_descriptions", "checklist.planned_role_descriptions", "clarity.ownership"] },
+          { "id": "operating_systems", "order": 3, "label": "Operating systems and routines",
+            "items": ["checklist.onboarding", "checklist.review_cadence", "checklist.written_sops", "checklist.sop_access"] },
+          { "id": "scorecard", "order": 4, "label": "Tracking progress",
+            "items": ["checklist.defined_metrics", "checklist.reviewed_scorecard"] }
+        ]
+      }
+    }
+  }
+}

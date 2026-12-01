@@ -1,0 +1,9 @@
+{
+  "source": "github.com/BreathingBe11/omi-toolkit",
+  "tools": {
+    "operations-audit": {
+      "current_version": 1,
+      "toolkit_commit": "4889e1a"
+    }
+  }
+}

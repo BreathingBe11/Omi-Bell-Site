@@ -1,0 +1,211 @@
+'use strict';
+// Interactive toolkit tools (e.g. the Operations Audit) on cohort days.
+// The day is the assignment: each member gets one saved response per day's
+// tool, which resumes from Today, the calendar or the Library. The server
+// re-checks every answer and calculates results from the saved option IDs
+// and the definition version the member started on.
+
+const C = require('./core');
+const H = require('./http');
+const toolkit = require('../toolkit');
+const { requireUser, ensureProfile, requireAdmin } = require('./identity');
+const member = require('./member');
+
+const { HttpError } = H;
+const routes = {};
+const CONTEXT = 'reset'; // Smooth Operators is the Reset: recommendations name its deliverables.
+
+async function memberDay(sql, req, now, n) {
+  const user = await requireUser(req);
+  await ensureProfile(sql, user);
+  const ctx = await C.memberContext(sql, user, now);
+  const day = await member.dayByNumber(sql, ctx.cohort, n);
+  const state = C.dayState(ctx.cohort, day, now);
+  if (state === 'locked') throw new HttpError(403, 'day_locked', 'This day has not unlocked yet.');
+  if (state === 'preparing') throw new HttpError(403, 'day_preparing', 'This day’s content is being prepared.');
+  const tool = day.tool_id ? toolkit.get(day.tool_id) : null;
+  if (!tool) throw new HttpError(404, 'no_tool', 'This day doesn’t have an interactive tool.');
+  return { user, cohort: ctx.cohort, day, tool };
+}
+
+function stateOut(row, tool) {
+  if (!row) {
+    return { assignment_id: null, tool_id: tool.id, tool_version: tool.current_version, status: 'not_started',
+      answers: { checklist: {}, clarity: {} }, section_completed_at: {}, submitted_at: null, results: null, focus_gap: null };
+  }
+  return { assignment_id: row.id, tool_id: row.tool_id, tool_version: row.tool_version, status: row.status, answers: row.answers,
+    section_completed_at: row.section_completed_at || {}, submitted_at: row.submitted_at, results: row.results, focus_gap: row.focus_gap,
+    updated_at: row.updated_at };
+}
+
+// Short summary for cards on Today, the day page, the calendar and the Library.
+function cardOut(row, tool, def) {
+  const E = tool.engine;
+  const answers = row ? E.normalize(def, row.answers) : { checklist: {}, clarity: {} };
+  const items = E.checklistItems(def).filter(i => E.itemState(def, answers, i) === 'open').length + E.clarityQuestions(def).length;
+  const answered = Object.keys(answers.checklist).length + Object.keys(answers.clarity).length;
+  return { id: tool.id, title: def.title, summary: def.summary || '', status: row ? row.status : 'not_started',
+    answered, total: items, submitted_at: row ? row.submitted_at : null,
+    profile: row && row.results && row.results.profile ? row.results.profile.name : null };
+}
+
+async function loadRow(sql, a, { lock = false } = {}) {
+  const q = sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+                and day_id = ${a.day.id} and tool_id = ${a.tool.id}`;
+  return (await (lock ? sql`${q} for update` : q))[0] || null;
+}
+
+// Creates the assignment on first save, pinned to the current definition version.
+async function ensureRow(tx, a) {
+  await tx`insert into so_tool_assignments (user_id, cohort_id, day_id, tool_id, tool_version, context)
+           values (${a.user.id}, ${a.cohort.id}, ${a.day.id}, ${a.tool.id}, ${a.tool.current_version}, ${CONTEXT})
+           on conflict (user_id, cohort_id, day_id, tool_id) do nothing`;
+  return loadRow(tx, a, { lock: true });
+}
+
+function defFor(tool, version) {
+  const def = toolkit.definition(tool.id, version);
+  if (!def) throw new HttpError(500, 'tool_version_missing', 'This tool version is no longer available.');
+  return def;
+}
+
+function answersFrom(req) {
+  const b = H.body(req);
+  if (!b || typeof b.answers !== 'object' || b.answers === null || Array.isArray(b.answers)) throw new HttpError(400, 'invalid_input', 'Answers are required.');
+  if (JSON.stringify(b.answers).length > 20000) throw new HttpError(400, 'too_long', 'That’s more than this tool accepts.');
+  return b.answers;
+}
+
+// ------------------------------------------------------------------ member
+routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const row = req.soPreview ? null : await loadRow(sql, a);
+  const def = defFor(a.tool, row ? row.tool_version : a.tool.current_version);
+  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, state: stateOut(row, a.tool) };
+};
+
+// Autosave: every selection. Ignored once submitted (the submitted audit is final).
+routes['PUT day/:n/tool'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const raw = answersFrom(req);
+  await H.rateLimit(sql, `tool:${a.user.id}`, 900, 600);
+  const row = await sql.begin(async tx => {
+    const r = await ensureRow(tx, a);
+    if (r.submitted_at) return r;
+    const E = a.tool.engine;
+    const answers = E.normalize(defFor(a.tool, r.tool_version), raw);
+    return (await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${E.deriveStatus(answers, null)}, updated_at = now()
+                     where id = ${r.id} returning *`)[0];
+  });
+  return stateOut(row, a.tool);
+};
+
+routes['POST day/:n/tool/sections/:section/complete'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const section = H.oneOf(params.section, ['checklist', 'clarity'], 'Section');
+  const raw = answersFrom(req);
+  const row = await sql.begin(async tx => {
+    const r = await ensureRow(tx, a);
+    if (r.submitted_at) return r;
+    const E = a.tool.engine;
+    const def = defFor(a.tool, r.tool_version);
+    const answers = E.normalize(def, raw);
+    const v = E.validateSection(def, answers, section);
+    await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${E.deriveStatus(answers, null)}, updated_at = now() where id = ${r.id}`;
+    if (!v.complete) throw new HttpError(400, 'incomplete', 'Some questions still need an answer.', { section, missing: v.missing });
+    const done = Object.assign({}, r.section_completed_at, { [section]: (r.section_completed_at || {})[section] || now.toISOString() });
+    return (await tx`update so_tool_assignments set section_completed_at = ${tx.json(done)}, updated_at = now() where id = ${r.id} returning *`)[0];
+  });
+  return stateOut(row, a.tool);
+};
+
+// Final submission. Safe to retry: once submitted, the saved result comes back unchanged.
+routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const raw = answersFrom(req);
+  const row = await sql.begin(async tx => {
+    const r = await ensureRow(tx, a);
+    if (r.submitted_at) return r;
+    const E = a.tool.engine;
+    const def = defFor(a.tool, r.tool_version);
+    const answers = E.normalize(def, raw);
+    await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${E.deriveStatus(answers, null)}, updated_at = now() where id = ${r.id}`;
+    for (const section of ['checklist', 'clarity']) {
+      const v = E.validateSection(def, answers, section);
+      if (!v.complete) throw new HttpError(400, 'incomplete', 'Some questions still need an answer.', { section, missing: v.missing });
+    }
+    const at = now.toISOString();
+    const done = { checklist: (r.section_completed_at || {}).checklist || at, clarity: (r.section_completed_at || {}).clarity || at };
+    const results = E.computeResults(def, answers, r.context);
+    return (await tx`update so_tool_assignments set section_completed_at = ${tx.json(done)}, submitted_at = ${now}, status = 'completed',
+                     results = ${tx.json(results)}, updated_at = now() where id = ${r.id} returning *`)[0];
+  });
+  C.recordEvent(sql, 'tool_submitted', { userId: a.user.id, cohortId: a.cohort.id, dayNumber: a.day.day_number });
+  return stateOut(row, a.tool);
+};
+
+// Optional focus gap, chosen from the member's flagged items after submission.
+routes['PUT day/:n/tool/focus'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const b = H.body(req);
+  const row = await loadRow(sql, a);
+  if (!row || !row.submitted_at) throw new HttpError(409, 'not_submitted', 'See your results first, then choose a focus.');
+  const def = defFor(a.tool, row.tool_version);
+  const focus = a.tool.engine.validFocus(def, row.answers, b.focus_gap === undefined ? null : b.focus_gap);
+  if (focus === false) throw new HttpError(400, 'invalid_focus', 'Choose one of the gaps flagged in your results.');
+  const out = (await sql`update so_tool_assignments set focus_gap = ${focus ? sql.json(focus) : null}, updated_at = now()
+                         where id = ${row.id} returning *`)[0];
+  return stateOut(out, a.tool);
+};
+
+// The member's tools across all unlocked days (Library → My Tools).
+routes['GET tools'] = async ({ sql, req, now }) => {
+  const user = await requireUser(req);
+  const ctx = await C.memberContext(sql, user, now);
+  const days = await sql`select * from so_days where cohort_id = ${ctx.cohort.id} and tool_id is not null order by day_number`;
+  const rows = req.soPreview ? [] : await sql`select * from so_tool_assignments where user_id = ${user.id} and cohort_id = ${ctx.cohort.id}`;
+  const out = [];
+  for (const d of days) {
+    if (C.dayState(ctx.cohort, d, now) !== 'available') continue;
+    const tool = toolkit.get(d.tool_id);
+    if (!tool) continue;
+    const row = rows.find(r => r.day_id === d.id && r.tool_id === tool.id) || null;
+    out.push({ day_number: d.day_number, day_title: d.title, ...cardOut(row, tool, defFor(tool, row ? row.tool_version : tool.current_version)) });
+  }
+  return { tools: out };
+};
+
+// Used by the day component and the calendar.
+async function dayToolCard(sql, cohort, day, userId) {
+  const tool = day.tool_id ? toolkit.get(day.tool_id) : null;
+  if (!tool) return null;
+  const row = userId ? (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohort.id}
+                                  and day_id = ${day.id} and tool_id = ${tool.id}`)[0] || null : null;
+  return cardOut(row, tool, defFor(tool, row ? row.tool_version : tool.current_version));
+}
+
+// ------------------------------------------------------------------- admin
+routes['GET admin/tools'] = async ({ sql, req }) => {
+  await requireAdmin(req, sql, 'view');
+  return { tools: toolkit.list() };
+};
+
+// Read-only responses for a member's admin profile, each with the definition version they used.
+routes['GET admin/members/:id/tools'] = async ({ sql, req, query, params }) => {
+  await requireAdmin(req, sql, 'view');
+  const userId = H.uuid(params.id, 'member');
+  const cohort = query.cohort && /^[0-9a-f-]{36}$/i.test(query.cohort)
+    ? (await sql`select * from so_cohorts where id = ${query.cohort}`)[0] || await C.loadCohort(sql) : await C.loadCohort(sql);
+  const rows = await sql`select a.*, d.day_number, d.title as day_title from so_tool_assignments a join so_days d on d.id = a.day_id
+                         where a.user_id = ${userId} and a.cohort_id = ${cohort.id} order by d.day_number, a.created_at`;
+  return {
+    timezone: cohort.timezone,
+    tools: rows.map(r => {
+      const tool = toolkit.get(r.tool_id);
+      return { day_number: r.day_number, day_title: r.day_title, title: tool ? defFor(tool, r.tool_version).title : r.tool_id,
+        definition: tool ? defFor(tool, r.tool_version) : null, context: r.context, response: stateOut(r, tool || { id: r.tool_id, current_version: r.tool_version }) };
+    }),
+  };
+};
+
+module.exports = { routes, dayToolCard, CONTEXT };

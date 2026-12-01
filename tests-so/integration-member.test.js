@@ -323,6 +323,7 @@ test('schedule changes show an impact preview, reset owner confirmation, and are
 
   const confirm = await admin('PUT', 'admin/cohort', { confirm_settings: true });
   assert.ok(confirm.body.cohort.settings_confirmed_at);
+  await h.setCohort({ price_cutoff_at: new Date('2026-12-01T08:00:00Z') });
   const change = await admin('PUT', 'admin/cohort', { price_cutoff_local: '2026-12-01T00:00', intro_price_cents: 99700 });
   assert.equal(change.status, 200);
   const unchanged = change.body.timing_changed.length === 0;

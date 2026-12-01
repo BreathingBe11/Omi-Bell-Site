@@ -10,6 +10,7 @@ const postgres = require('postgres');
 const { startMocks } = require('./mock-services');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const SALE_ENDS = new Date(Date.now() + 20 * 86400000);
 const ADMIN_URL = process.env.SO_TEST_PG_URL || 'postgres://postgres@127.0.0.1:54329/postgres';
 
 async function createDatabase() {
@@ -25,9 +26,10 @@ async function createDatabase() {
     do $$ begin create role authenticated; exception when duplicate_object then null; end $$;`);
   await sql.unsafe(fs.readFileSync(path.join(ROOT, 'supabase/smooth_operators.sql'), 'utf8'));
   await sql.unsafe(fs.readFileSync(path.join(ROOT, 'supabase/smooth_operators_seed.sql'), 'utf8'));
-  // Most tests assume the sale price is on until the cutoff. The sale-window
-  // tests set price_sale_starts_at themselves.
-  await sql`update so_cohorts set price_sale_starts_at = null`;
+  // Most tests assume the sale price is on: the sale runs from now until
+  // SALE_ENDS (20 days out), whatever today's date is. The sale-window tests
+  // set price_sale_starts_at and price_cutoff_at themselves.
+  await sql`update so_cohorts set price_sale_starts_at = null, price_cutoff_at = ${SALE_ENDS}`;
   return { name, url, sql };
 }
 
@@ -126,7 +128,7 @@ async function boot(extraEnv = {}) {
     await dropDatabase(db.name);
   }
 
-  return { appBase, db, sql: db.sql, mocks, api, buyer, FIT, adminToken, cohort, setCohort, setLiveDay, enroll, close, WEBHOOK_SECRET };
+  return { saleEnds: SALE_ENDS, appBase, db, sql: db.sql, mocks, api, buyer, FIT, adminToken, cohort, setCohort, setLiveDay, enroll, close, WEBHOOK_SECRET };
 }
 
 module.exports = { boot };

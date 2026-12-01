@@ -26,8 +26,9 @@ test('landing page shows dates, host, server price and test-mode label', async (
   assert.match(html, /January 4–24, 2027/);
   assert.match(html, /Omi Bell/);
   assert.match(html, /Join the Cohort — \$997/);
-  assert.match(html, /Black Friday–Cyber Monday sale: save \$1,502 through November 30\. Regular enrollment: \$2,499\./);
-  assert.match(html, /Sale price ends 11:59 p\.m\. PST on November 30, 2026 \(America\/Los_Angeles\)/);
+  // The sale end date follows the test cohort's cutoff (always in the future here).
+  assert.match(html, /Black Friday–Cyber Monday sale: save \$1,502 through [A-Z][a-z]+ \d{1,2}\. Regular enrollment: \$2,499\./);
+  assert.match(html, /Sale price ends \d{1,2}:\d{2} [ap]\.m\. P[SD]T on [A-Z][a-z]+ \d{1,2}, 20\d\d \(America\/Los_Angeles\)/);
   assert.match(html, /Test mode\./);
   assert.doesNotMatch(html, /Questions<\/h2>/, 'draft FAQs are not published');
 });
@@ -40,7 +41,7 @@ test('after the cutoff the landing page drops the expired offer', async () => {
     assert.doesNotMatch(html, /\$997/);
     assert.doesNotMatch(html, /Save \$/);
   } finally {
-    await h.setCohort({ price_cutoff_at: new Date('2026-12-01T08:00:00Z') });
+    await h.setCohort({ price_cutoff_at: h.saleEnds });
   }
 });
 
@@ -72,7 +73,7 @@ test('Black Friday–Cyber Monday: $2,499 before, $997 during (stale regular che
     assert.ok(c.price_sale_starts_local);
     assert.equal((await h.api('PUT', 'admin/cohort', { token: h.adminToken, body: { price_sale_starts_local: '2026-12-05T00:00', price_cutoff_local: '2026-12-01T00:00' } })).status, 400, 'sale must start before it ends');
   } finally {
-    await h.setCohort({ price_sale_starts_at: null, price_cutoff_at: new Date('2026-12-01T08:00:00Z') });
+    await h.setCohort({ price_sale_starts_at: null, price_cutoff_at: h.saleEnds });
   }
 });
 
@@ -129,7 +130,7 @@ test('intro quote is honoured until its own expiry, then new sessions use the re
   assert.equal(h.mocks.state.sessions.get(oldSessionId).status, 'expired');
   const rows = await h.sql`select status, price_tier from so_purchases where user_id = ${user.id} order by created_at`;
   assert.deepEqual(rows.map(r => `${r.status}:${r.price_tier}`), ['expired:intro', 'open:regular']);
-  await h.setCohort({ price_cutoff_at: new Date('2026-12-01T08:00:00Z') });
+  await h.setCohort({ price_cutoff_at: h.saleEnds });
 });
 
 test('success redirect alone never grants access; cancel never grants access', async () => {

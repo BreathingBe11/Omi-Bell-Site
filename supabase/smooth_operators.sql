@@ -661,6 +661,33 @@ create table if not exists so_inquiries (
 );
 create index if not exists so_inquiries_cohort_idx on so_inquiries (cohort_id, created_at desc);
 
+-- ------------------------------------------------------------ toolkit tools
+-- Interactive tools from the Omi Toolkit (e.g. the Operations Audit). A day can
+-- carry one tool; each member's work on it is one assignment. The tool's
+-- definition version is stored so a response is always read against the
+-- wording the member saw.
+alter table so_days add column if not exists tool_id text;
+
+create table if not exists so_tool_assignments (
+  id                    uuid primary key default gen_random_uuid(),
+  user_id               uuid not null references auth.users(id) on delete cascade,
+  cohort_id             uuid not null references so_cohorts(id) on delete cascade,
+  day_id                uuid not null references so_days(id) on delete cascade,
+  tool_id               text not null,
+  tool_version          int  not null,
+  context               text not null default 'reset',
+  answers               jsonb not null default '{}'::jsonb,
+  status                text not null default 'not_started' check (status in ('not_started', 'in_progress', 'completed')),
+  section_completed_at  jsonb not null default '{}'::jsonb,
+  submitted_at          timestamptz,
+  results               jsonb,
+  focus_gap             jsonb,
+  created_at            timestamptz not null default now(),
+  updated_at            timestamptz not null default now(),
+  unique (user_id, cohort_id, day_id, tool_id)
+);
+create index if not exists so_tool_assignments_user_idx on so_tool_assignments (user_id, cohort_id);
+
 -- --------------------------------------------------------------- security
 do $$
 declare t text;
@@ -672,7 +699,7 @@ begin
     'so_webhook_events','so_admin_audit_log','so_events','so_email_log','so_rate_limits','so_intakes',
     'so_intake_versions','so_review_decisions','so_refund_attempts','so_email_templates','so_email_template_versions',
     'so_email_outbox','so_support_threads','so_support_messages','so_admin_notes',
-    'so_journal_notes','so_announcements','so_refund_requests','so_leads','so_price_codes','so_inquiries']
+    'so_journal_notes','so_announcements','so_refund_requests','so_leads','so_price_codes','so_inquiries','so_tool_assignments']
   loop
     execute format('alter table %I enable row level security', t);
     if exists (select 1 from pg_roles where rolname = 'anon') then
