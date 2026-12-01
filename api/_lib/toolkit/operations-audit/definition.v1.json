@@ -13,39 +13,145 @@
       "title": "Operations Checklist",
       "instructions": "Think about what your business has in place today. Choose Yes if it meets the description, Partly if it’s incomplete or covers only some of the business, and No if it doesn’t exist yet.",
       "options": [
-        { "id": "yes", "label": "Yes", "points": 2 },
-        { "id": "partly", "label": "Partly", "points": 1 },
-        { "id": "no", "label": "No", "points": 0 },
-        { "id": "not_applicable_yet", "label": "Not applicable yet", "points": null, "only_when_allowed": true }
+        {
+          "id": "yes",
+          "label": "Yes",
+          "points": 2
+        },
+        {
+          "id": "partly",
+          "label": "Partly",
+          "points": 1
+        },
+        {
+          "id": "no",
+          "label": "No",
+          "points": 0
+        },
+        {
+          "id": "not_applicable_yet",
+          "label": "Not applicable yet",
+          "points": null,
+          "only_when_allowed": true
+        }
       ],
       "areas": [
-        { "id": "direction", "title": "Direction", "items": [
-          { "id": "mission", "label": "Mission", "question": "Do you have a written mission that says why your business exists and whom it serves?" },
-          { "id": "vision", "label": "Vision", "question": "Do you have a written vision that describes what you’re working toward?" },
-          { "id": "core_values", "label": "Core values", "question": "Do you have written core values that you can share with people who work with you?" },
-          { "id": "current_priority", "label": "Current priority", "question": "Do you have your current top business priority written down?" }
-        ] },
-        { "id": "roles_ownership", "title": "Roles and ownership", "items": [
-          { "id": "role_map", "label": "Role map", "question": "Do you have an org chart or role map showing who owns the main areas of the business, even if one person fills several roles?" },
-          { "id": "current_role_descriptions", "label": "Current role descriptions", "question": "Do you have written job or role descriptions covering every current role, including your own and any recurring contractor roles?" },
-          { "id": "planned_role_descriptions", "label": "Planned role descriptions", "question": "Do you have draft job descriptions for roles you’re actively planning to hire for?", "not_applicable": { "allowed": true, "hint": "I don’t have any planned hires." } }
-        ] },
-        { "id": "people_routines", "title": "People and routines", "items": [
-          { "id": "onboarding", "label": "Onboarding", "question": "Do you have a defined onboarding process someone can follow when they start working with you?", "not_applicable": { "allowed": true, "hint": "I work alone and have no plans to bring anyone on." } },
-          { "id": "review_cadence", "label": "Review cadence", "question": "Do you have a recurring time to review priorities and make decisions, on your own or with your team?" }
-        ] },
-        { "id": "how_work_gets_done", "title": "How work gets done", "items": [
-          { "id": "written_sops", "label": "Written SOPs", "question": "Do you have written SOPs for the most important recurring work in your business?" },
-          { "id": "sop_access", "label": "SOP access", "question": "Are your written SOPs stored where the people doing the work can find them?",
-            "condition": { "depends_on": "written_sops", "show_when": ["yes", "partly"], "exclude_when": ["no"],
-              "pending_note": "Answer the written SOPs question first.",
-              "excluded_note": "Skipped: you don’t have written SOPs yet.",
-              "print_note": "Skip this question if you answered No to written SOPs." } }
-        ] },
-        { "id": "progress_tracking", "title": "How progress is tracked", "items": [
-          { "id": "defined_metrics", "label": "Defined metrics", "question": "Have you defined which numbers you use to track how the business is doing?" },
-          { "id": "reviewed_scorecard", "label": "Reviewed scorecard", "question": "Do you have a scorecard or dashboard that someone reviews regularly?" }
-        ] }
+        {
+          "id": "direction",
+          "title": "Direction",
+          "items": [
+            {
+              "id": "mission",
+              "label": "Mission",
+              "question": "Do you have a written mission that says why your business exists and whom it serves?"
+            },
+            {
+              "id": "vision",
+              "label": "Vision",
+              "question": "Do you have a written vision that describes what you’re working toward?"
+            },
+            {
+              "id": "core_values",
+              "label": "Core values",
+              "question": "Do you have written core values that you can share with people who work with you?"
+            },
+            {
+              "id": "current_priority",
+              "label": "Current priority",
+              "question": "Do you have your current top business priority written down?"
+            }
+          ]
+        },
+        {
+          "id": "roles_ownership",
+          "title": "Roles and ownership",
+          "items": [
+            {
+              "id": "role_map",
+              "label": "Role map",
+              "question": "Do you have an org chart or role map showing who owns the main areas of the business, even if one person fills several roles?"
+            },
+            {
+              "id": "current_role_descriptions",
+              "label": "Current role descriptions",
+              "question": "Do you have written job or role descriptions covering every current role, including your own and any recurring contractor roles?"
+            },
+            {
+              "id": "planned_role_descriptions",
+              "label": "Planned role descriptions",
+              "question": "Do you have draft job descriptions for roles you’re actively planning to hire for?",
+              "not_applicable": {
+                "allowed": true,
+                "hint": "I don’t have any planned hires."
+              }
+            }
+          ]
+        },
+        {
+          "id": "people_routines",
+          "title": "People and routines",
+          "items": [
+            {
+              "id": "onboarding",
+              "label": "Onboarding",
+              "question": "Do you have a defined onboarding process someone can follow when they start working with you?",
+              "not_applicable": {
+                "allowed": true,
+                "hint": "I work alone and have no plans to bring anyone on."
+              }
+            },
+            {
+              "id": "review_cadence",
+              "label": "Review cadence",
+              "question": "Do you have a recurring time to review priorities and make decisions, on your own or with your team?"
+            }
+          ]
+        },
+        {
+          "id": "how_work_gets_done",
+          "title": "How work gets done",
+          "items": [
+            {
+              "id": "written_sops",
+              "label": "Written SOPs",
+              "question": "Do you have written SOPs for the most important recurring work in your business?"
+            },
+            {
+              "id": "sop_access",
+              "label": "SOP access",
+              "question": "Are your written SOPs stored where the people doing the work can find them?",
+              "condition": {
+                "depends_on": "written_sops",
+                "show_when": [
+                  "yes",
+                  "partly"
+                ],
+                "exclude_when": [
+                  "no"
+                ],
+                "pending_note": "Answer the written SOPs question first.",
+                "excluded_note": "Skipped: you don’t have written SOPs yet.",
+                "print_note": "Skip this question if you answered No to written SOPs."
+              }
+            }
+          ]
+        },
+        {
+          "id": "progress_tracking",
+          "title": "How progress is tracked",
+          "items": [
+            {
+              "id": "defined_metrics",
+              "label": "Defined metrics",
+              "question": "Have you defined which numbers you use to track how the business is doing?"
+            },
+            {
+              "id": "reviewed_scorecard",
+              "label": "Reviewed scorecard",
+              "question": "Do you have a scorecard or dashboard that someone reviews regularly?"
+            }
+          ]
+        }
       ],
       "tally_instructions": "Score each answer: Yes = 2, Partly = 1, No = 0. Leave out anything marked Not applicable yet and any skipped question. Points possible = 2 × the number of questions you scored. For each area, count how many are in place (Yes), partial (Partly) and missing (No)."
     },
@@ -56,50 +162,181 @@
       "title": "Clarity Check",
       "instructions": "Pick the answer that best describes how your business actually operated over the last 30 days. If you work solo, answer based on how you make decisions and carry out the work yourself.",
       "questions": [
-        { "id": "purpose", "label": "Purpose", "question": "When you decide which work to take on, how does your purpose guide you?", "options": [
-          { "id": "a", "points": 1, "text": "I decide case by case based on what’s in front of me." },
-          { "id": "b", "points": 2, "text": "I can explain why the business exists, but I use that purpose inconsistently when deciding what to take on." },
-          { "id": "c", "points": 3, "text": "I can name a recent opportunity I accepted, shaped, or passed on because of what the business is here to do." }
-        ] },
-        { "id": "behavior", "label": "Behavior", "question": "When something goes wrong with a customer or teammate, how do you know what to do?", "options": [
-          { "id": "a", "points": 1, "text": "We figure it out in the moment." },
-          { "id": "b", "points": 2, "text": "I know what I expect, but I usually have to explain it or step in." },
-          { "id": "c", "points": 3, "text": "We have a clear expectation for how to respond, and I can point to a recent situation where we followed it." }
-        ] },
-        { "id": "business_model", "label": "Business model", "question": "If someone asked how your business makes money, how clearly could you explain it?", "options": [
-          { "id": "a", "points": 1, "text": "My answer would depend on which project or customer came to mind." },
-          { "id": "b", "points": 2, "text": "I can name what we sell, but I’d have to think through who usually buys it, how we deliver it, or where most revenue comes from." },
-          { "id": "c", "points": 3, "text": "I can explain what customers pay for, who buys it, how we deliver it, and which offers drive revenue." }
-        ] },
-        { "id": "strategy", "label": "Strategy", "question": "When a new opportunity shows up, how do you decide whether to pursue it?", "options": [
-          { "id": "a", "points": 1, "text": "I decide mainly based on what the opportunity offers in the moment." },
-          { "id": "b", "points": 2, "text": "I have a general direction, but I sometimes say yes before checking whether it fits." },
-          { "id": "c", "points": 3, "text": "I use clear criteria, and I can name a recent decision those criteria shaped." }
-        ] },
-        { "id": "priorities", "label": "Priorities", "question": "When multiple things are competing for attention, what gets the time?", "options": [
-          { "id": "a", "points": 1, "text": "Whatever is loudest or most urgent usually wins." },
-          { "id": "b", "points": 2, "text": "I know the top priority, but it often gets bumped." },
-          { "id": "c", "points": 3, "text": "I can name the top priority and show where it got time, attention, or resources." }
-        ] },
-        { "id": "ownership", "label": "Ownership", "question": "When recurring work or a decision comes up, how clear is it who handles it?", "options": [
-          { "id": "a", "points": 1, "text": "I work out who handles it when it comes up." },
-          { "id": "b", "points": 2, "text": "We usually know who does the work, but approvals or decisions still get fuzzy." },
-          { "id": "c", "points": 3, "text": "It’s clear who owns the work, who can make the call, and when to involve someone else. If I’m solo, I know which responsibilities I’m handling and when." }
-        ] }
+        {
+          "id": "purpose",
+          "label": "Purpose",
+          "question": "When you decide which work to take on, how does your purpose guide you?",
+          "options": [
+            {
+              "id": "a",
+              "points": 1,
+              "text": "I decide case by case based on what’s in front of me."
+            },
+            {
+              "id": "b",
+              "points": 2,
+              "text": "I can explain why the business exists, but I use that purpose inconsistently when deciding what to take on."
+            },
+            {
+              "id": "c",
+              "points": 3,
+              "text": "I can name a recent opportunity I accepted, shaped, or passed on because of what the business is here to do."
+            }
+          ]
+        },
+        {
+          "id": "behavior",
+          "label": "Behavior",
+          "question": "When something goes wrong with a customer or teammate, how do you know what to do?",
+          "options": [
+            {
+              "id": "a",
+              "points": 1,
+              "text": "We figure it out in the moment."
+            },
+            {
+              "id": "b",
+              "points": 2,
+              "text": "I know what I expect, but I usually have to explain it or step in."
+            },
+            {
+              "id": "c",
+              "points": 3,
+              "text": "We have a clear expectation for how to respond, and I can point to a recent situation where we followed it."
+            }
+          ]
+        },
+        {
+          "id": "business_model",
+          "label": "Business model",
+          "question": "If someone asked how your business makes money, how clearly could you explain it?",
+          "options": [
+            {
+              "id": "a",
+              "points": 1,
+              "text": "My answer would depend on which project or customer came to mind."
+            },
+            {
+              "id": "b",
+              "points": 2,
+              "text": "I can name what we sell, but I’d have to think through who usually buys it, how we deliver it, or where most revenue comes from."
+            },
+            {
+              "id": "c",
+              "points": 3,
+              "text": "I can explain what customers pay for, who buys it, how we deliver it, and which offers drive revenue."
+            }
+          ]
+        },
+        {
+          "id": "strategy",
+          "label": "Strategy",
+          "question": "When a new opportunity shows up, how do you decide whether to pursue it?",
+          "options": [
+            {
+              "id": "a",
+              "points": 1,
+              "text": "I decide mainly based on what the opportunity offers in the moment."
+            },
+            {
+              "id": "b",
+              "points": 2,
+              "text": "I have a general direction, but I sometimes say yes before checking whether it fits."
+            },
+            {
+              "id": "c",
+              "points": 3,
+              "text": "I use clear criteria, and I can name a recent decision those criteria shaped."
+            }
+          ]
+        },
+        {
+          "id": "priorities",
+          "label": "Priorities",
+          "question": "When multiple things are competing for attention, what gets the time?",
+          "options": [
+            {
+              "id": "a",
+              "points": 1,
+              "text": "Whatever is loudest or most urgent usually wins."
+            },
+            {
+              "id": "b",
+              "points": 2,
+              "text": "I know the top priority, but it often gets bumped."
+            },
+            {
+              "id": "c",
+              "points": 3,
+              "text": "I can name the top priority and show where it got time, attention, or resources."
+            }
+          ]
+        },
+        {
+          "id": "ownership",
+          "label": "Ownership",
+          "question": "When recurring work or a decision comes up, how clear is it who handles it?",
+          "options": [
+            {
+              "id": "a",
+              "points": 1,
+              "text": "I work out who handles it when it comes up."
+            },
+            {
+              "id": "b",
+              "points": 2,
+              "text": "We usually know who does the work, but approvals or decisions still get fuzzy."
+            },
+            {
+              "id": "c",
+              "points": 3,
+              "text": "It’s clear who owns the work, who can make the call, and when to involve someone else. If I’m solo, I know which responsibilities I’m handling and when."
+            }
+          ]
+        }
       ]
     }
   ],
   "profiles": [
-    { "id": "hands_on_operator", "name": "Hands-On Operator", "min": 6, "max": 9,
-      "description": "You’re keeping the business moving. A lot of the answers still live with you. The Reset will help you turn the decisions you keep making into clear expectations you can use again and share when you need to." },
-    { "id": "building_operator", "name": "Building Operator", "min": 10, "max": 14,
-      "description": "Some parts of the business already have a clear way of working. Other parts still depend on you to explain, decide, or follow up. The Reset will help you build on what’s working and close the gaps that keep pulling you back in." },
-    { "id": "smooth_operator", "name": "Smooth Operator", "min": 15, "max": 18,
-      "description": "You have a clear way of running much of the business. The Reset will help you capture what works, strengthen the areas that still depend on you, and make it easier to carry those standards forward as you grow." }
+    {
+      "id": "hands_on_operator",
+      "name": "Hands-On Operator",
+      "min": 6,
+      "max": 9,
+      "description": "You’re keeping the business moving. A lot of the answers still live with you. The Reset will help you turn the decisions you keep making into clear expectations you can use again and share when you need to."
+    },
+    {
+      "id": "building_operator",
+      "name": "Building Operator",
+      "min": 10,
+      "max": 14,
+      "description": "Some parts of the business already have a clear way of working. Other parts still depend on you to explain, decide, or follow up. The Reset will help you build on what’s working and close the gaps that keep pulling you back in."
+    },
+    {
+      "id": "smooth_operator",
+      "name": "Smooth Operator",
+      "min": 15,
+      "max": 18,
+      "description": "You have a clear way of running much of the business. The Reset will help you capture what works, strengthen the areas that still depend on you, and make it easier to carry those standards forward as you grow."
+    }
   ],
   "flags": {
-    "checklist": { "high": ["no"], "low": ["partly"] },
-    "clarity": { "high_points": [1], "low_points": [2] }
+    "checklist": {
+      "high": [
+        "no"
+      ],
+      "low": [
+        "partly"
+      ]
+    },
+    "clarity": {
+      "high_points": [
+        1
+      ],
+      "low_points": [
+        2
+      ]
+    }
   },
   "recommendations": {
     "default_context": "standalone",
@@ -109,14 +346,53 @@
         "intro": "Based on your answers, here’s where the Reset will help most.",
         "max": 3,
         "groups": [
-          { "id": "business_architecture", "order": 1, "label": "Week 1 · Business Architecture Blueprint",
-            "items": ["checklist.mission", "checklist.vision", "checklist.core_values", "checklist.current_priority", "clarity.purpose", "clarity.behavior", "clarity.business_model", "clarity.strategy", "clarity.priorities"] },
-          { "id": "roles", "order": 2, "label": "Week 1 · Role map and role descriptions",
-            "items": ["checklist.role_map", "checklist.current_role_descriptions", "checklist.planned_role_descriptions", "clarity.ownership"] },
-          { "id": "operating_systems", "order": 3, "label": "Week 2 · Operating systems and tools",
-            "items": ["checklist.onboarding", "checklist.review_cadence", "checklist.written_sops", "checklist.sop_access"] },
-          { "id": "scorecard", "order": 4, "label": "Week 3 · Business scorecard",
-            "items": ["checklist.defined_metrics", "checklist.reviewed_scorecard"] }
+          {
+            "id": "business_architecture",
+            "order": 1,
+            "label": "Week 1 · Business Architecture Blueprint",
+            "items": [
+              "checklist.mission",
+              "checklist.vision",
+              "checklist.core_values",
+              "checklist.current_priority",
+              "clarity.purpose",
+              "clarity.behavior",
+              "clarity.business_model",
+              "clarity.strategy",
+              "clarity.priorities"
+            ]
+          },
+          {
+            "id": "roles",
+            "order": 2,
+            "label": "Week 1 · Role map and role descriptions",
+            "items": [
+              "checklist.role_map",
+              "checklist.current_role_descriptions",
+              "checklist.planned_role_descriptions",
+              "clarity.ownership"
+            ]
+          },
+          {
+            "id": "operating_systems",
+            "order": 3,
+            "label": "Week 2 · Operating systems and tools",
+            "items": [
+              "checklist.onboarding",
+              "checklist.review_cadence",
+              "checklist.written_sops",
+              "checklist.sop_access"
+            ]
+          },
+          {
+            "id": "scorecard",
+            "order": 4,
+            "label": "Week 3 · Business scorecard",
+            "items": [
+              "checklist.defined_metrics",
+              "checklist.reviewed_scorecard"
+            ]
+          }
         ]
       },
       "standalone": {
@@ -129,16 +405,504 @@
           "smooth_operator": "You have a clear way of running much of the business. Your next step is capturing what works, strengthening the areas that still depend on you, and making it easier to carry those standards forward as you grow."
         },
         "groups": [
-          { "id": "business_architecture", "order": 1, "label": "Direction and decision-making",
-            "items": ["checklist.mission", "checklist.vision", "checklist.core_values", "checklist.current_priority", "clarity.purpose", "clarity.behavior", "clarity.business_model", "clarity.strategy", "clarity.priorities"] },
-          { "id": "roles", "order": 2, "label": "Roles and ownership",
-            "items": ["checklist.role_map", "checklist.current_role_descriptions", "checklist.planned_role_descriptions", "clarity.ownership"] },
-          { "id": "operating_systems", "order": 3, "label": "Operating systems and routines",
-            "items": ["checklist.onboarding", "checklist.review_cadence", "checklist.written_sops", "checklist.sop_access"] },
-          { "id": "scorecard", "order": 4, "label": "Tracking progress",
-            "items": ["checklist.defined_metrics", "checklist.reviewed_scorecard"] }
+          {
+            "id": "business_architecture",
+            "order": 1,
+            "label": "Direction and decision-making",
+            "items": [
+              "checklist.mission",
+              "checklist.vision",
+              "checklist.core_values",
+              "checklist.current_priority",
+              "clarity.purpose",
+              "clarity.behavior",
+              "clarity.business_model",
+              "clarity.strategy",
+              "clarity.priorities"
+            ]
+          },
+          {
+            "id": "roles",
+            "order": 2,
+            "label": "Roles and ownership",
+            "items": [
+              "checklist.role_map",
+              "checklist.current_role_descriptions",
+              "checklist.planned_role_descriptions",
+              "clarity.ownership"
+            ]
+          },
+          {
+            "id": "operating_systems",
+            "order": 3,
+            "label": "Operating systems and routines",
+            "items": [
+              "checklist.onboarding",
+              "checklist.review_cadence",
+              "checklist.written_sops",
+              "checklist.sop_access"
+            ]
+          },
+          {
+            "id": "scorecard",
+            "order": 4,
+            "label": "Tracking progress",
+            "items": [
+              "checklist.defined_metrics",
+              "checklist.reviewed_scorecard"
+            ]
+          }
         ]
       }
+    }
+  },
+  "insights": {
+    "version": 1,
+    "heading": "What Your Answers Reveal",
+    "intro": "You scored {total} of {max} on the Clarity Check. These insights connect your checklist and Clarity answers to show where work may be getting stuck, what that can cost you, and what to change first. They’re based on what you reported, so check them against how your business actually runs.",
+    "labels": {
+      "saw": "What we saw",
+      "creating": "What this may be creating",
+      "check": "Check this against your week",
+      "start": "Start here"
+    },
+    "connects": {
+      "reset": "In the Reset, this connects to {days}."
+    },
+    "max_shown": 3,
+    "rules": [
+      {
+        "id": "handoff_loop",
+        "issue": "handoff",
+        "specificity": 3,
+        "weight": 100,
+        "covers": [
+          "handoff",
+          "signal"
+        ],
+        "when": {
+          "all": [
+            {
+              "gap": "clarity.ownership"
+            },
+            {
+              "any": [
+                {
+                  "gap": "checklist.written_sops"
+                },
+                {
+                  "gap": "checklist.sop_access"
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "gap": "checklist.review_cadence"
+                },
+                {
+                  "gap": "checklist.reviewed_scorecard"
+                },
+                {
+                  "gap": "checklist.defined_metrics"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "One workflow may be creating three kinds of work for you.",
+        "creating": "Deciding who handles it, explaining how to do it, and following up to see whether it got done. When ownership, the steps and the check-in are all unclear, a single handoff can come back to you three times.",
+        "check": "Think of one task you handed off recently. Did it come back to you for a decision, for how-to help, or for a follow-up?",
+        "start": "Pick one workflow and fix those three points together: name who owns it and what they can decide, write the steps where they’ll find them and run a real handoff, then choose one number or check-in that tells you it’s working.",
+        "days": "Days 4–5, 12–14 and 16–21",
+        "day_numbers": []
+      },
+      {
+        "id": "decisions_return",
+        "issue": "decisions",
+        "specificity": 2,
+        "weight": 90,
+        "when": {
+          "all": [
+            {
+              "any": [
+                {
+                  "yes": "checklist.role_map"
+                },
+                {
+                  "yes": "checklist.current_role_descriptions"
+                }
+              ]
+            },
+            {
+              "gap": "clarity.ownership"
+            }
+          ]
+        },
+        "title": "Work can move. Decisions still come back to you.",
+        "creating": "Someone can follow the process right up to the point where they need to make a judgment. Then the work may pause while they wait for you. If that happens regularly, adding help can move tasks off your plate while leaving the approvals on it.",
+        "check": "Think of the last routine decision someone brought back to you. What would they have needed to make that call themselves?",
+        "start": "Pick one recurring decision. Write down who can make it, what limits they work within, and when they should bring it to you. Then test that rule on the next real decision.",
+        "days": "Days 4–5",
+        "day_numbers": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "handoff_rebuild",
+        "issue": "handoff",
+        "specificity": 2,
+        "weight": 85,
+        "when": {
+          "all": [
+            {
+              "gap": "clarity.ownership"
+            },
+            {
+              "any": [
+                {
+                  "gap": "checklist.written_sops"
+                },
+                {
+                  "gap": "checklist.sop_access"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "Each handoff may need a fresh explanation.",
+        "creating": "A handoff may be missing both a clear owner and a usable way to do the work, so each transfer needs you to explain who’s responsible and what the steps are. That can lead to repeat questions, missed steps, or work returning to you.",
+        "check": "When did you last explain the same task twice? Who asked, and what were they missing?",
+        "start": "Pick one workflow, name who owns it, document it where they can find it, and run a real handoff.",
+        "days": "Days 4–5 and 12–14",
+        "day_numbers": []
+      },
+      {
+        "id": "review_gap",
+        "issue": "signal",
+        "specificity": 2,
+        "weight": 80,
+        "when": {
+          "all": [
+            {
+              "yes": "checklist.defined_metrics"
+            },
+            {
+              "gap": "checklist.reviewed_scorecard"
+            },
+            {
+              "gap": "checklist.review_cadence"
+            }
+          ]
+        },
+        "title": "You have numbers. They may not be changing decisions yet.",
+        "creating": "The measures exist, but there may be no recurring moment to notice a trend and act on it. Reporting can add work while course corrections still happen late.",
+        "check": "When did one of your numbers last change what you did that week?",
+        "start": "Review the numbers you already have on a fixed schedule, and end each review with a decision, an owner and a follow-up date.",
+        "days": "Days 16–21",
+        "day_numbers": []
+      },
+      {
+        "id": "late_signal",
+        "issue": "signal",
+        "specificity": 1,
+        "weight": 75,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.priorities"
+            },
+            {
+              "atLeast": 2,
+              "of": [
+                {
+                  "gap": "checklist.defined_metrics"
+                },
+                {
+                  "gap": "checklist.reviewed_scorecard"
+                },
+                {
+                  "gap": "checklist.review_cadence"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "You know what matters. You may find out late when it slips.",
+        "creating": "The business can stay busy without getting a timely signal that the work is producing the result you want, so problems can surface when there’s less room to adjust.",
+        "check": "Two weeks from now, how would you know your top priority had stalled?",
+        "start": "Choose one measure tied to your top priority, and set a regular time to decide what to do about it.",
+        "days": "Days 16–21",
+        "day_numbers": []
+      },
+      {
+        "id": "capacity_spread",
+        "issue": "focus",
+        "specificity": 2,
+        "weight": 72,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.business_model"
+            },
+            {
+              "gap": "clarity.strategy"
+            },
+            {
+              "gap": "clarity.priorities"
+            }
+          ]
+        },
+        "title": "You know what sells. Deciding what deserves your capacity is harder.",
+        "creating": "A good offer, a client request or a partnership can still pull time away from the work you meant to grow. Capacity gets spread across commitments that each make sense on their own.",
+        "check": "Look at last week. How much of your time went to the thing you most want to grow?",
+        "start": "Choose one offer or outcome to prioritize, and name one kind of work you’ll defer for now.",
+        "days": "Day 1",
+        "day_numbers": [
+          1
+        ]
+      },
+      {
+        "id": "opportunity_reset",
+        "issue": "focus",
+        "specificity": 1,
+        "weight": 70,
+        "when": {
+          "all": [
+            {
+              "any": [
+                {
+                  "gap": "checklist.mission"
+                },
+                {
+                  "gap": "checklist.vision"
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "gap": "clarity.strategy"
+                },
+                {
+                  "gap": "clarity.priorities"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "New opportunities may be setting the agenda.",
+        "creating": "When direction is hard to put into words and the criteria for saying yes shift, appealing requests can reset the plan one opportunity at a time. Work gets started faster than it gets finished.",
+        "check": "What did you say yes to in the last month that pushed something more important back?",
+        "start": "Write one criterion for saying yes, and use it to protect one current priority.",
+        "days": "Days 1–2",
+        "day_numbers": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "standards_guess",
+        "issue": "standards",
+        "specificity": 2,
+        "weight": 65,
+        "when": {
+          "all": [
+            {
+              "gap": "checklist.core_values"
+            },
+            {
+              "gap": "clarity.behavior"
+            }
+          ]
+        },
+        "title": "People may be guessing what “handle it well” means.",
+        "creating": "You may have a clear reaction to how something was handled while the person doing the work had little guidance in the moment. Similar situations can get different responses.",
+        "check": "Think of a recent customer or team moment that didn’t go the way you wanted. What would “handled well” have looked like, step by step?",
+        "start": "Turn one value into a behavior someone could see, and test the wording against a recent customer or team situation.",
+        "days": "Days 3 and 6",
+        "day_numbers": [
+          3,
+          6
+        ]
+      },
+      {
+        "id": "sop_hidden",
+        "issue": "sop_findability",
+        "specificity": 2,
+        "weight": 60,
+        "when": {
+          "all": [
+            {
+              "yes": "checklist.written_sops"
+            },
+            {
+              "gap": "checklist.sop_access"
+            }
+          ]
+        },
+        "title": "Your processes may be written down where nobody looks.",
+        "creating": "People may rely on memory, old files, or asking whoever did it last. Versions can drift, and the same questions keep coming back.",
+        "check": "Could someone find the current version of your most-used SOP in under a minute?",
+        "start": "Put one SOP where the work starts, then ask someone to find and follow it.",
+        "days": "Days 12–14",
+        "day_numbers": []
+      },
+      {
+        "id": "capture_ownership",
+        "issue": "capture_ownership",
+        "specificity": 2,
+        "weight": 40,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.ownership"
+            },
+            {
+              "gap": "checklist.role_map"
+            }
+          ]
+        },
+        "title": "You have a working arrangement. It may be hard to hand off.",
+        "creating": "People know who handles what because you’ve worked it out together, not because it’s written down. Growth, time away or a new collaborator can expose how much context has to be retold.",
+        "check": "If someone new joined next month, how would they find out who owns what?",
+        "start": "Capture how ownership works today in a simple role map, starting from one real handoff that went well.",
+        "days": "Day 2",
+        "day_numbers": [
+          2
+        ]
+      },
+      {
+        "id": "capture_behavior",
+        "issue": "capture_behavior",
+        "specificity": 2,
+        "weight": 40,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.behavior"
+            },
+            {
+              "gap": "checklist.core_values"
+            }
+          ]
+        },
+        "title": "You handle situations well. The standard isn’t written down yet.",
+        "creating": "People know what good looks like because they’ve seen it done. That works until the business grows or you step away, and then the standard has to be retold.",
+        "check": "Which recent situation would you hold up as “this is how we do it here”?",
+        "start": "Capture one successful real example and turn it into a written standard.",
+        "days": "Days 3 and 6",
+        "day_numbers": [
+          3,
+          6
+        ]
+      },
+      {
+        "id": "onboarding_followup",
+        "issue": "onboarding",
+        "specificity": 1,
+        "weight": 30,
+        "followup": true,
+        "when": {
+          "all": [
+            {
+              "gap": "checklist.onboarding"
+            }
+          ]
+        },
+        "title": "Bringing someone new on may depend on you.",
+        "creating": "Without a set onboarding path, a new person learns by asking, which can pull you back into explaining the same things.",
+        "check": "What would a new person need from you in their first week?",
+        "start": "Outline what a new person needs to know, have access to, and do in their first week.",
+        "followup_note": "Treat this as a follow-up: the Reset doesn’t include a dedicated onboarding build, so bring it to a Solutions Seat call."
+      }
+    ],
+    "fallbacks": {
+      "direction": {
+        "items": [
+          "checklist.mission",
+          "checklist.vision",
+          "checklist.current_priority",
+          "clarity.purpose",
+          "clarity.business_model",
+          "clarity.strategy",
+          "clarity.priorities"
+        ],
+        "title": "Your direction may be clearer to you than to anyone else.",
+        "creating": "When the why and the current priority aren’t written down and used, judgment calls tend to come back to you.",
+        "check": "If you asked the people you work with what matters most this month, would they all give the same answer?",
+        "start": "Write a rough sentence for why the business exists and what matters most right now, then use it on your next decision.",
+        "days": "Days 1–2",
+        "day_numbers": [
+          1,
+          2
+        ]
+      },
+      "standards": {
+        "items": [
+          "checklist.core_values",
+          "clarity.behavior"
+        ],
+        "title": "Your standards may live in your head.",
+        "creating": "When expectations for how people behave aren’t written down, each new situation can need your judgment.",
+        "check": "Which situation came back to you recently because someone wasn’t sure how to handle it?",
+        "start": "Write down one value as a behavior someone could see, and check it against a recent situation.",
+        "days": "Days 3 and 6",
+        "day_numbers": [
+          3,
+          6
+        ]
+      },
+      "roles": {
+        "items": [
+          "checklist.role_map",
+          "checklist.current_role_descriptions",
+          "checklist.planned_role_descriptions",
+          "clarity.ownership"
+        ],
+        "title": "Who owns what may not be visible yet.",
+        "creating": "When roles and decisions aren’t written down, work tends to default back to you.",
+        "check": "Which task did someone check with you on this week that they could have owned?",
+        "start": "Sketch a simple role map: the main areas of the business and who owns each one, even if it’s you.",
+        "days": "Days 2 and 4",
+        "day_numbers": [
+          2,
+          4
+        ]
+      },
+      "systems": {
+        "items": [
+          "checklist.written_sops",
+          "checklist.sop_access"
+        ],
+        "title": "Your processes may run on memory.",
+        "creating": "When the steps aren’t written down where people can find them, work depends on whoever remembers how it’s done.",
+        "check": "Which recurring task would stall if you were away for a week?",
+        "start": "Write down the steps for one recurring task, put them where the work happens, and have someone follow them.",
+        "days": "Days 12–14",
+        "day_numbers": []
+      },
+      "measure": {
+        "items": [
+          "checklist.defined_metrics",
+          "checklist.reviewed_scorecard",
+          "checklist.review_cadence"
+        ],
+        "title": "You may be steering without a regular signal.",
+        "creating": "Without a few numbers and a set time to review them, problems can show up later than you’d like.",
+        "check": "What number would tell you, this week, that something needs attention?",
+        "start": "Pick one number that matters and a regular time to look at it and decide what to do.",
+        "days": "Days 16–21",
+        "day_numbers": []
+      }
+    },
+    "strength": {
+      "id": "strength_test",
+      "title": "Your foundations are in place. Now test them.",
+      "creating": "Reported strengths are worth checking against a real week. The places that still need you are usually small and easy to miss.",
+      "check": "Which part of the business would you be most comfortable stepping away from for a week?",
+      "start": "Pick one real workflow and step back from it for a week. Note every point where it still needed you."
     }
   }
 }

@@ -207,6 +207,121 @@
       gaps: list,
       no_gaps: list.length === 0,
       recommendations: recommendations(def, a, contextId),
+      insights: insights(def, a, contextId),
+    };
+  }
+
+  // ---------------------------------------------------------------- insights
+  // "What Your Answers Reveal": interpretation rules that connect answers across
+  // the checklist and the Clarity Check. A checklist No/Partly is a gap; a clarity
+  // answer worth 1–2 is a gap and 3 is a reported strength. Not applicable yet
+  // and skipped questions never count. Deterministic: same answers, same result.
+  function pred(def, a, p, trig) {
+    if (p.all) { const t = []; for (const q of p.all) if (!pred(def, a, q, t)) return false; trig.push(...t); return true; }
+    if (p.any) { let ok = false; for (const q of p.any) { const t = []; if (pred(def, a, q, t)) { ok = true; trig.push(...t); } } return ok; }
+    if (p.atLeast) { let n = 0; const t = []; for (const q of p.of) { const tt = []; if (pred(def, a, q, tt)) { n++; t.push(...tt); } } if (n >= p.atLeast) { trig.push(...t); return true; } return false; }
+    const ref = p.gap || p.yes || p.strong;
+    const [sec, id] = ref.split('.');
+    let ok = false;
+    if (sec === 'checklist') {
+      const v = itemState(def, a, id) === 'open' ? a.checklist[id] : undefined;
+      ok = p.gap ? (v === 'no' || v === 'partly') : p.yes ? v === 'yes' : false;
+    } else {
+      const q = clarityQuestions(def).find(x => x.id === id);
+      const o = q && q.options.find(x => x.id === a.clarity[id]);
+      ok = !!o && (p.gap ? o.points <= 2 : p.strong ? o.points === 3 : false);
+    }
+    if (ok) trig.push(ref);
+    return ok;
+  }
+
+  // "What we saw", built only from the participant's own answers.
+  function evidence(def, a, refs) {
+    const items = Object.fromEntries(checklistItems(def).map(i => [i.id, i]));
+    const by = { yes: [], partly: [], no: [] };
+    const quotes = [];
+    for (const ref of refs) {
+      const [sec, id] = ref.split('.');
+      if (sec === 'checklist') { const v = a.checklist[id]; if (by[v]) by[v].push(items[id].label); }
+      else {
+        const q = clarityQuestions(def).find(x => x.id === id);
+        const o = q.options.find(x => x.id === a.clarity[id]);
+        if (o) quotes.push(`For ${q.label.toLowerCase()}, you chose: “${o.text}”`);
+      }
+    }
+    const out = [];
+    if (by.yes.length) out.push(`You answered Yes for ${joinList(by.yes)}.`);
+    if (by.partly.length) out.push(`You answered Partly for ${joinList(by.partly)}.`);
+    if (by.no.length) out.push(`You answered No for ${joinList(by.no)}.`);
+    return out.concat(quotes).join(' ');
+  }
+  function joinList(items) {
+    if (items.length <= 1) return items.join('');
+    if (items.length === 2) return `${items[0]} and ${items[1]}`;
+    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+  }
+
+  // Which insights to show: one lead and up to two supporting. Within an issue the
+  // most specific rule wins; a combined rule also covers the issues it sequences.
+  function insights(def, answers, contextId) {
+    const I = def.insights;
+    if (!I) return null;
+    const a = normalize(def, answers);
+    const ctx = contextFor(def, contextId);
+    const clarity = clarityScore(def, a);
+    const matched = [];
+    for (const r of I.rules) { const t = []; if (pred(def, a, r.when, t)) matched.push({ rule: r, triggers: [...new Set(t)] }); }
+    const rank = (x, y) => (y.rule.specificity - x.rule.specificity) || (y.rule.weight - x.rule.weight) || (y.triggers.length - x.triggers.length);
+    const best = new Map();
+    for (const m of matched.slice().sort(rank)) if (!best.has(m.rule.issue)) best.set(m.rule.issue, m);
+    const ordered = [...best.values()].sort((x, y) => (y.rule.weight - x.rule.weight) || (y.triggers.length - x.triggers.length));
+    const covered = new Set();
+    let shown = [];
+    for (const m of ordered) {
+      if (covered.has(m.rule.issue)) continue;
+      shown.push(m);
+      covered.add(m.rule.issue);
+      for (const c of m.rule.covers || []) covered.add(c);
+    }
+    shown = shown.slice(0, I.max_shown || 3);
+    let kind = 'rules';
+    if (!shown.length) {
+      const list = gaps(def, a);
+      if (list.length) {
+        // No combination matched: explain the most important single gap and give one test.
+        const top = list.find(g => g.severity === 'high') || list[0];
+        const [fid, fb] = Object.entries(I.fallbacks).find(([, f]) => f.items.includes(top.ref)) || [];
+        if (fb) {
+          const refs = list.map(g => g.ref).filter(r => fb.items.includes(r));
+          shown = [{ rule: Object.assign({ id: `fallback_${fid}`, issue: fid }, fb), triggers: refs }];
+          kind = 'fallback';
+        }
+      } else {
+        const strong = clarity.responses.filter(r => r.points === 3).map(r => `clarity.${r.id}`);
+        shown = [{ rule: Object.assign({ issue: 'strength' }, I.strength), triggers: strong }];
+        kind = 'strength';
+      }
+    }
+    const fill = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (_, k) => (v[k] === undefined ? '' : v[k]));
+    const items = shown.map((m, i) => {
+      const r = m.rule;
+      const strongSaw = kind === 'strength' && m.triggers.length
+        ? `You chose the clearest answer for ${joinList(m.triggers.map(t => clarityQuestions(def).find(q => `clarity.${q.id}` === t).label.toLowerCase()))}, and every checklist item that applies to you is in place.` : '';
+      return {
+        id: r.id, role: i === 0 ? 'lead' : 'supporting', title: r.title,
+        saw: kind === 'strength' ? (strongSaw || 'Every checklist item that applies to you is in place.') : evidence(def, a, m.triggers),
+        creating: r.creating, check: r.check, start: r.start,
+        connects: r.followup ? (ctx.id === 'reset' ? r.followup_note || '' : '') : (ctx.id === 'reset' && r.days && I.connects.reset ? fill(I.connects.reset, { days: r.days }) : ''),
+        day_numbers: ctx.id === 'reset' ? (r.day_numbers || []) : [],
+        triggers: m.triggers,
+      };
+    });
+    return {
+      version: I.version, heading: I.heading, labels: I.labels,
+      intro: clarity.complete ? fill(I.intro, { total: clarity.total, max: clarity.max }) : '',
+      kind, items,
+      matched: matched.map(m => ({ id: m.rule.id, triggers: m.triggers })),
+      shown: items.map(x => x.id),
     };
   }
 
@@ -237,5 +352,5 @@
 
   return { TOOL_ID, SCHEMA_VERSION, STATUSES, checklistItems, clarityQuestions, optionsFor, itemState, normalize, validateSection,
     deriveStatus, hasAnyAnswer, checklistSummary, plainCounts, clarityScore, profileFor, contextFor, gaps, recommendations,
-    computeResults, validFocus, checkDefinition };
+    computeResults, validFocus, checkDefinition, insights };
 });
