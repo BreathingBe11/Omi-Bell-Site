@@ -137,3 +137,27 @@ test('admin reads a member’s audit on their member card', async ({ page }, inf
   await expect(dlg.getByText(/Focus gap:.*Core values/)).toBeVisible();
   await page.screenshot({ path: 'test-results/audit-admin-view.png', fullPage: true });
 });
+
+test('member view: admin can take the whole audit, nothing is saved', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'admin checks run once');
+  await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);
+  await page.goto(`${base()}/smoothoperators/admin#overview`);
+  await page.getByRole('link', { name: 'Member view' }).click();
+  await expect(page.getByRole('region', { name: 'Member view' })).toBeVisible();
+  await page.goto(`${base()}/smoothoperators/app/day/2/tool`);
+  await expect(page.getByRole('heading', { name: 'Operations Checklist' })).toBeVisible();
+  await answer(page, 'mission', 'No');
+  await expect(page.locator('#tool-root').getByText('Preview: answers aren’t saved.')).toBeVisible();
+  for (const id of ['vision', 'core_values', 'current_priority', 'role_map', 'current_role_descriptions', 'planned_role_descriptions', 'onboarding', 'review_cadence', 'written_sops', 'sop_access', 'defined_metrics', 'reviewed_scorecard']) await answer(page, id, 'Yes');
+  await page.getByRole('button', { name: 'Continue to Clarity Check' }).click();
+  await expect(page.getByRole('heading', { name: 'Clarity Check' })).toBeVisible();
+  for (let i = 0; i < 6; i++) await page.locator('fieldset.ota-cq').nth(i).locator('label.ota-card').nth(2).click();
+  await page.getByRole('button', { name: 'See My Results' }).click();
+  await expect(page.getByRole('heading', { name: 'Smooth Operator', level: 2 })).toBeVisible();
+  await expect(page.getByText('Week 1 · Business Architecture Blueprint')).toBeVisible();
+  await page.getByRole('radio', { name: /Mission/ }).check();
+  await expect(page.getByText('Preview: your focus isn’t saved.')).toBeVisible();
+  const n = (await sql`select count(*)::int as n from so_tool_assignments where user_id = '00000000-0000-4000-8000-000000000000'`)[0].n;
+  expect(n).toBe(0);
+  await page.screenshot({ path: 'test-results/member-view-audit.png' });
+});
