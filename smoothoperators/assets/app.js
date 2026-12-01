@@ -1154,7 +1154,7 @@ ${content}
   const TOOL_SOLUTIONS = {
     'operations-audit': {
       intro_title: 'No need to feel overwhelmed. You’re exactly where you need to be.',
-      intro: 'Here’s your Solutions Map: the day we work on each gap you found, so you can see your path to becoming a Smooth Operator.',
+      intro: 'Each gap below shows the day we work on it, so you can see your path to becoming a Smooth Operator.',
       map: {
         'checklist.mission': { day: 'Day 1' },
         'checklist.vision': { day: 'Day 2', also: 'Day 15' },
@@ -1163,7 +1163,7 @@ ${content}
         'checklist.role_map': { day: 'Day 2', also: 'Day 4' },
         'checklist.current_role_descriptions': { day: 'Day 4', partial: true },
         'checklist.planned_role_descriptions': { day: 'Day 2', partial: true },
-        'checklist.onboarding': { note: 'Bring this to a Solutions Seat call or ask Omi in Calls & Help' },
+        'checklist.onboarding': { note: 'Bring this to a Solutions Seat call or ask Omi in Calls & Help', short: 'Solutions Seat' },
         'checklist.review_cadence': { day: 'Day 19', also: 'Day 20' },
         'checklist.written_sops': { day: 'Day 12', also: 'Days 6, 11, 13–14' },
         'checklist.sop_access': { day: 'Day 12', partial: true },
