@@ -1,0 +1,139 @@
+/* Omi Toolkit · Operations Audit player styles.
+   Hosts restyle it by setting these custom properties on .ota or an ancestor. */
+.ota {
+  --ota-ink: var(--ink, #13293d);
+  --ota-muted: var(--muted, #5b6670);
+  --ota-line: var(--line, #ddd5c8);
+  --ota-card: var(--card, #fffdf9);
+  --ota-bg: var(--bg, #f7f4ee);
+  --ota-accent: var(--accent, #0f6b73);
+  --ota-accent-soft: var(--accent-soft, #e3f1f1);
+  --ota-gold: var(--gold, #b8862b);
+  --ota-error: var(--error, #a3292c);
+  --ota-focus: var(--focus, #0f6b73);
+  --ota-radius: 8px;
+  --ota-serif: var(--serif, Georgia, 'Times New Roman', serif);
+  color: var(--ota-ink);
+  line-height: 1.55;
+}
+.ota *, .ota *::before, .ota *::after { box-sizing: border-box; }
+.ota [hidden] { display: none !important; }
+.ota-toolbar { display: flex; gap: .5rem; justify-content: flex-end; flex-wrap: wrap; margin-bottom: .75rem; }
+.ota-step { font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ota-accent); margin: 0 0 .25rem; font-weight: 600; }
+.ota-title, .ota-profile-name { font-family: var(--ota-serif); font-weight: 400; font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.15; margin: 0 0 .5rem; }
+.ota-title:focus, .ota-profile-name:focus { outline: none; }
+.ota-instructions { max-width: 44rem; margin: 0 0 1rem; }
+.ota-progress { font-size: .9rem; color: var(--ota-muted); margin: 0 0 1rem; }
+.ota-muted { color: var(--ota-muted); font-weight: 400; }
+.ota-area { margin: 2rem 0 0; }
+.ota-area > h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.4rem; margin: 0 0 .5rem; padding-bottom: .4rem; border-bottom: 1px solid var(--ota-line); }
+
+.ota-q { border: 0; margin: 0; padding: 1rem 0; min-width: 0; border-bottom: 1px solid var(--ota-line); }
+.ota-q:last-child { border-bottom: 0; }
+.ota-q-text { display: block; padding: 0; margin: 0 0 .65rem; font-size: 1rem; font-weight: 500; width: 100%; }
+.ota-q-area { display: block; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ota-accent); font-weight: 600; margin-bottom: .2rem; }
+.ota-q-note:empty { display: none; }
+.ota-q-note, .ota-skipped { font-size: .88rem; color: var(--ota-muted); margin: 0 0 .5rem; font-style: italic; }
+.ota-skipped { padding: .75rem 0; border-bottom: 1px solid var(--ota-line); margin: 0; }
+.ota-pending .ota-seg { opacity: .5; }
+.ota-invalid { background: linear-gradient(90deg, rgba(163, 41, 44, .06), transparent 70%); padding-left: .75rem; border-left: 3px solid var(--ota-error); }
+.ota-err { color: var(--ota-error); font-size: .9rem; margin: .5rem 0 0; font-weight: 500; }
+
+/* Yes / Partly / No / Not applicable yet: native radios, styled as a segmented row. */
+.ota-seg { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ota-opt { position: relative; display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; padding: .5rem 1rem; border: 1px solid var(--ota-line); border-radius: var(--ota-radius); background: var(--ota-card); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.ota-opt input, .ota-card input { position: absolute; top: 0; left: 0; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.ota-opt:hover, .ota-card:hover { border-color: var(--ota-accent); }
+.ota-opt:has(input:checked), .ota-card:has(input:checked) { border-color: var(--ota-accent); background: var(--ota-accent-soft); box-shadow: inset 0 0 0 1px var(--ota-accent); }
+.ota-opt:has(input:focus-visible), .ota-card:has(input:focus-visible) { outline: 3px solid var(--ota-focus); outline-offset: 2px; }
+.ota-opt:has(input:disabled) { cursor: not-allowed; }
+.ota-opt-label { font-weight: 500; }
+.ota-opt-label::before, .ota-card > span::before { content: ''; display: inline-block; width: .9rem; height: .9rem; border: 1.5px solid var(--ota-muted); border-radius: 50%; margin-right: .5rem; vertical-align: -1px; transition: border-width .15s, border-color .15s; }
+.ota-opt:has(input:checked) .ota-opt-label::before, .ota-card:has(input:checked) > span::before { border: 5px solid var(--ota-accent); }
+.ota-opt-hint { font-size: .82rem; color: var(--ota-muted); margin-top: .15rem; }
+.ota-opt-row { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; width: 100%; margin: 0 0 .5rem; }
+.ota-opt-row > span::before { content: ''; display: inline-block; flex: none; width: .9rem; height: .9rem; border: 1.5px solid var(--ota-muted); border-radius: 50%; margin-right: .6rem; vertical-align: -1px; }
+.ota-opt-row:has(input:checked) > span::before { border: 5px solid var(--ota-accent); }
+
+/* Clarity Check answer cards */
+.ota-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; }
+.ota-card { position: relative; display: block; padding: 1rem; border: 1px solid var(--ota-line); border-radius: var(--ota-radius); background: var(--ota-card); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.ota-card > span { display: block; }
+
+.ota-missing { border: 1px solid var(--ota-error); border-left-width: 4px; border-radius: var(--ota-radius); padding: .75rem 1rem; margin: 0 0 1rem; background: var(--ota-card); }
+.ota-missing p { margin: 0 0 .35rem; color: var(--ota-error); }
+.ota-missing ul { margin: 0; padding-left: 1.2rem; }
+.ota-missing a { color: var(--ota-ink); }
+
+.ota-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--ota-line); }
+.ota-btn { font: inherit; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; min-height: 44px; padding: .65rem 1.25rem; border-radius: var(--ota-radius); border: 1px solid var(--ota-ink); cursor: pointer; background: transparent; color: var(--ota-ink); }
+.ota-btn-primary { background: var(--ota-ink); color: #fff; }
+.ota-btn-primary:hover { background: var(--ota-accent); border-color: var(--ota-accent); }
+.ota-btn-secondary:hover { background: var(--ota-bg); }
+.ota-btn-quiet { border-color: var(--ota-line); font-size: .75rem; min-height: 36px; padding: .4rem .8rem; }
+.ota-btn:focus-visible, .ota-link:focus-visible { outline: 3px solid var(--ota-focus); outline-offset: 2px; }
+.ota-btn:disabled { opacity: .6; cursor: wait; }
+.ota-link { font: inherit; background: none; border: 0; padding: 0; color: var(--ota-accent); text-decoration: underline; cursor: pointer; font-weight: 600; }
+.ota-save { margin: 0; font-size: .88rem; color: var(--ota-muted); min-height: 1.4em; }
+.ota-save-error { color: var(--ota-error); font-weight: 500; }
+.ota-action-error { color: var(--ota-error); margin: .75rem 0 0; }
+
+/* Results */
+.ota-results h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.45rem; margin: 2.25rem 0 .5rem; padding-bottom: .4rem; border-bottom: 1px solid var(--ota-line); }
+.ota-results h4 { font-family: inherit; font-size: 1rem; font-weight: 600; letter-spacing: 0; text-transform: none; margin: 1.25rem 0 .15rem; color: var(--ota-ink); }
+.ota-profile-desc { font-size: 1.1rem; max-width: 44rem; }
+.ota-def { font-family: var(--ota-serif); font-style: italic; font-size: 1.15rem; border-left: 3px solid var(--ota-gold); padding: .25rem 0 .25rem 1rem; margin: 1.25rem 0; max-width: 44rem; }
+.ota-res-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.ota-res-item { padding: .9rem 1rem; border: 1px solid var(--ota-line); border-radius: var(--ota-radius); background: var(--ota-card); }
+.ota-res-item p { margin: 0; }
+.ota-res-area { font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ota-accent); font-weight: 600; }
+.ota-res-q { color: var(--ota-muted); font-size: .92rem; margin: .2rem 0 .35rem !important; }
+.ota-res-a { font-weight: 500; }
+.ota-res-sum { margin: 0 0 .5rem; }
+.ota-res-checks { list-style: none; padding: 0; margin: 0 0 .5rem; }
+.ota-check { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px dashed var(--ota-line); }
+.ota-check-label { flex: 1 1 12rem; }
+.ota-check-ans { font-weight: 600; }
+.ota-check-unanswered .ota-check-ans, .ota-check-excluded .ota-check-ans, .ota-check-not_applicable_yet .ota-check-ans { color: var(--ota-muted); font-weight: 400; }
+.ota-flag { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; padding: .1rem .45rem; border-radius: 999px; vertical-align: 1px; }
+.ota-flag-high { background: #f7e1df; color: #7d1f22; }
+.ota-flag-low { background: #f6ecd6; color: #6b4a0e; }
+.ota-recs { padding-left: 1.25rem; }
+.ota-recs > li { margin-bottom: 1rem; }
+.ota-recs h4 { margin-top: .5rem; }
+.ota-recs ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+.ota-nogaps { font-weight: 500; }
+.ota-focus fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.ota-focus legend { padding: 0; width: 100%; }
+.ota-h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.45rem; margin: 2.25rem 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--ota-line); }
+
+/* Read-only (admin) view */
+.ota-ro-meta { margin: 0 0 .5rem; }
+.ota-ro-parts { margin: 0 0 .75rem; padding-left: 1.1rem; }
+.ota-table { width: 100%; border-collapse: collapse; font-size: .9rem; margin: .25rem 0 1rem; }
+.ota-table th, .ota-table td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--ota-line); vertical-align: top; }
+.ota-table td:last-child, .ota-table th:last-child { text-align: right; white-space: nowrap; }
+.ota-table-area th { background: var(--ota-bg); font-weight: 600; text-align: left !important; }
+.ota-row-unanswered td:nth-child(2) { font-style: italic; color: var(--ota-error); }
+.ota-row-excluded td:nth-child(2), .ota-row-not_applicable_yet td:nth-child(2) { color: var(--ota-muted); }
+
+/* Print: only the paper version is printed. */
+.ota-print-root { display: none; }
+@media print {
+  html.ota-printing body > *:not(.ota-print-root) { display: none !important; }
+  html.ota-printing .ota-print-root { display: block; }
+  .ota-print { color: #000; font-size: 11pt; line-height: 1.4; }
+  .ota-print h1 { font-size: 20pt; margin: 0 0 6pt; }
+  .ota-print h2 { font-size: 15pt; margin: 14pt 0 6pt; }
+  .ota-print h3 { font-size: 12pt; margin: 12pt 0 4pt; }
+  .ota-print p { margin: 0 0 4pt; }
+  .ota-plist { padding-left: 16pt; }
+  .ota-plist li { break-inside: avoid; margin-bottom: 8pt; }
+  .ota-pchoice { display: inline-block; margin-right: 12pt; }
+  .ota-box { display: inline-block; width: 10pt; height: 10pt; border: 1pt solid #000; vertical-align: -1pt; }
+  .ota-prule { font-style: italic; }
+  .ota-ptable { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; break-inside: avoid; }
+  .ota-ptable th, .ota-ptable td { border: 1pt solid #000; padding: 4pt 6pt; text-align: left; height: 18pt; }
+  .ota-pbreak { break-before: page; }
+  .ota-def { border-left: 2pt solid #000; padding-left: 8pt; font-style: italic; }
+}

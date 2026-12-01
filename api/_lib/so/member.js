@@ -14,6 +14,8 @@ const env = require('./env');
 const { HttpError } = H;
 
 // ------------------------------------------------------------ helpers
+function toolkitTitle(id) { const t = require('../toolkit').get(id); return t ? t.title : null; }
+
 async function ctxFor(sql, req, now, opts) {
   const user = await requireUser(req);
   const profile = await ensureProfile(sql, user);
@@ -104,6 +106,7 @@ async function buildDay(sql, cohort, day, now, userId) {
     progress,
     call,
     is_sample: !!day.is_sample,
+    tool: await require('./tools').dayToolCard(sql, cohort, day, userId),
   };
 }
 
@@ -122,7 +125,8 @@ async function calendarDays(sql, cohort, now, userId) {
     }
     const p = pmap.get(d.id);
     const status = p && p.completed_at ? 'complete' : p && p.started_at ? 'in_progress' : 'available';
-    return { ...C.dayHeader(cohort, sched, weeks, d), state, title: d.title, preview_summary: d.preview_summary || d.purpose || null, status };
+    const tool = d.tool_id ? toolkitTitle(d.tool_id) : null;
+    return { ...C.dayHeader(cohort, sched, weeks, d), state, title: d.title, preview_summary: d.preview_summary || d.purpose || null, status, tool_title: tool };
   });
 }
 
@@ -779,6 +783,7 @@ routes['POST account/delete'] = async ({ sql, req }) => {
       await tx`delete from so_journal_notes where user_id = ${user.id}`;
       await tx`delete from so_introductions where user_id = ${user.id}`;
       await tx`delete from so_day_progress where user_id = ${user.id}`;
+      await tx`delete from so_tool_assignments where user_id = ${user.id}`;
       await tx`delete from so_playback where user_id = ${user.id}`;
       await tx`delete from so_call_challenges where user_id = ${user.id}`;
       await tx`update so_profiles set display_name = null, timezone = null, avatar_path = null, email_prefs = '{}'::jsonb,

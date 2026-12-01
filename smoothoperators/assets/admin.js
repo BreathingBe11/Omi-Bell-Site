@@ -241,7 +241,7 @@ ${days.filter(d => Math.ceil(d.day_number / 7) === w).map(d => { const r = ready
   };
 
   async function dayEditor(main, n) {
-    const [{ day: d }, { resources }] = await Promise.all([api('GET', `admin/days/${n}`), api('GET', 'admin/resources')]);
+    const [{ day: d }, { resources }, { tools }] = await Promise.all([api('GET', `admin/days/${n}`), api('GET', 'admin/resources'), api('GET', 'admin/tools')]);
     const practice = d.links.find(l => l.role === 'practice');
     const others = d.links.filter(l => l.role !== 'practice').map(l => l.resource_id);
     const ta = (id, label, v, rows = 3, help = '') => `<div class="field"><label for="${id}">${label}</label><textarea id="${id}" rows="${rows}" style="min-height:${rows * 1.8}rem">${esc(v || '')}</textarea>${help ? `<p class="help">${help}</p>` : ''}</div>`;
@@ -256,6 +256,9 @@ ${ta('content', 'Guidance (optional; blank lines separate paragraphs, lines star
 ${ta('reflection_prompt', 'Reflection question', d.reflection_prompt, 2, `Version ${d.prompt_version}. Editing creates a new version; members who already answered keep the question they saw.`)}
 <div class="field"><label for="action_title">Action heading</label><input id="action_title" type="text" value="${esc(d.action_title || '')}"></div>
 ${ta('action_body', 'Practical action', d.action_body, 4)}
+<div class="field"><label for="tool_id">Interactive tool (from the Omi Toolkit)</label><select id="tool_id"><option value="">None</option>
+${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
+<p class="help">Shows a Get started card in this day’s Business Action Toolkit. Each member’s answers save to their account, and you can read them on their member card.</p></div>
 <div class="field"><label for="practice">Guided practice</label><select id="practice"><option value="">None</option>
 ${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"${practice && practice.resource_id === r.id ? ' selected' : ''}>${esc(r.title)} (${r.status})</option>`).join('')}</select></div>
 <fieldset class="field" style="border:0;padding:0"><legend class="label">Templates & supporting resources</legend>
@@ -278,7 +281,7 @@ ${resources.filter(r => r.kind === 'template' || r.kind === 'other').map(r => `<
         await api('PUT', `admin/days/${n}`, {
           title: val(f, '#title'), purpose: val(f, '#purpose'), preview_summary: val(f, '#preview_summary'), content: val(f, '#content'),
           reflection_prompt: val(f, '#reflection_prompt'), action_title: val(f, '#action_title'), action_body: val(f, '#action_body'),
-          preview_published: q('#preview_published').checked, is_sample: !q('#final').checked, status: val(f, '#status'), links,
+          tool_id: val(f, '#tool_id') || null, preview_published: q('#preview_published').checked, is_sample: !q('#final').checked, status: val(f, '#status'), links,
           publish_local: val(f, '#publish_local'),
         });
         flash(q('#dmsg'), 'Saved.');
@@ -733,6 +736,20 @@ ${d.pages > 1 ? `<nav class="row" aria-label="Pages" style="margin-top:1rem"><bu
   }
 
   // Slide-over (desktop) / full-screen (mobile) member card. The list underneath stays put.
+  // Read-only toolkit responses (e.g. the Operations Audit) on the member card.
+  async function memberTools(box, userId) {
+    let r;
+    try { r = await api('GET', `admin/members/${userId}/tools`); } catch (e) { box.innerHTML = `<p class="small" style="color:var(--danger)">${esc(e.message)}</p>`; return; }
+    if (!r.tools.length) { box.innerHTML = '<p class="small muted">No tools started yet.</p>'; return; }
+    box.innerHTML = r.tools.map((t, i) => `<details class="more tool-ro"${r.tools.length === 1 ? ' open' : ''}><summary>Day ${t.day_number} · ${esc(t.title)} · ${esc({ not_started: 'Not started', in_progress: 'In progress', completed: 'Completed' }[t.response.status] || t.response.status)}</summary><div data-tool-ro="${i}"></div></details>`).join('');
+    r.tools.forEach((t, i) => {
+      const el = q(`[data-tool-ro="${i}"]`, box);
+      const player = window.OmiToolkit && window.OmiToolkit.tools[t.response.tool_id];
+      if (!player || !t.definition) { el.innerHTML = '<p class="small muted">This tool can’t be shown.</p>'; return; }
+      player.mountReadOnly(el, { definition: t.definition, response: t.response, context: t.context, timeZone: r.timezone });
+    });
+  }
+
   async function openMember(userId, opener, onChange) {
     let dlg = q('#member-dlg');
     if (!dlg) { document.body.insertAdjacentHTML('beforeend', '<dialog id="member-dlg" class="so-dialog slide-over" aria-labelledby="mc-title"></dialog>'); dlg = q('#member-dlg'); }
@@ -773,11 +790,13 @@ ${pay && ['paid', 'partially_refunded'].includes(pay.status) && canDo('finance')
 <section><h3>Activity</h3><p class="small" style="margin:0">Days completed ${m.activity.days_completed} · days started ${m.activity.days_started} · introduced ${m.activity.has_intro ? 'yes' : 'no'} · challenges ${m.activity.challenges} · questions ${m.activity.questions}</p>
 ${m.activity.events.length ? `<details class="more"><summary>Activity timeline</summary><ul class="small timeline">${m.activity.events.map(ev => `<li>${esc(dt(ev.created_at))} · ${esc(ev.name.replace(/_/g, ' '))}${ev.day_number ? ` (day ${ev.day_number})` : ''}</li>`).join('')}</ul>
 <p class="small muted">A click or download isn’t completed work; a call-link click isn’t attendance.</p></details>` : ''}</section>
+<section><h3>Tools</h3><div id="mc-tools"><p class="small muted">Loading…</p></div></section>
 <section><h3>Communication history</h3>${hist ? `<ul class="history">${hist}</ul>` : '<p class="small muted">Nothing yet.</p>'}</section>
 ${canDo('settings') ? `<section><h3>Delete this person</h3><p class="small muted">Removes their account, enrollment, test payments, application and journal so the email can be used again (useful for clearing test sign-ups). Not available for anyone with a real payment.</p>
 <button class="btn btn-danger btn-sm" id="mc-delete">Delete member…</button></section>` : ''}
 </div>`;
       q('[data-close]', dlg).onclick = () => dlg.close();
+      memberTools(q('#mc-tools', dlg), userId);
       q('#note-f', dlg).onsubmit = async ev => { ev.preventDefault(); const b = q('#note-b', dlg).value.trim(); if (!b) return; await api('POST', `admin/members/${userId}/notes`, { body: b }); draw(); };
       qa('[data-resend]', dlg).forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api('POST', `admin/emails/${b.dataset.resend}/resend`); changed = true; draw({ ok: r.status === 'submitted', html: `<p>Resend ${esc(emailStatus(r.status).toLowerCase())}.</p>` }); } catch (x) { draw({ ok: false, html: `<p>${esc(x.message)}</p>` }); } });
       qa('[data-retry-refund]', dlg).forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api('POST', `admin/refunds/${b.dataset.retryRefund}/retry`); changed = true; draw({ ok: r.refund.status !== 'failed', html: `<p>Refund ${esc(r.refund.status)}.${r.refund.failure_reason ? ` ${esc(r.refund.failure_reason)}` : ''}</p>` }); } catch (x) { draw({ ok: false, html: `<p>${esc(x.message)}</p>` }); } });

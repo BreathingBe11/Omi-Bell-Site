@@ -685,3 +685,22 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: 
 .preview-date input { min-height: 36px; width: auto; padding: .25rem .5rem; font-size: .85rem; }
 .preview-bar .btn-light { min-height: 36px; }
 @media (min-width: 960px) { .preview-bar + #root .sidebar { top: 52px; height: calc(100vh - 52px); } }
+
+/* ------------------------------------------------ toolkit tools (Omi Toolkit) */
+.main .ota, .admin-body .ota {
+  --ota-ink: var(--ink); --ota-muted: var(--muted); --ota-line: var(--line); --ota-card: var(--card); --ota-bg: var(--cream);
+  --ota-accent: var(--teal); --ota-accent-soft: var(--teal-wash); --ota-gold: var(--gold); --ota-error: var(--danger);
+  --ota-focus: var(--focus); --ota-radius: var(--radius-sm); --ota-serif: var(--serif);
+  font-family: var(--sans); color: var(--text);
+}
+.tool-h1 { margin: 0 0 1.25rem; }
+.tool-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-top: 1rem; padding: 1.1rem 1.25rem; border-left: 3px solid var(--gold); }
+.tool-card > div { flex: 1 1 18rem; }
+.tool-card h3 { margin: 0 0 .25rem; font-family: var(--sans); font-size: 1.1rem; font-weight: 600; }
+.tool-card p { margin: 0 0 .25rem; }
+.tool-card-kicker { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); font-weight: 600; }
+.my-tools { margin: 0 0 2rem; }
+.my-tools h2 { margin: 0 0 .5rem; }
+.tool-cards .tool-card:first-child { margin-top: 0; }
+.day-card-tool { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-ink); font-weight: 600; }
+.tool-ro { border-top: 1px solid var(--line); padding-top: .75rem; margin-top: .75rem; }

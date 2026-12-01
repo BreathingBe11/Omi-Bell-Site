@@ -12,7 +12,7 @@ test.beforeAll(() => { sql = postgres(process.env.SO_DATABASE_URL, { max: 1, onn
 test.afterAll(async () => { await sql.end({ timeout: 1 }); });
 
 async function setPreCohort() {
-  await sql`update so_cohorts set start_date = '2027-01-04', intro_opens_at = '2026-12-01T08:00:00Z', price_cutoff_at = '2026-12-01T08:00:00Z' where is_default`;
+  await sql`update so_cohorts set start_date = '2027-01-04', intro_opens_at = now() + interval '10 days', price_cutoff_at = now() + interval '20 days' where is_default`;
 }
 async function setLiveDay1AndPublish() {
   await sql`update so_cohorts set start_date = (now() at time zone timezone)::date, intro_opens_at = now() - interval '30 days' where is_default`;
@@ -78,7 +78,7 @@ test('business owner pays, is enrolled right away and saves a private reflection
 
   await expect(page.getByRole('heading', { name: 'You’re in. Let’s build what comes next.' })).toBeVisible();
   await expect(page.getByText('You know how to generate business. We’ll help you build the operations to handle what comes next.')).toBeVisible();
-  await expect(page.getByText(/Meet your cohort starting December 1/)).toBeVisible();
+  await expect(page.getByText(/Meet your cohort starting [A-Z][a-z]+ \d{1,2}/)).toBeVisible();
   await expect(page.getByText('You’re enrolled.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Get ready for day one' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Introduce Yourself' })).toHaveCount(0);

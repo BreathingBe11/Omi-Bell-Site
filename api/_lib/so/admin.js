@@ -308,6 +308,7 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
     reflection_prompt: H.text(b.reflection_prompt ?? d.reflection_prompt, { max: 600, field: 'Reflection', multiline: true }) || null,
     action_title: H.text(b.action_title ?? d.action_title, { max: 200, field: 'Action title' }) || null,
     action_body: H.text(b.action_body ?? d.action_body, { max: 4000, field: 'Action', multiline: true }) || null,
+    tool_id: b.tool_id === undefined ? d.tool_id : (b.tool_id ? H.oneOf(b.tool_id, require('../toolkit').list().map(t => t.id), 'Interactive tool') : null),
   };
   const previewPublished = b.preview_published === undefined ? d.preview_published : b.preview_published === true;
   const publishAt = b.publish_local !== undefined ? fromLocal(b.publish_local, c.timezone, 'Scheduled publish time') : d.publish_at;
@@ -315,7 +316,7 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
   const status = b.status === undefined ? d.status : H.oneOf(b.status, ['draft', 'published'], 'Status');
   if (status === 'published') {
     if (isSample) throw new HttpError(400, 'not_final', 'Mark this day’s content as reviewed and final before publishing it to members.');
-    if (!v.reflection_prompt || !(v.action_title || v.action_body)) throw new HttpError(400, 'incomplete', 'A published day needs a reflection question and a practical action.');
+    if (!v.reflection_prompt || !(v.action_title || v.action_body || v.tool_id)) throw new HttpError(400, 'incomplete', 'A published day needs a reflection question and a practical action.');
   }
   // A changed question gets a new version; existing journal entries keep the original.
   const promptChanged = (v.reflection_prompt || '') !== (d.reflection_prompt || '');
@@ -324,7 +325,7 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
     const rows = await tx`
       update so_days set title = ${v.title}, preview_summary = ${v.preview_summary}, purpose = ${v.purpose}, content = ${v.content},
         reflection_prompt = ${v.reflection_prompt}, prompt_version = prompt_version + ${promptChanged ? 1 : 0},
-        action_title = ${v.action_title}, action_body = ${v.action_body}, preview_published = ${previewPublished},
+        action_title = ${v.action_title}, action_body = ${v.action_body}, tool_id = ${v.tool_id}, preview_published = ${previewPublished},
         is_sample = ${isSample}, status = ${status}, publish_at = ${publishAt},
         published_at = case when ${status} = 'published' then coalesce(published_at, now()) else null end,
         updated_at = now()
