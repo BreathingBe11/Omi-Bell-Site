@@ -98,8 +98,14 @@ test('member completes the Operations Audit from Today, resumes from the calenda
   await expect(page.getByText('A Smooth Operator knows what matters, how the work gets done, and who owns the next move.')).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.screenshot({ path: `test-results/audit-results-${info.project.name}.png`, fullPage: true });
+  // What's next: no focus yet, then the chosen focus, and the way back to the day.
+  const nextBox = page.locator('.ota-next');
+  await expect(nextBox.getByRole('heading', { name: 'What’s next' })).toBeVisible();
+  await expect(nextBox).toContainText('Not sure where to begin?');
   await page.getByRole('radio', { name: /Core values/ }).check();
-  await expect(page.getByText('Focus saved.')).toBeVisible();
+  await expect(page.getByText('Focus saved. See What’s next below.')).toBeVisible();
+  await expect(nextBox).toContainText('Your starting point: Core values (Week 1 · Business Architecture Blueprint)');
+  await expect(nextBox.getByRole('link', { name: 'Back to Day 2' })).toHaveAttribute('href', '/smoothoperators/app/day/2');
   const row = (await sql`select status, submitted_at, focus_gap, results from so_tool_assignments where user_id = ${userId}`)[0];
   expect(row.status).toBe('completed');
   expect(row.focus_gap.item).toBe('core_values');

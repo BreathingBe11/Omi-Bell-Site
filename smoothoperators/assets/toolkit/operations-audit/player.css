@@ -107,6 +107,12 @@
 .ota-focus legend { padding: 0; width: 100%; }
 .ota-h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.45rem; margin: 2.25rem 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--ota-line); }
 
+.ota-next { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--ota-line); border-left: 4px solid var(--ota-gold); border-radius: var(--ota-radius); background: var(--ota-card); }
+.ota-next h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.45rem; margin: 0 0 .5rem; }
+.ota-next p { margin: 0 0 .6rem; max-width: 44rem; }
+.ota-next-actions { border-top: 0; margin-top: .75rem; padding-top: 0; }
+a.ota-btn { display: inline-flex; align-items: center; text-decoration: none; }
+
 /* Read-only (admin) view */
 .ota-ro-meta { margin: 0 0 .5rem; }
 .ota-ro-parts { margin: 0 0 .75rem; padding-left: 1.1rem; }

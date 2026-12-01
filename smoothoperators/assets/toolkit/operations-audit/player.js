@@ -270,16 +270,18 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
     function renderResults() {
       const s = st.server || {};
       const r = s.results || st.localResults || E.computeResults(def, st.answers, ctxId);
-      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly })}`;
+      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly })}${nextHtml(r, s.focus_gap || null, opts.next, pid)}`;
       wireCommon();
       const form = el.querySelector('[data-focus]');
       if (!form) return;
       const msg = form.querySelector('[data-focus-status]');
+      const refreshNext = focus => { const box = el.querySelector('[data-next-focus]'); if (box) box.innerHTML = focusLine(r, focus); };
       async function saveFocus(v) {
         const focus = v ? { section: v.split('.')[0], item: v.split('.')[1] } : null;
+        refreshNext(focus);
         if (st.readOnly) { msg.textContent = 'Preview: your focus isn’t saved.'; return; }
         msg.textContent = 'Saving…';
-        try { apply(await adapter.setFocus(focus), { keepAnswers: true }); msg.textContent = focus ? 'Focus saved.' : 'Focus cleared.'; }
+        try { apply(await adapter.setFocus(focus), { keepAnswers: true }); msg.textContent = focus ? 'Focus saved. See What’s next below.' : 'Focus cleared.'; }
         catch (x) {
           if (isReadOnlyError(x)) { st.readOnly = true; msg.textContent = 'Preview: your focus isn’t saved.'; return; }
           msg.innerHTML = `${esc((x && x.message) || 'That didn’t save.')} <button type="button" class="ota-link" data-refocus>Try again</button>`;
@@ -368,6 +370,26 @@ ${checklist}
 ${recs}
 ${focusHtml}
 </section>`;
+  }
+
+  // ------------------------------------------------------------- what's next
+  // After the results: confirms the chosen focus and, when the host supplies
+  // them (opts.next = { heading, body, actions: [{ label, href }] }), the next steps.
+  function focusLine(r, focus) {
+    if (r.no_gaps) return '';
+    if (!focus) return '<p>Not sure where to begin? Pick one gap above as your starting point. You can change it anytime.</p>';
+    const ref = `${focus.section}.${focus.item}`;
+    const g = r.gaps.find(x => x.ref === ref);
+    const group = (r.recommendations.all_groups || []).find(x => x.gaps.some(y => y.ref === ref));
+    return `<p>Your starting point: <strong>${esc(g ? g.label : focus.label || focus.item)}</strong>${group ? ` <span class="ota-muted">(${esc(group.label)})</span>` : ''}. Keep it in mind as you work through what comes next.</p>`;
+  }
+  function nextHtml(r, focus, next, pid) {
+    const line = focusLine(r, focus);
+    if (!next && !line) return '';
+    const n = next || {};
+    const actions = (n.actions || []).map((a, i) => `<a class="ota-btn ${i === 0 ? 'ota-btn-primary' : 'ota-btn-secondary'}" href="${esc(a.href)}">${esc(a.label)}</a>`).join('');
+    return `<section class="ota-next" aria-labelledby="${pid}-next-h"><h3 id="${pid}-next-h">${esc(n.heading || 'What’s next')}</h3>
+<div data-next-focus>${line}</div>${n.body ? `<p>${esc(n.body)}</p>` : ''}${actions ? `<div class="ota-actions ota-next-actions">${actions}</div>` : ''}</section>`;
   }
 
   // ------------------------------------------------------------ read-only view

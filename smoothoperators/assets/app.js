@@ -1167,7 +1167,13 @@ ${content}
       submit: answers => SO.api('POST', `${base}/submit`, { answers }),
       setFocus: focus => SO.api('PUT', `${base}/focus`, { focus_gap: focus }),
     };
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, timeZone: SO.viewerTz() });
+    // After the results: send them back to finish the rest of the day.
+    const next = {
+      heading: 'What’s next',
+      body: `You’ve finished the ${r.definition.title}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
+      actions: [{ label: `Back to Day ${r.day_number}`, href: `${B}/app/day/${r.day_number}` }],
+    };
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.definition.title}`;
   }
