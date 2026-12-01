@@ -94,14 +94,17 @@ test('member completes the Operations Audit from Today, resumes from the calenda
   await expect(page.getByText('Your answers are still here.')).toBeVisible();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Building Operator', level: 2 })).toBeVisible(); // 1+1+2+2+2+2 = 10
-  // Analysis under the profile replaces the separate Reset list.
-  const analysis = page.locator('.ota-analysis');
-  await expect(analysis.getByRole('heading', { name: 'What your answers show' })).toBeVisible();
-  await expect(analysis).toContainText('You scored 10 of 18 on the Clarity Check, which makes you a Building Operator.');
-  await expect(analysis.getByRole('heading', { name: 'Direction still lives with you' })).toBeVisible();
-  await expect(analysis.getByRole('heading', { name: 'The work runs on memory' })).toBeVisible();
-  await expect(analysis).toContainText('In your answers: Written SOPs (missing).');
-  await expect(analysis).toContainText('starting with Week 1 · Business Architecture Blueprint.');
+  // What Your Answers Reveal: one lead insight and up to two supporting, built from the answers.
+  const reveal = page.locator('.ota-insights');
+  await expect(reveal.getByRole('heading', { name: 'What Your Answers Reveal' })).toBeVisible();
+  await expect(reveal).toContainText('You scored 10 of 18 on the Clarity Check.');
+  const lead = reveal.locator('.ota-insight-lead');
+  await expect(lead.getByRole('heading', { name: 'Work can move. Decisions still come back to you.' })).toBeVisible();
+  await expect(lead).toContainText('What we saw: You answered Yes for Role map and Current role descriptions. For ownership, you chose: “We usually know who does the work, but approvals or decisions still get fuzzy.”');
+  await expect(lead).toContainText('Start here: Pick one recurring decision.');
+  await expect(lead).toContainText('In the Reset, this connects to Day');
+  await expect(reveal.locator('.ota-insight-supporting')).toHaveCount(2);
+  await expect(reveal.locator('.ota-insight-supporting').first().getByRole('heading', { name: 'Each handoff may need a fresh explanation.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What You’ll Build in the Reset' })).toHaveCount(0);
   // Solutions map: the day sits quietly beside each focus choice; the Reset list has no day labels.
   await expect(page.locator('.ota-focus').getByText('No need to feel overwhelmed. You’re exactly where you need to be.')).toBeVisible();
@@ -174,7 +177,9 @@ test('member view: admin can take the whole audit, nothing is saved', async ({ p
   for (let i = 0; i < 6; i++) await page.locator('fieldset.ota-cq').nth(i).locator('label.ota-card').nth(2).click();
   await page.getByRole('button', { name: 'See My Results' }).click();
   await expect(page.getByRole('heading', { name: 'Smooth Operator', level: 2 })).toBeVisible();
-  await expect(page.getByText('Week 1 · Business Architecture Blueprint')).toBeVisible();
+  // A lone gap gets its own insight and one test.
+  await expect(page.locator('.ota-insight-lead').getByRole('heading', { name: 'Your direction may be clearer to you than to anyone else.' })).toBeVisible();
+  await expect(page.locator('.ota-insight-lead')).toContainText('What we saw: You answered No for Mission.');
   await page.getByRole('radio', { name: /Mission/ }).check();
   await expect(page.getByText('Preview: your focus isn’t saved.')).toBeVisible();
   const n = (await sql`select count(*)::int as n from so_tool_assignments where user_id = '00000000-0000-4000-8000-000000000000'`)[0].n;

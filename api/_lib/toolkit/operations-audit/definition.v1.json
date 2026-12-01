@@ -456,44 +456,453 @@
       }
     }
   },
-  "analysis": {
-    "heading": "What your answers show",
-    "clarity_levels": {
-      "3": "You can point to real examples of {list} guiding the business.",
-      "2": "{list}: you know the answer, but it doesn’t yet shape what happens consistently.",
-      "1": "{list} still get worked out in the moment, which usually means by you."
+  "insights": {
+    "version": 1,
+    "heading": "What Your Answers Reveal",
+    "intro": "You scored {total} of {max} on the Clarity Check. These insights connect your checklist and Clarity answers to show where work may be getting stuck, what that can cost you, and what to change first. They’re based on what you reported, so check them against how your business actually runs.",
+    "labels": {
+      "saw": "What we saw",
+      "creating": "What this may be creating",
+      "check": "Check this against your week",
+      "start": "Start here"
     },
-    "themes": {
-      "business_architecture": {
-        "title": "Direction still lives with you",
-        "high": "When the why, the standards and the current priority aren’t written down and used, every judgment call has to come back to you. Patrick Lencioni’s work on healthy organizations starts here: a business runs smoothly only once its people share clear answers to six questions: why we exist, how we behave, what we do, how we’ll succeed, what matters most right now, and who must do what.",
-        "low": "You have a sense of direction, but it isn’t fully written down or used consistently, so it can’t guide decisions when you’re not in the room. Patrick Lencioni calls this clarity: shared, simple answers to why the business exists, how people behave, and what matters most right now.",
-        "strength": "your direction is clear and written down"
+    "connects": {
+      "reset": "In the Reset, this connects to {days}."
+    },
+    "max_shown": 3,
+    "rules": [
+      {
+        "id": "handoff_loop",
+        "issue": "handoff",
+        "specificity": 3,
+        "weight": 100,
+        "covers": [
+          "handoff",
+          "signal"
+        ],
+        "when": {
+          "all": [
+            {
+              "gap": "clarity.ownership"
+            },
+            {
+              "any": [
+                {
+                  "gap": "checklist.written_sops"
+                },
+                {
+                  "gap": "checklist.sop_access"
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "gap": "checklist.review_cadence"
+                },
+                {
+                  "gap": "checklist.reviewed_scorecard"
+                },
+                {
+                  "gap": "checklist.defined_metrics"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "One workflow may be creating three kinds of work for you.",
+        "creating": "Deciding who handles it, explaining how to do it, and following up to see whether it got done. When ownership, the steps and the check-in are all unclear, a single handoff can come back to you three times.",
+        "check": "Think of one task you handed off recently. Did it come back to you for a decision, for how-to help, or for a follow-up?",
+        "start": "Pick one workflow and fix those three points together: name who owns it and what they can decide, write the steps where they’ll find them and run a real handoff, then choose one number or check-in that tells you it’s working.",
+        "days": "Days 4–5, 12–14 and 16–21",
+        "day_numbers": []
+      },
+      {
+        "id": "decisions_return",
+        "issue": "decisions",
+        "specificity": 2,
+        "weight": 90,
+        "when": {
+          "all": [
+            {
+              "any": [
+                {
+                  "yes": "checklist.role_map"
+                },
+                {
+                  "yes": "checklist.current_role_descriptions"
+                }
+              ]
+            },
+            {
+              "gap": "clarity.ownership"
+            }
+          ]
+        },
+        "title": "Work can move. Decisions still come back to you.",
+        "creating": "Someone can follow the process right up to the point where they need to make a judgment. Then the work may pause while they wait for you. If that happens regularly, adding help can move tasks off your plate while leaving the approvals on it.",
+        "check": "Think of the last routine decision someone brought back to you. What would they have needed to make that call themselves?",
+        "start": "Pick one recurring decision. Write down who can make it, what limits they work within, and when they should bring it to you. Then test that rule on the next real decision.",
+        "days": "Days 4–5",
+        "day_numbers": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "handoff_rebuild",
+        "issue": "handoff",
+        "specificity": 2,
+        "weight": 85,
+        "when": {
+          "all": [
+            {
+              "gap": "clarity.ownership"
+            },
+            {
+              "any": [
+                {
+                  "gap": "checklist.written_sops"
+                },
+                {
+                  "gap": "checklist.sop_access"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "Each handoff may need a fresh explanation.",
+        "creating": "A handoff may be missing both a clear owner and a usable way to do the work, so each transfer needs you to explain who’s responsible and what the steps are. That can lead to repeat questions, missed steps, or work returning to you.",
+        "check": "When did you last explain the same task twice? Who asked, and what were they missing?",
+        "start": "Pick one workflow, name who owns it, document it where they can find it, and run a real handoff.",
+        "days": "Days 4–5 and 12–14",
+        "day_numbers": []
+      },
+      {
+        "id": "review_gap",
+        "issue": "signal",
+        "specificity": 2,
+        "weight": 80,
+        "when": {
+          "all": [
+            {
+              "yes": "checklist.defined_metrics"
+            },
+            {
+              "gap": "checklist.reviewed_scorecard"
+            },
+            {
+              "gap": "checklist.review_cadence"
+            }
+          ]
+        },
+        "title": "You have numbers. They may not be changing decisions yet.",
+        "creating": "The measures exist, but there may be no recurring moment to notice a trend and act on it. Reporting can add work while course corrections still happen late.",
+        "check": "When did one of your numbers last change what you did that week?",
+        "start": "Review the numbers you already have on a fixed schedule, and end each review with a decision, an owner and a follow-up date.",
+        "days": "Days 16–21",
+        "day_numbers": []
+      },
+      {
+        "id": "late_signal",
+        "issue": "signal",
+        "specificity": 1,
+        "weight": 75,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.priorities"
+            },
+            {
+              "atLeast": 2,
+              "of": [
+                {
+                  "gap": "checklist.defined_metrics"
+                },
+                {
+                  "gap": "checklist.reviewed_scorecard"
+                },
+                {
+                  "gap": "checklist.review_cadence"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "You know what matters. You may find out late when it slips.",
+        "creating": "The business can stay busy without getting a timely signal that the work is producing the result you want, so problems can surface when there’s less room to adjust.",
+        "check": "Two weeks from now, how would you know your top priority had stalled?",
+        "start": "Choose one measure tied to your top priority, and set a regular time to decide what to do about it.",
+        "days": "Days 16–21",
+        "day_numbers": []
+      },
+      {
+        "id": "capacity_spread",
+        "issue": "focus",
+        "specificity": 2,
+        "weight": 72,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.business_model"
+            },
+            {
+              "gap": "clarity.strategy"
+            },
+            {
+              "gap": "clarity.priorities"
+            }
+          ]
+        },
+        "title": "You know what sells. Deciding what deserves your capacity is harder.",
+        "creating": "A good offer, a client request or a partnership can still pull time away from the work you meant to grow. Capacity gets spread across commitments that each make sense on their own.",
+        "check": "Look at last week. How much of your time went to the thing you most want to grow?",
+        "start": "Choose one offer or outcome to prioritize, and name one kind of work you’ll defer for now.",
+        "days": "Day 1",
+        "day_numbers": [
+          1
+        ]
+      },
+      {
+        "id": "opportunity_reset",
+        "issue": "focus",
+        "specificity": 1,
+        "weight": 70,
+        "when": {
+          "all": [
+            {
+              "any": [
+                {
+                  "gap": "checklist.mission"
+                },
+                {
+                  "gap": "checklist.vision"
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "gap": "clarity.strategy"
+                },
+                {
+                  "gap": "clarity.priorities"
+                }
+              ]
+            }
+          ]
+        },
+        "title": "New opportunities may be setting the agenda.",
+        "creating": "When direction is hard to put into words and the criteria for saying yes shift, appealing requests can reset the plan one opportunity at a time. Work gets started faster than it gets finished.",
+        "check": "What did you say yes to in the last month that pushed something more important back?",
+        "start": "Write one criterion for saying yes, and use it to protect one current priority.",
+        "days": "Days 1–2",
+        "day_numbers": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "standards_guess",
+        "issue": "standards",
+        "specificity": 2,
+        "weight": 65,
+        "when": {
+          "all": [
+            {
+              "gap": "checklist.core_values"
+            },
+            {
+              "gap": "clarity.behavior"
+            }
+          ]
+        },
+        "title": "People may be guessing what “handle it well” means.",
+        "creating": "You may have a clear reaction to how something was handled while the person doing the work had little guidance in the moment. Similar situations can get different responses.",
+        "check": "Think of a recent customer or team moment that didn’t go the way you wanted. What would “handled well” have looked like, step by step?",
+        "start": "Turn one value into a behavior someone could see, and test the wording against a recent customer or team situation.",
+        "days": "Days 3 and 6",
+        "day_numbers": [
+          3,
+          6
+        ]
+      },
+      {
+        "id": "sop_hidden",
+        "issue": "sop_findability",
+        "specificity": 2,
+        "weight": 60,
+        "when": {
+          "all": [
+            {
+              "yes": "checklist.written_sops"
+            },
+            {
+              "gap": "checklist.sop_access"
+            }
+          ]
+        },
+        "title": "Your processes may be written down where nobody looks.",
+        "creating": "People may rely on memory, old files, or asking whoever did it last. Versions can drift, and the same questions keep coming back.",
+        "check": "Could someone find the current version of your most-used SOP in under a minute?",
+        "start": "Put one SOP where the work starts, then ask someone to find and follow it.",
+        "days": "Days 12–14",
+        "day_numbers": []
+      },
+      {
+        "id": "capture_ownership",
+        "issue": "capture_ownership",
+        "specificity": 2,
+        "weight": 40,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.ownership"
+            },
+            {
+              "gap": "checklist.role_map"
+            }
+          ]
+        },
+        "title": "You have a working arrangement. It may be hard to hand off.",
+        "creating": "People know who handles what because you’ve worked it out together, not because it’s written down. Growth, time away or a new collaborator can expose how much context has to be retold.",
+        "check": "If someone new joined next month, how would they find out who owns what?",
+        "start": "Capture how ownership works today in a simple role map, starting from one real handoff that went well.",
+        "days": "Day 2",
+        "day_numbers": [
+          2
+        ]
+      },
+      {
+        "id": "capture_behavior",
+        "issue": "capture_behavior",
+        "specificity": 2,
+        "weight": 40,
+        "when": {
+          "all": [
+            {
+              "strong": "clarity.behavior"
+            },
+            {
+              "gap": "checklist.core_values"
+            }
+          ]
+        },
+        "title": "You handle situations well. The standard isn’t written down yet.",
+        "creating": "People know what good looks like because they’ve seen it done. That works until the business grows or you step away, and then the standard has to be retold.",
+        "check": "Which recent situation would you hold up as “this is how we do it here”?",
+        "start": "Capture one successful real example and turn it into a written standard.",
+        "days": "Days 3 and 6",
+        "day_numbers": [
+          3,
+          6
+        ]
+      },
+      {
+        "id": "onboarding_followup",
+        "issue": "onboarding",
+        "specificity": 1,
+        "weight": 30,
+        "followup": true,
+        "when": {
+          "all": [
+            {
+              "gap": "checklist.onboarding"
+            }
+          ]
+        },
+        "title": "Bringing someone new on may depend on you.",
+        "creating": "Without a set onboarding path, a new person learns by asking, which can pull you back into explaining the same things.",
+        "check": "What would a new person need from you in their first week?",
+        "start": "Outline what a new person needs to know, have access to, and do in their first week.",
+        "followup_note": "Treat this as a follow-up: the Reset doesn’t include a dedicated onboarding build, so bring it to a Solutions Seat call."
+      }
+    ],
+    "fallbacks": {
+      "direction": {
+        "items": [
+          "checklist.mission",
+          "checklist.vision",
+          "checklist.current_priority",
+          "clarity.purpose",
+          "clarity.business_model",
+          "clarity.strategy",
+          "clarity.priorities"
+        ],
+        "title": "Your direction may be clearer to you than to anyone else.",
+        "creating": "When the why and the current priority aren’t written down and used, judgment calls tend to come back to you.",
+        "check": "If you asked the people you work with what matters most this month, would they all give the same answer?",
+        "start": "Write a rough sentence for why the business exists and what matters most right now, then use it on your next decision.",
+        "days": "Days 1–2",
+        "day_numbers": [
+          1,
+          2
+        ]
+      },
+      "standards": {
+        "items": [
+          "checklist.core_values",
+          "clarity.behavior"
+        ],
+        "title": "Your standards may live in your head.",
+        "creating": "When expectations for how people behave aren’t written down, each new situation can need your judgment.",
+        "check": "Which situation came back to you recently because someone wasn’t sure how to handle it?",
+        "start": "Write down one value as a behavior someone could see, and check it against a recent situation.",
+        "days": "Days 3 and 6",
+        "day_numbers": [
+          3,
+          6
+        ]
       },
       "roles": {
-        "title": "Ownership is still fuzzy",
-        "high": "When roles and decision rights aren’t written down, work and approvals default to the founder. Gallup’s workplace research describes knowing what’s expected as perhaps the most basic need people have at work, and Bain’s decision research makes the same point for choices: each recurring decision works best with one clear owner.",
-        "low": "Most work has an owner, but some roles or approvals still drift back to you. Gallup’s workplace research describes knowing what’s expected as perhaps the most basic need people have at work, and that includes knowing who makes the call.",
-        "strength": "roles and ownership are clear"
+        "items": [
+          "checklist.role_map",
+          "checklist.current_role_descriptions",
+          "checklist.planned_role_descriptions",
+          "clarity.ownership"
+        ],
+        "title": "Who owns what may not be visible yet.",
+        "creating": "When roles and decisions aren’t written down, work tends to default back to you.",
+        "check": "Which task did someone check with you on this week that they could have owned?",
+        "start": "Sketch a simple role map: the main areas of the business and who owns each one, even if it’s you.",
+        "days": "Days 2 and 4",
+        "day_numbers": [
+          2,
+          4
+        ]
       },
-      "operating_systems": {
-        "title": "The work runs on memory",
-        "high": "Without written processes, a way to bring people in, and a regular time to review, the business depends on what you remember and who’s available. Michael Gerber’s The E-Myth puts the test simply: can the business work without you there? Lean operators add a second idea: until a process is written down, there’s no standard to improve.",
-        "low": "Some of your processes and routines are in place, but not all of them are written down, findable, or followed on a rhythm. Michael Gerber’s The E-Myth calls this working on the business, not just in it: building systems that hold up when you step away.",
-        "strength": "your core work is documented and reviewed"
+      "systems": {
+        "items": [
+          "checklist.written_sops",
+          "checklist.sop_access"
+        ],
+        "title": "Your processes may run on memory.",
+        "creating": "When the steps aren’t written down where people can find them, work depends on whoever remembers how it’s done.",
+        "check": "Which recurring task would stall if you were away for a week?",
+        "start": "Write down the steps for one recurring task, put them where the work happens, and have someone follow them.",
+        "days": "Days 12–14",
+        "day_numbers": []
       },
-      "scorecard": {
-        "title": "You can’t see the numbers yet",
-        "high": "Without a few defined numbers reviewed on a set rhythm, problems show up late, often as a cash or customer surprise. The EOS approach many small businesses use keeps a weekly scorecard of 5 to 15 numbers, each with one owner and a weekly goal, so issues surface while they’re still small.",
-        "low": "You track some numbers, but they aren’t fully defined or reviewed on a steady rhythm. A short weekly scorecard, a handful of numbers that each have an owner and a goal, turns them into early warnings instead of after-the-fact reports.",
-        "strength": "you track and review your numbers"
+      "measure": {
+        "items": [
+          "checklist.defined_metrics",
+          "checklist.reviewed_scorecard",
+          "checklist.review_cadence"
+        ],
+        "title": "You may be steering without a regular signal.",
+        "creating": "Without a few numbers and a set time to review them, problems can show up later than you’d like.",
+        "check": "What number would tell you, this week, that something needs attention?",
+        "start": "Pick one number that matters and a regular time to look at it and decide what to do.",
+        "days": "Days 16–21",
+        "day_numbers": []
       }
     },
-    "strengths": "What’s already working: {list}. That’s a real foundation to build on.",
-    "closing": {
-      "reset": "The good news: each of these is something you’ll build during the Reset, starting with {first}.",
-      "standalone": "Start with {first}. A small change there will free up the most of your time.",
-      "none": "No gaps were flagged in this audit. Your next step is keeping these standards alive as the business grows."
+    "strength": {
+      "id": "strength_test",
+      "title": "Your foundations are in place. Now test them.",
+      "creating": "Reported strengths are worth checking against a real week. The places that still need you are usually small and easy to miss.",
+      "check": "Which part of the business would you be most comfortable stepping away from for a week?",
+      "start": "Pick one real workflow and step back from it for a week. Note every point where it still needed you."
     }
   }
 }

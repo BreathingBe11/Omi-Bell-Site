@@ -116,10 +116,16 @@
 .ota-next-actions { border-top: 0; margin-top: .75rem; padding-top: 0; }
 a.ota-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
-.ota-analysis p { max-width: 44rem; }
-.ota-analysis h4 { margin-top: 1.5rem !important; }
-.ota-evidence { font-size: .9rem; color: var(--ota-muted); margin-top: -.25rem; }
-.ota-closing { font-weight: 500; }
+
+.ota-insights-intro { max-width: 44rem; color: var(--ota-muted); }
+.ota-insight { margin: 1rem 0; padding: 1.1rem 1.25rem; border: 1px solid var(--ota-line); border-radius: var(--ota-radius); background: var(--ota-card); }
+.ota-insight-lead { border-left: 4px solid var(--ota-accent); }
+.ota-insight h4 { font-family: var(--ota-serif) !important; font-weight: 400 !important; font-size: 1.35rem !important; line-height: 1.25; margin: 0 0 .6rem !important; }
+.ota-insight-supporting h4 { font-size: 1.15rem !important; }
+.ota-insight p { margin: 0 0 .5rem; max-width: 44rem; }
+.ota-insight p:last-child { margin-bottom: 0; }
+.ota-also { margin: 1.5rem 0 .25rem; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ota-accent); font-weight: 600; }
+.ota-ro-insights { margin: 0 0 .75rem; padding-left: 1.1rem; }
 .ota-all { margin-top: 2.5rem; border-top: 1px solid var(--ota-line); padding-top: 1rem; }
 .ota-all > summary { cursor: pointer; font-weight: 600; color: var(--ota-accent); min-height: 44px; display: flex; align-items: center; }
 .ota-all > summary:focus-visible { outline: 3px solid var(--ota-focus); outline-offset: 2px; }

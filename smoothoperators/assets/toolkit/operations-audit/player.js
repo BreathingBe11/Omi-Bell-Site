@@ -272,8 +272,9 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
     function renderResults() {
       const s = st.server || {};
       const r = s.results || st.localResults || E.computeResults(def, st.answers, ctxId);
-      const analysis = E.analysis ? E.analysis(def, st.answers, ctxId) : null;
-      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly, solutions: opts.solutions, analysis }).replace('<!--ota-next-->', nextHtml(r, s.focus_gap || null, opts.next, pid, opts.solutions))}`;
+      // The saved insights (same as the admin view); computed locally in preview or for older results.
+      const insights = (r && r.insights) || (E.insights ? E.insights(def, st.answers, ctxId) : null);
+      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly, solutions: opts.solutions, insights, dayTitles: opts.dayTitles }).replace('<!--ota-next-->', nextHtml(r, s.focus_gap || null, opts.next, pid, opts.solutions))}`;
       wireCommon();
       const form = el.querySelector('[data-focus]');
       if (!form) return;
@@ -324,7 +325,7 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
   // ------------------------------------------------------------- results html
   // Profile first, then the six clarity answers, then the full checklist breakdown,
   // then the recommendations and the optional focus choice.
-  function resultsHtml(def, r, { pid = `ota${++seq}`, focus = null, focusEditable = false, readOnly = false, solutions = null, analysis = null } = {}) {
+  function resultsHtml(def, r, { pid = `ota${++seq}`, focus = null, focusEditable = false, readOnly = false, solutions = null, insights = null, dayTitles = null } = {}) {
     const focusRef = focus ? `${focus.section}.${focus.item}` : '';
     const flag = sev => sev ? `<span class="ota-flag ota-flag-${sev}">${sev === 'high' ? 'Gap' : 'Partial gap'}</span>` : '';
     const gapFor = (section, item) => r.gaps.find(g => g.section === section && g.item === item);
@@ -369,12 +370,12 @@ ${r.gaps.map(g => `<label class="ota-opt ota-opt-row"><input type="radio" name="
 <p class="ota-step">Your Operator Profile</p>
 <h2 class="ota-profile-name" tabindex="-1">${profile ? esc(profile.name) : 'Not scored yet'}</h2>
 ${profile ? `<p class="ota-profile-desc">${esc(profile.description)}</p>` : ''}
-${analysis ? analysisHtml(analysis) : ''}
+${insights ? insightsHtml(insights, dayTitles) : ''}
 <p class="ota-def">${esc(r.definition_text)}</p>
-${analysis ? '' : `<h3>${esc(rec.heading)}</h3>${recs}`}
+${insights ? '' : `<h3>${esc(rec.heading)}</h3>${recs}`}
 ${focusHtml}
 <!--ota-next-->
-<details class="ota-all"${analysis ? '' : ' open'}><summary>See all your answers</summary>
+<details class="ota-all"${insights ? '' : ' open'}><summary>See all your answers</summary>
 <h3>Clarity Check <span class="ota-muted">· ${r.clarity.total} of ${r.clarity.max}</span></h3>
 <ol class="ota-res-list">${clarity}</ol>
 <h3>Operations Checklist <span class="ota-muted">· ${r.checklist.total.earned} of ${r.checklist.total.possible} points</span></h3>
@@ -384,11 +385,25 @@ ${checklist}
 </section>`;
   }
 
-  // Analysis: why this profile, the main patterns in the gaps, what's working, where to start.
-  function analysisHtml(a) {
-    return `<div class="ota-analysis"><h3>${esc(a.heading)}</h3><p>${esc(a.summary)}</p>
-${a.themes.map(t => `<h4>${esc(t.title)}</h4><p>${esc(t.text)}</p><p class="ota-evidence">${esc(t.evidence)}</p>`).join('')}
-${a.strengths ? `<p>${esc(a.strengths)}</p>` : ''}<p class="ota-closing">${esc(a.closing)}</p></div>`;
+  // What Your Answers Reveal: a lead insight and up to two supporting ones.
+  // dayTitles ({ 5: 'Decision Authority' }) lets a host name the days it links to.
+  function connectsText(it, dayTitles) {
+    const n = it.day_numbers || [];
+    if (dayTitles && n.length && n.length <= 2 && n.every(d => dayTitles[d])) {
+      return `In the Reset, this connects to ${n.map(d => `Day ${d} · ${dayTitles[d]}`).join(' and ')}.`;
+    }
+    return it.connects || '';
+  }
+  function insightsHtml(ins, dayTitles) {
+    const L = ins.labels || {};
+    const card = it => `<article class="ota-insight ota-insight-${esc(it.role)}"><h4>${esc(it.title)}</h4>
+<p><strong>${esc(L.saw || 'What we saw')}:</strong> ${esc(it.saw)}</p>
+<p><strong>${esc(L.creating || 'What this may be creating')}:</strong> ${esc(it.creating)}</p>
+<p><strong>${esc(L.check || 'Check this against your week')}:</strong> ${esc(it.check)}</p>
+<p><strong>${esc(L.start || 'Start here')}:</strong> ${esc(it.start)}${connectsText(it, dayTitles) ? ` ${esc(connectsText(it, dayTitles))}` : ''}</p></article>`;
+    const [lead, ...rest] = ins.items;
+    return `<div class="ota-insights"><h3>${esc(ins.heading)}</h3>${ins.intro ? `<p class="ota-insights-intro">${esc(ins.intro)}</p>` : ''}
+${lead ? card(lead) : ''}${rest.length ? `<p class="ota-also">Also worth a look</p>${rest.map(card).join('')}` : ''}</div>`;
   }
 
   // ------------------------------------------------------------- what's next
@@ -441,6 +456,7 @@ ${a.strengths ? `<p>${esc(a.strengths)}</p>` : ''}<p class="ota-closing">${esc(a
 <p class="ota-ro-meta">${esc(def.title)} · version ${esc(resp.tool_version || def.version)} · <strong>${esc(statusText)}</strong>${resp.submitted_at ? ` · submitted ${esc(fmtDate(resp.submitted_at, timeZone))}` : ''}</p>
 <ul class="ota-ro-parts">${part('Part 1 · Operations Checklist', done.checklist, Object.keys(answers.checklist).length)}${part('Part 2 · Clarity Check', done.clarity, Object.keys(answers.clarity).length)}</ul>
 ${resp.submitted_at && r.profile ? `<p class="ota-ro-profile"><strong>${esc(r.profile.name)}</strong> · Clarity Check ${r.clarity.total} of ${r.clarity.max}</p>` : ''}
+${(() => { const ins = (resp.results && resp.results.insights) || (E.insights && resp.submitted_at ? E.insights(def, answers, context) : null); return ins && ins.items.length ? `<p><strong>${esc(ins.heading)}${ins.version ? ` (rules v${esc(ins.version)})` : ''}:</strong></p><ul class="ota-ro-insights">${ins.items.map(it => `<li><strong>${esc(it.role === 'lead' ? 'Lead' : 'Also')}:</strong> ${esc(it.title)} <span class="ota-muted">· ${esc(it.id)} · from ${esc(it.triggers.join(', ') || 'no gaps')}</span></li>`).join('')}</ul>` : ''; })()}
 ${focusRef ? `<p><strong>Focus gap:</strong> ${esc(focusGap ? `${focusGap.label} · ${focusGap.area}` : (resp.focus_gap.label || focusRef))}</p>` : ''}
 <h4>Operations Checklist · ${sum.total.earned} of ${sum.total.possible} points</h4>
 <p class="ota-muted">${esc(sum.total.summary)}</p>

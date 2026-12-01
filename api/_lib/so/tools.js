@@ -81,7 +81,10 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
   const row = req.soPreview ? null : await loadRow(sql, a);
   const def = defFor(a.tool, row ? row.tool_version : a.tool.current_version);
-  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, state: stateOut(row, a.tool) };
+  // Day titles the insights can link to: only days whose titles members may already see.
+  const days = await sql`select * from so_days where cohort_id = ${a.cohort.id} order by day_number`;
+  const day_titles = Object.fromEntries(days.filter(d => d.preview_published || C.dayState(a.cohort, d, now) === 'available').map(d => [d.day_number, d.title]));
+  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, state: stateOut(row, a.tool) };
 };
 
 // Autosave: every selection. Ignored once submitted (the submitted audit is final).
