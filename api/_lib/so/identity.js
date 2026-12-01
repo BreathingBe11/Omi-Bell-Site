@@ -20,7 +20,13 @@ function bearer(req) {
   return h.startsWith('Bearer ') ? h.slice(7).trim() : null;
 }
 
+// "Member view" for admins: a read-only stand-in member. The router sets
+// req.soPreview only after it has verified an admin; nothing is ever saved for it.
+const PREVIEW_USER_ID = '00000000-0000-4000-8000-000000000000';
+const PREVIEW_USER = Object.freeze({ id: PREVIEW_USER_ID, email: 'member-view@preview.invalid', preview: true });
+
 async function getAuthUser(req) {
+  if (req.soPreview) return PREVIEW_USER;
   const token = bearer(req);
   // Supabase access tokens are JWTs (three segments). The site admin token has two.
   if (!token || token.split('.').length !== 3 || token.length > 4096) return null;
@@ -60,6 +66,10 @@ async function requireUser(req) {
 }
 
 async function ensureProfile(sql, user) {
+  if (user.preview) {
+    return { user_id: user.id, email: user.email, display_name: 'Member View', role: 'member', timezone: null, email_prefs: {},
+      avatar_path: null, created_at: new Date(), eligibility_confirmed_at: new Date(), terms_accepted_at: new Date() };
+  }
   const rows = await sql`
     insert into so_profiles (user_id, email) values (${user.id}, ${user.email})
     on conflict (user_id) do update set email = excluded.email
@@ -83,7 +93,7 @@ async function requireAdmin(req, sql, perm = 'settings') {
   if (verifyAdminToken(req)) who = { actor: 'site-admin', role: 'owner' };
   else {
     const user = await getAuthUser(req);
-    if (user) {
+    if (user && !user.preview) {
       const p = (await sql`select role from so_profiles where user_id = ${user.id}`)[0];
       if (p && PERMS[p.role]) who = { actor: user.email, userId: user.id, role: p.role };
     }
@@ -94,4 +104,4 @@ async function requireAdmin(req, sql, perm = 'settings') {
   return who;
 }
 
-module.exports = { getAuthUser, requireUser, ensureProfile, requireAdmin, PERMS, _cache: cache };
+module.exports = { getAuthUser, requireUser, ensureProfile, requireAdmin, PERMS, PREVIEW_USER_ID, _cache: cache };

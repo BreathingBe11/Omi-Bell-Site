@@ -72,10 +72,10 @@ async function boot(extraEnv = {}) {
   const { signToken } = require('../../api/_lib/auth');
   const adminToken = signToken({ role: 'admin', iat: Date.now(), exp: Date.now() + 3600000 }, process.env.SESSION_SECRET);
 
-  async function api(method, p, { token, body, raw } = {}) {
+  async function api(method, p, { token, body, raw, headers = {} } = {}) {
     const res = await fetch(`${appBase}/api/so/${p}`, {
       method,
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...headers },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     if (raw) return res;
