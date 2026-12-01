@@ -1149,6 +1149,36 @@ ${content}
 <a class="btn ${t.status === 'completed' ? 'btn-secondary' : 'btn-primary'}" href="${href}">${cta}<span class="sr-only">: ${esc(t.title)}</span></a></div>`;
   }
 
+  // Solutions Map: the day the 21-day program works on each gap a tool can flag.
+  // partial = the day starts on it rather than solving it fully.
+  const TOOL_SOLUTIONS = {
+    'operations-audit': {
+      intro_title: 'No need to feel overwhelmed. You’re exactly where you need to be.',
+      intro: 'Here’s your Solutions Map: the day we work on each gap you found, so you can see your path to becoming a Smooth Operator.',
+      map: {
+        'checklist.mission': { day: 'Day 1' },
+        'checklist.vision': { day: 'Day 2', also: 'Day 15' },
+        'checklist.core_values': { day: 'Day 3', also: 'Days 6–7' },
+        'checklist.current_priority': { day: 'Day 1', also: 'Day 15' },
+        'checklist.role_map': { day: 'Day 2', also: 'Day 4' },
+        'checklist.current_role_descriptions': { day: 'Day 4', partial: true },
+        'checklist.planned_role_descriptions': { day: 'Day 2', partial: true },
+        'checklist.onboarding': { note: 'Bring this to a Solutions Seat call or ask Omi in Calls & Help' },
+        'checklist.review_cadence': { day: 'Day 19', also: 'Day 20' },
+        'checklist.written_sops': { day: 'Day 12', also: 'Days 6, 11, 13–14' },
+        'checklist.sop_access': { day: 'Day 12', partial: true },
+        'checklist.defined_metrics': { day: 'Day 16', also: 'Day 17' },
+        'checklist.reviewed_scorecard': { day: 'Day 20', also: 'Days 17–19, 21' },
+        'clarity.purpose': { day: 'Day 1' },
+        'clarity.behavior': { day: 'Day 3', also: 'Days 6–7' },
+        'clarity.business_model': { day: 'Day 1', partial: true },
+        'clarity.strategy': { day: 'Day 15', also: 'Days 1, 21' },
+        'clarity.priorities': { day: 'Day 1', also: 'Day 15' },
+        'clarity.ownership': { day: 'Day 4', also: 'Days 5, 11, 18' },
+      },
+    },
+  };
+
   // The Tool Player: one page per day's tool. The day is the assignment, so
   // Today, the calendar and the Library all open the same saved work.
   async function viewTool(main, [n]) {
@@ -1173,7 +1203,7 @@ ${content}
       body: `You’ve finished the ${r.definition.title}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
       actions: [{ label: `Back to Day ${r.day_number}`, href: `${B}/app/day/${r.day_number}` }],
     };
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, timeZone: SO.viewerTz() });
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.definition.title}`;
   }

@@ -5,7 +5,9 @@
    participant's assignment. Requires engine.js to be loaded first.
 
    OmiToolkit.tools['operations-audit'].mount(el, {
-     definition, context, adapter, onChange(state), onComplete(state), showPrint, timeZone })
+     definition, context, adapter, onChange(state), onComplete(state), showPrint, timeZone,
+     next: { heading, body, actions: [{ label, href }] },            // optional: after the results
+     solutions: { intro_title, intro, map: { 'checklist.mission': { day, also, partial } | { note } } } })  // optional
    adapter: load() · save(answers) · completeSection(id, answers) · submit(answers) · setFocus(focus|null)
      Each returns a Promise of the saved state:
      { status, tool_version, answers, section_completed_at: { checklist, clarity }, submitted_at, results, focus_gap }
@@ -270,12 +272,12 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
     function renderResults() {
       const s = st.server || {};
       const r = s.results || st.localResults || E.computeResults(def, st.answers, ctxId);
-      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly })}${nextHtml(r, s.focus_gap || null, opts.next, pid)}`;
+      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly, solutions: opts.solutions })}${nextHtml(r, s.focus_gap || null, opts.next, pid, opts.solutions)}`;
       wireCommon();
       const form = el.querySelector('[data-focus]');
       if (!form) return;
       const msg = form.querySelector('[data-focus-status]');
-      const refreshNext = focus => { const box = el.querySelector('[data-next-focus]'); if (box) box.innerHTML = focusLine(r, focus); };
+      const refreshNext = focus => { const box = el.querySelector('[data-next-focus]'); if (box) box.innerHTML = focusLine(r, focus, opts.solutions); };
       async function saveFocus(v) {
         const focus = v ? { section: v.split('.')[0], item: v.split('.')[1] } : null;
         refreshNext(focus);
@@ -321,7 +323,7 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
   // ------------------------------------------------------------- results html
   // Profile first, then the six clarity answers, then the full checklist breakdown,
   // then the recommendations and the optional focus choice.
-  function resultsHtml(def, r, { pid = `ota${++seq}`, focus = null, focusEditable = false, readOnly = false } = {}) {
+  function resultsHtml(def, r, { pid = `ota${++seq}`, focus = null, focusEditable = false, readOnly = false, solutions = null } = {}) {
     const focusRef = focus ? `${focus.section}.${focus.item}` : '';
     const flag = sev => sev ? `<span class="ota-flag ota-flag-${sev}">${sev === 'high' ? 'Gap' : 'Partial gap'}</span>` : '';
     const gapFor = (section, item) => r.gaps.find(g => g.section === section && g.item === item);
@@ -339,10 +341,17 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
       return `<li class="ota-check ota-check-${esc(it.status)}"><span class="ota-check-label">${esc(it.label)}</span><span class="ota-check-ans">${esc(statusLabel(it))}</span>${flag(g && g.severity)}</li>`;
     }).join('')}</ul></div>`).join('');
     const rec = r.recommendations;
+    // With a host solutions map, every flagged gap is listed with where it's solved.
+    const map = solutions && solutions.map ? solutions.map : null;
+    const groups = map ? rec.all_groups : rec.groups;
+    const intro = map && (solutions.intro_title || solutions.intro)
+      ? `<p class="ota-sol-intro">${solutions.intro_title ? `<strong>${esc(solutions.intro_title)}</strong> ` : ''}${esc(solutions.intro || '')}</p>`
+      : (rec.intro ? `<p>${esc(rec.intro)}</p>` : '');
+    const sol = x => map && map[x.ref] ? `<span class="ota-sol">${esc(solutionText(map[x.ref]))}</span>` : '';
     const recs = r.no_gaps ? `<p class="ota-nogaps">No gaps flagged in this audit.</p>`
-      : `${rec.intro ? `<p>${esc(rec.intro)}</p>` : ''}<ol class="ota-recs">${rec.groups.map(g => `<li><h4>${esc(g.label)}</h4>
-<ul>${g.gaps.map(x => `<li>${esc(x.label)} <span class="ota-muted">· ${x.section === 'checklist' ? esc(x.answer_label) : `Clarity Check, ${x.severity === 'high' ? 'gap' : 'partial gap'}`}</span></li>`).join('')}</ul></li>`).join('')}</ol>
-${rec.all_groups.length > rec.groups.length ? `<p class="ota-muted">Every flagged item is listed in the full results above.</p>` : ''}`;
+      : `${intro}<ol class="ota-recs">${groups.map(g => `<li><h4>${esc(g.label)}</h4>
+<ul>${g.gaps.map(x => `<li><span>${esc(x.label)} <span class="ota-muted">· ${x.section === 'checklist' ? esc(x.answer_label) : `Clarity Check, ${x.severity === 'high' ? 'gap' : 'partial gap'}`}</span></span>${sol(x)}</li>`).join('')}</ul></li>`).join('')}</ol>
+${!map && rec.all_groups.length > rec.groups.length ? `<p class="ota-muted">Every flagged item is listed in the full results above.</p>` : ''}`;
     let focusHtml = '';
     if (!r.no_gaps) {
       if (focusEditable) {
@@ -375,16 +384,24 @@ ${focusHtml}
   // ------------------------------------------------------------- what's next
   // After the results: confirms the chosen focus and, when the host supplies
   // them (opts.next = { heading, body, actions: [{ label, href }] }), the next steps.
-  function focusLine(r, focus) {
+  // Solutions map entries: { day: 'Day 12', also: 'Days 6, 11, 13–14', partial: true } or { note: '…' }.
+  function solutionText(m) {
+    if (!m) return '';
+    if (m.note) return m.note;
+    const more = m.also ? `, more on ${m.also}` : '';
+    return m.partial ? `We begin this on ${m.day}${more}` : `Solution on ${m.day}${more}`;
+  }
+  function focusLine(r, focus, solutions) {
     if (r.no_gaps) return '';
     if (!focus) return '<p>Not sure where to begin? Pick one gap above as your starting point. You can change it anytime.</p>';
     const ref = `${focus.section}.${focus.item}`;
     const g = r.gaps.find(x => x.ref === ref);
     const group = (r.recommendations.all_groups || []).find(x => x.gaps.some(y => y.ref === ref));
-    return `<p>Your starting point: <strong>${esc(g ? g.label : focus.label || focus.item)}</strong>${group ? ` <span class="ota-muted">(${esc(group.label)})</span>` : ''}. Keep it in mind as you work through what comes next.</p>`;
+    const m = solutions && solutions.map ? solutions.map[ref] : null;
+    return `<p>Your starting point: <strong>${esc(g ? g.label : focus.label || focus.item)}</strong>${group ? ` <span class="ota-muted">(${esc(group.label)})</span>` : ''}.${m ? ` ${esc(solutionText(m))}.` : ''} Keep it in mind as you work through what comes next.</p>`;
   }
-  function nextHtml(r, focus, next, pid) {
-    const line = focusLine(r, focus);
+  function nextHtml(r, focus, next, pid, solutions) {
+    const line = focusLine(r, focus, solutions);
     if (!next && !line) return '';
     const n = next || {};
     const actions = (n.actions || []).map((a, i) => `<a class="ota-btn ${i === 0 ? 'ota-btn-primary' : 'ota-btn-secondary'}" href="${esc(a.href)}">${esc(a.label)}</a>`).join('');
@@ -470,5 +487,5 @@ ${checklist}${part === 'checklist' ? '' : clarity}</div>`;
     window.print();
   }
 
-  T.tools['operations-audit'] = { id: 'operations-audit', schema_version: 1, mount, mountReadOnly, resultsHtml, printHtml, print };
+  T.tools['operations-audit'] = { id: 'operations-audit', schema_version: 1, mount, mountReadOnly, resultsHtml, printHtml, print, solutionText };
 })(typeof self !== 'undefined' ? self : this);
