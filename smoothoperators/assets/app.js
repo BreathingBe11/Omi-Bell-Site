@@ -1119,8 +1119,8 @@ ${content}
   <div id="reflect-box"></div>
 </section>
 <section class="step" aria-labelledby="apply-h">
-  <div class="step-label"><span class="n">3</span><h2 id="apply-h">Business Action Toolkit</h2></div>
-  <p class="step-hint">About 20–40 minutes to apply today’s work to your business. Some days take up to an hour; lighter days about 20 minutes.</p>
+  <div class="step-label"><span class="n">3</span><h2 id="apply-h">Small Doable Actions</h2></div>
+  <p class="step-hint">You’re busy running a business. Here’s one simple thing you can do today.</p>
   ${day.action_title && day.action_title !== 'Today’s action' ? `<h3 style="font-family:var(--sans);font-size:1.1rem;font-weight:500">${esc(day.action_title)}</h3>` : ''}
   <div class="content-body">${SO.paras(day.action_body || '')}</div>
   ${day.tool ? toolCard(day.tool, day.day_number) : ''}
@@ -1156,7 +1156,7 @@ ${content}
     const tool = window.OmiToolkit && window.OmiToolkit.tools[r.definition.id];
     if (!tool) throw new SO.ApiError(500, 'tool_missing', 'This tool couldn’t load. Refresh the page to try again.');
     main.innerHTML = `<a class="back-link" href="${B}/app/day/${r.day_number}">Back to Day ${r.day_number}</a>
-<p class="eyebrow">Day ${r.day_number} · Business Action Toolkit</p>
+<p class="eyebrow">Day ${r.day_number} · Small Doable Actions</p>
 <h1 class="tool-h1">${esc(r.definition.title)}</h1>
 <div id="tool-root"></div>`;
     const base = `day/${r.day_number}/tool`;
@@ -2072,9 +2072,13 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     const params = new URLSearchParams(location.search);
     let p = readPreview();
     if (params.get('preview') === '1') {
-      p = p || { at: null };
+      // ?at= opens Member view on a given moment (e.g. from the admin day preview).
+      const at = params.get('at');
+      const atOk = at && !Number.isNaN(new Date(at).getTime());
+      p = atOk ? { at: new Date(at).toISOString() } : (p || { at: null });
       savePreview(p);
       params.delete('preview');
+      params.delete('at');
       history.replaceState({}, '', location.pathname + (params.toString() ? `?${params}` : '') + location.hash);
     }
     if (!p) return;
