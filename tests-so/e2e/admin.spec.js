@@ -136,3 +136,15 @@ test('day preview shows the interactive tool and opens it in member view on that
   await expect(page.getByRole('heading', { name: 'Operations Checklist' })).toBeVisible();
   await expect(page.locator('#pv-at')).toHaveValue(/^2027-01-0[34]T/);
 });
+
+test('days list: one date per day in the Status column; no separate Unlocks column or publish time', async ({ page }) => {
+  await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);
+  await page.goto(`${base()}/smoothoperators/admin#program/days`);
+  const table = page.locator('table.data').first();
+  await expect(table.locator('thead th')).toHaveText(['Day', 'Title', 'Status', 'Readiness']);
+  await expect(table.locator('tbody tr').first().locator('td').nth(2)).toContainText(/(opens|open since|would open|date passed) /);
+  await page.goto(`${base()}/smoothoperators/admin#program/days/1`);
+  await expect(page.getByLabel('Status')).toBeVisible();
+  await expect(page.getByText(/Day 1’s date:/)).toBeVisible();
+  await expect(page.getByLabel(/Scheduled publish time/)).toHaveCount(0);
+});
