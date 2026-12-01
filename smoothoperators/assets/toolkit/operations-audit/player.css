@@ -102,10 +102,19 @@
 .ota-recs > li { margin-bottom: 1rem; }
 .ota-recs h4 { margin-top: .5rem; }
 .ota-recs ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+.ota-recs ul li { margin: .35rem 0; }
+.ota-sol { display: inline-block; margin-left: .5rem; padding: .1rem .55rem; border-radius: 999px; background: var(--ota-accent-soft); color: var(--ota-ink); font-size: .82rem; font-weight: 600; }
+.ota-sol-intro { max-width: 44rem; padding: .9rem 1.1rem; border-radius: var(--ota-radius); background: var(--ota-accent-soft); margin: .5rem 0 1rem; }
 .ota-nogaps { font-weight: 500; }
 .ota-focus fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .ota-focus legend { padding: 0; width: 100%; }
 .ota-h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.45rem; margin: 2.25rem 0 .75rem; padding-bottom: .4rem; border-bottom: 1px solid var(--ota-line); }
+
+.ota-next { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--ota-line); border-left: 4px solid var(--ota-gold); border-radius: var(--ota-radius); background: var(--ota-card); }
+.ota-next h3 { font-family: var(--ota-serif); font-weight: 400; font-size: 1.45rem; margin: 0 0 .5rem; }
+.ota-next p { margin: 0 0 .6rem; max-width: 44rem; }
+.ota-next-actions { border-top: 0; margin-top: .75rem; padding-top: 0; }
+a.ota-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* Read-only (admin) view */
 .ota-ro-meta { margin: 0 0 .5rem; }

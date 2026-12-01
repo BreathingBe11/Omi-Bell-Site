@@ -95,11 +95,23 @@ test('member completes the Operations Audit from Today, resumes from the calenda
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Building Operator', level: 2 })).toBeVisible(); // 1+1+2+2+2+2 = 10
   await expect(page.getByRole('heading', { name: 'What You’ll Build in the Reset' })).toBeVisible();
+  // Solutions Map: reassurance, then each gap with the day it's worked on.
+  await expect(page.getByText('No need to feel overwhelmed. You’re exactly where you need to be.')).toBeVisible();
+  const recs = page.locator('.ota-recs');
+  await expect(recs.locator('ul > li', { hasText: 'Core values' }).locator('.ota-sol')).toHaveText('Solution on Day 3, more on Days 6–7');
+  await expect(recs.locator('ul > li', { hasText: 'Onboarding' }).locator('.ota-sol')).toHaveText('Bring this to a Solutions Seat call or ask Omi in Calls & Help');
+  await expect(recs.locator('ul > li', { hasText: 'Ownership' }).locator('.ota-sol')).toHaveText('Solution on Day 4, more on Days 5, 11, 18');
   await expect(page.getByText('A Smooth Operator knows what matters, how the work gets done, and who owns the next move.')).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.screenshot({ path: `test-results/audit-results-${info.project.name}.png`, fullPage: true });
+  // What's next: no focus yet, then the chosen focus, and the way back to the day.
+  const nextBox = page.locator('.ota-next');
+  await expect(nextBox.getByRole('heading', { name: 'What’s next' })).toBeVisible();
+  await expect(nextBox).toContainText('Not sure where to begin?');
   await page.getByRole('radio', { name: /Core values/ }).check();
-  await expect(page.getByText('Focus saved.')).toBeVisible();
+  await expect(page.getByText('Focus saved. See What’s next below.')).toBeVisible();
+  await expect(nextBox).toContainText('Your starting point: Core values (Week 1 · Business Architecture Blueprint). Solution on Day 3, more on Days 6–7.');
+  await expect(nextBox.getByRole('link', { name: 'Back to Day 2' })).toHaveAttribute('href', '/smoothoperators/app/day/2');
   const row = (await sql`select status, submitted_at, focus_gap, results from so_tool_assignments where user_id = ${userId}`)[0];
   expect(row.status).toBe('completed');
   expect(row.focus_gap.item).toBe('core_values');
