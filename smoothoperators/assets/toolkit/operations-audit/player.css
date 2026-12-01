@@ -116,6 +116,14 @@
 .ota-next-actions { border-top: 0; margin-top: .75rem; padding-top: 0; }
 a.ota-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
+.ota-analysis p { max-width: 44rem; }
+.ota-analysis h4 { margin-top: 1.5rem !important; }
+.ota-evidence { font-size: .9rem; color: var(--ota-muted); margin-top: -.25rem; }
+.ota-closing { font-weight: 500; }
+.ota-all { margin-top: 2.5rem; border-top: 1px solid var(--ota-line); padding-top: 1rem; }
+.ota-all > summary { cursor: pointer; font-weight: 600; color: var(--ota-accent); min-height: 44px; display: flex; align-items: center; }
+.ota-all > summary:focus-visible { outline: 3px solid var(--ota-focus); outline-offset: 2px; }
+
 /* Read-only (admin) view */
 .ota-ro-meta { margin: 0 0 .5rem; }
 .ota-ro-parts { margin: 0 0 .75rem; padding-left: 1.1rem; }

@@ -210,6 +210,54 @@
     };
   }
 
+  // Plain-language analysis of the results: why this profile, the main patterns
+  // in the gaps (grouped like the recommendations), what's working, and where
+  // to start. Deterministic: the same answers always give the same text.
+  function joinList(items) {
+    if (items.length <= 1) return items.join('');
+    if (items.length === 2) return `${items[0]} and ${items[1]}`;
+    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+  }
+  const fill = (t, vars) => String(t || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] === undefined ? '' : vars[k]));
+  function analysis(def, answers, contextId) {
+    const A = def.analysis;
+    if (!A) return null;
+    const a = normalize(def, answers);
+    const clarity = clarityScore(def, a);
+    const sum = checklistSummary(def, a);
+    const rec = recommendations(def, a, contextId);
+    const ctx = contextFor(def, contextId);
+    const profile = clarity.complete ? profileFor(def, clarity.total, contextId) : null;
+
+    // Why this profile: the Clarity Check answers, strongest first.
+    const by = pts => clarity.responses.filter(r => r.points === pts).map(r => r.label);
+    const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
+    const parts = [];
+    if (by(3).length) parts.push(fill(A.clarity_levels['3'], { list: joinList(by(3).map(lower)) }));
+    if (by(2).length) parts.push(fill(A.clarity_levels['2'], { list: joinList(by(2)) }));
+    if (by(1).length) parts.push(fill(A.clarity_levels['1'], { list: joinList(by(1)) }));
+    const c = sum.total.counts;
+    const applicable = c.yes + c.partly + c.no + c.unanswered;
+    const checklistLine = `On the Operations Checklist, ${c.yes} of ${applicable} foundations are fully in place${c.partly ? `, ${c.partly} ${c.partly === 1 ? 'is' : 'are'} partly there` : ''}${c.no ? `, and ${c.no} ${c.no === 1 ? 'is' : 'are'} missing` : ''}.`;
+    const summary = profile
+      ? `You scored ${clarity.total} of ${clarity.max} on the Clarity Check, which makes you a ${profile.name}. ${parts.join(' ')} ${checklistLine}`
+      : `${parts.join(' ')} ${checklistLine}`;
+
+    // Patterns: one paragraph per group with gaps, most urgent first (same order as the recommendations).
+    const themes = rec.all_groups.slice(0, 3).map(g => {
+      const t = A.themes[g.id] || {};
+      const evidence = g.gaps.map(x => `${x.label} (${x.section === 'checklist' ? (x.answer === 'no' ? 'missing' : 'partly in place') : x.severity === 'high' ? 'decided in the moment' : 'partly there'})`);
+      return { id: g.id, title: t.title || g.label, text: g.has_high ? t.high : t.low, evidence: `In your answers: ${joinList(evidence)}.` };
+    });
+
+    const flaggedGroups = new Set(rec.all_groups.map(g => g.id));
+    const strong = ctx.groups.filter(g => !flaggedGroups.has(g.id)).map(g => (A.themes[g.id] || {}).strength).filter(Boolean);
+    const strengths = strong.length && themes.length ? fill(A.strengths, { list: joinList(strong) }) : '';
+    const first = rec.groups[0] ? rec.groups[0].label : '';
+    const closing = rec.groups.length ? fill(A.closing[ctx.id] || A.closing.standalone, { first }) : A.closing.none;
+    return { heading: A.heading, summary: summary.trim(), themes, strengths, closing };
+  }
+
   // A focus gap must be one of the participant's flagged items.
   function validFocus(def, answers, focus) {
     if (focus === null || focus === undefined) return null;
@@ -237,5 +285,5 @@
 
   return { TOOL_ID, SCHEMA_VERSION, STATUSES, checklistItems, clarityQuestions, optionsFor, itemState, normalize, validateSection,
     deriveStatus, hasAnyAnswer, checklistSummary, plainCounts, clarityScore, profileFor, contextFor, gaps, recommendations,
-    computeResults, validFocus, checkDefinition };
+    computeResults, validFocus, checkDefinition, analysis };
 });

@@ -94,7 +94,15 @@ test('member completes the Operations Audit from Today, resumes from the calenda
   await expect(page.getByText('Your answers are still here.')).toBeVisible();
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Building Operator', level: 2 })).toBeVisible(); // 1+1+2+2+2+2 = 10
-  await expect(page.getByRole('heading', { name: 'What You’ll Build in the Reset' })).toBeVisible();
+  // Analysis under the profile replaces the separate Reset list.
+  const analysis = page.locator('.ota-analysis');
+  await expect(analysis.getByRole('heading', { name: 'What your answers show' })).toBeVisible();
+  await expect(analysis).toContainText('You scored 10 of 18 on the Clarity Check, which makes you a Building Operator.');
+  await expect(analysis.getByRole('heading', { name: 'Direction still lives with you' })).toBeVisible();
+  await expect(analysis.getByRole('heading', { name: 'The work runs on memory' })).toBeVisible();
+  await expect(analysis).toContainText('In your answers: Written SOPs (missing).');
+  await expect(analysis).toContainText('starting with Week 1 · Business Architecture Blueprint.');
+  await expect(page.getByRole('heading', { name: 'What You’ll Build in the Reset' })).toHaveCount(0);
   // Solutions map: the day sits quietly beside each focus choice; the Reset list has no day labels.
   await expect(page.locator('.ota-focus').getByText('No need to feel overwhelmed. You’re exactly where you need to be.')).toBeVisible();
   await expect(page.locator('.ota-focus label', { hasText: 'Core values' }).locator('.ota-sol-day')).toHaveText('Day 3');

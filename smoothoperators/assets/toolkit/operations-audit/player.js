@@ -272,7 +272,8 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
     function renderResults() {
       const s = st.server || {};
       const r = s.results || st.localResults || E.computeResults(def, st.answers, ctxId);
-      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly, solutions: opts.solutions })}${nextHtml(r, s.focus_gap || null, opts.next, pid, opts.solutions)}`;
+      const analysis = E.analysis ? E.analysis(def, st.answers, ctxId) : null;
+      el.innerHTML = `${toolbar()}${resultsHtml(def, r, { pid, focus: s.focus_gap || null, focusEditable: true, readOnly: st.readOnly, solutions: opts.solutions, analysis }).replace('<!--ota-next-->', nextHtml(r, s.focus_gap || null, opts.next, pid, opts.solutions))}`;
       wireCommon();
       const form = el.querySelector('[data-focus]');
       if (!form) return;
@@ -323,7 +324,7 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
   // ------------------------------------------------------------- results html
   // Profile first, then the six clarity answers, then the full checklist breakdown,
   // then the recommendations and the optional focus choice.
-  function resultsHtml(def, r, { pid = `ota${++seq}`, focus = null, focusEditable = false, readOnly = false, solutions = null } = {}) {
+  function resultsHtml(def, r, { pid = `ota${++seq}`, focus = null, focusEditable = false, readOnly = false, solutions = null, analysis = null } = {}) {
     const focusRef = focus ? `${focus.section}.${focus.item}` : '';
     const flag = sev => sev ? `<span class="ota-flag ota-flag-${sev}">${sev === 'high' ? 'Gap' : 'Partial gap'}</span>` : '';
     const gapFor = (section, item) => r.gaps.find(g => g.section === section && g.item === item);
@@ -368,16 +369,26 @@ ${r.gaps.map(g => `<label class="ota-opt ota-opt-row"><input type="radio" name="
 <p class="ota-step">Your Operator Profile</p>
 <h2 class="ota-profile-name" tabindex="-1">${profile ? esc(profile.name) : 'Not scored yet'}</h2>
 ${profile ? `<p class="ota-profile-desc">${esc(profile.description)}</p>` : ''}
+${analysis ? analysisHtml(analysis) : ''}
 <p class="ota-def">${esc(r.definition_text)}</p>
+${analysis ? '' : `<h3>${esc(rec.heading)}</h3>${recs}`}
+${focusHtml}
+<!--ota-next-->
+<details class="ota-all"${analysis ? '' : ' open'}><summary>See all your answers</summary>
 <h3>Clarity Check <span class="ota-muted">· ${r.clarity.total} of ${r.clarity.max}</span></h3>
 <ol class="ota-res-list">${clarity}</ol>
 <h3>Operations Checklist <span class="ota-muted">· ${r.checklist.total.earned} of ${r.checklist.total.possible} points</span></h3>
 <p class="ota-res-sum">${esc(r.checklist.total.summary)}</p>
 ${checklist}
-<h3>${esc(rec.heading)}</h3>
-${recs}
-${focusHtml}
+</details>
 </section>`;
+  }
+
+  // Analysis: why this profile, the main patterns in the gaps, what's working, where to start.
+  function analysisHtml(a) {
+    return `<div class="ota-analysis"><h3>${esc(a.heading)}</h3><p>${esc(a.summary)}</p>
+${a.themes.map(t => `<h4>${esc(t.title)}</h4><p>${esc(t.text)}</p><p class="ota-evidence">${esc(t.evidence)}</p>`).join('')}
+${a.strengths ? `<p>${esc(a.strengths)}</p>` : ''}<p class="ota-closing">${esc(a.closing)}</p></div>`;
   }
 
   // ------------------------------------------------------------- what's next
