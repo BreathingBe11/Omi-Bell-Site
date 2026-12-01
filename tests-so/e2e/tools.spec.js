@@ -95,12 +95,12 @@ test('member completes the Operations Audit from Today, resumes from the calenda
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Building Operator', level: 2 })).toBeVisible(); // 1+1+2+2+2+2 = 10
   await expect(page.getByRole('heading', { name: 'What You’ll Build in the Reset' })).toBeVisible();
-  // Solutions Map: reassurance, then each gap with the day it's worked on.
-  await expect(page.getByText('No need to feel overwhelmed. You’re exactly where you need to be.')).toBeVisible();
-  const recs = page.locator('.ota-recs');
-  await expect(recs.locator('ul > li', { hasText: 'Core values' }).locator('.ota-sol')).toHaveText('Solution on Day 3, more on Days 6–7');
-  await expect(recs.locator('ul > li', { hasText: 'Onboarding' }).locator('.ota-sol')).toHaveText('Bring this to a Solutions Seat call or ask Omi in Calls & Help');
-  await expect(recs.locator('ul > li', { hasText: 'Ownership' }).locator('.ota-sol')).toHaveText('Solution on Day 4, more on Days 5, 11, 18');
+  // Solutions map: the day sits quietly beside each focus choice; the Reset list has no day labels.
+  await expect(page.locator('.ota-focus').getByText('No need to feel overwhelmed. You’re exactly where you need to be.')).toBeVisible();
+  await expect(page.locator('.ota-focus label', { hasText: 'Core values' }).locator('.ota-sol-day')).toHaveText('Day 3');
+  await expect(page.locator('.ota-focus label', { hasText: 'Onboarding' }).locator('.ota-sol-day')).toHaveText('Solutions Seat');
+  await expect(page.locator('.ota-focus label', { hasText: 'Ownership' }).locator('.ota-sol-day')).toHaveText('Day 4');
+  await expect(page.locator('.ota-recs .ota-sol-day')).toHaveCount(0);
   await expect(page.getByText('A Smooth Operator knows what matters, how the work gets done, and who owns the next move.')).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.screenshot({ path: `test-results/audit-results-${info.project.name}.png`, fullPage: true });

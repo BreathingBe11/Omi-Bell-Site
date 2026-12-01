@@ -341,23 +341,22 @@ ${item.condition ? `<p class="ota-q-note" data-note></p>` : ''}
       return `<li class="ota-check ota-check-${esc(it.status)}"><span class="ota-check-label">${esc(it.label)}</span><span class="ota-check-ans">${esc(statusLabel(it))}</span>${flag(g && g.severity)}</li>`;
     }).join('')}</ul></div>`).join('');
     const rec = r.recommendations;
-    // With a host solutions map, every flagged gap is listed with where it's solved.
+    // A host solutions map puts a short "Day 3" beside each focus choice (full detail in What's next).
     const map = solutions && solutions.map ? solutions.map : null;
-    const groups = map ? rec.all_groups : rec.groups;
-    const intro = map && (solutions.intro_title || solutions.intro)
-      ? `<p class="ota-sol-intro">${solutions.intro_title ? `<strong>${esc(solutions.intro_title)}</strong> ` : ''}${esc(solutions.intro || '')}</p>`
-      : (rec.intro ? `<p>${esc(rec.intro)}</p>` : '');
-    const sol = x => map && map[x.ref] ? `<span class="ota-sol">${esc(solutionText(map[x.ref]))}</span>` : '';
     const recs = r.no_gaps ? `<p class="ota-nogaps">No gaps flagged in this audit.</p>`
-      : `${intro}<ol class="ota-recs">${groups.map(g => `<li><h4>${esc(g.label)}</h4>
-<ul>${g.gaps.map(x => `<li><span>${esc(x.label)} <span class="ota-muted">· ${x.section === 'checklist' ? esc(x.answer_label) : `Clarity Check, ${x.severity === 'high' ? 'gap' : 'partial gap'}`}</span></span>${sol(x)}</li>`).join('')}</ul></li>`).join('')}</ol>
-${!map && rec.all_groups.length > rec.groups.length ? `<p class="ota-muted">Every flagged item is listed in the full results above.</p>` : ''}`;
+      : `${rec.intro ? `<p>${esc(rec.intro)}</p>` : ''}<ol class="ota-recs">${rec.groups.map(g => `<li><h4>${esc(g.label)}</h4>
+<ul>${g.gaps.map(x => `<li>${esc(x.label)} <span class="ota-muted">· ${x.section === 'checklist' ? esc(x.answer_label) : `Clarity Check, ${x.severity === 'high' ? 'gap' : 'partial gap'}`}</span></li>`).join('')}</ul></li>`).join('')}</ol>
+${rec.all_groups.length > rec.groups.length ? `<p class="ota-muted">Every flagged item is listed in the full results above.</p>` : ''}`;
+    const dayTag = g => map && map[g.ref] ? `<span class="ota-sol-day">${esc(map[g.ref].short || map[g.ref].day || '')}</span>` : '';
+    const intro = map && (solutions.intro_title || solutions.intro)
+      ? `<p class="ota-sol-intro">${solutions.intro_title ? `<strong>${esc(solutions.intro_title)}</strong> ` : ''}${esc(solutions.intro || '')}</p>` : '';
     let focusHtml = '';
     if (!r.no_gaps) {
       if (focusEditable) {
         const name = `${pid}-focus`;
         focusHtml = `<form class="ota-focus" data-focus><fieldset><legend><h3 class="ota-h3">Choose one gap to focus on first <span class="ota-muted">(optional)</span></h3></legend>
-${r.gaps.map(g => `<label class="ota-opt ota-opt-row"><input type="radio" name="${name}" value="${esc(g.ref)}"${focusRef === g.ref ? ' checked' : ''}><span>${esc(g.label)} <span class="ota-muted">· ${esc(g.area)}</span></span></label>`).join('')}
+${intro}
+${r.gaps.map(g => `<label class="ota-opt ota-opt-row"><input type="radio" name="${name}" value="${esc(g.ref)}"${focusRef === g.ref ? ' checked' : ''}><span>${esc(g.label)} <span class="ota-muted">· ${esc(g.area)}</span></span>${dayTag(g)}</label>`).join('')}
 <label class="ota-opt ota-opt-row"><input type="radio" name="${name}" value=""${focusRef ? '' : ' checked'}><span>No focus for now</span></label>
 </fieldset><p class="ota-save" data-focus-status role="status" aria-live="polite">${readOnly ? 'Preview: your focus isn’t saved.' : ''}</p></form>`;
       } else if (focus) {

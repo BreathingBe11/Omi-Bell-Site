@@ -102,9 +102,9 @@
 .ota-recs > li { margin-bottom: 1rem; }
 .ota-recs h4 { margin-top: .5rem; }
 .ota-recs ul { margin: .25rem 0 0; padding-left: 1.1rem; }
-.ota-recs ul li { margin: .35rem 0; }
-.ota-sol { display: inline-block; margin-left: .5rem; padding: .1rem .55rem; border-radius: 999px; background: var(--ota-accent-soft); color: var(--ota-ink); font-size: .82rem; font-weight: 600; }
-.ota-sol-intro { max-width: 44rem; padding: .9rem 1.1rem; border-radius: var(--ota-radius); background: var(--ota-accent-soft); margin: .5rem 0 1rem; }
+.ota-opt-row > .ota-sol-day::before { content: none; display: none; }
+.ota-sol-day { margin-left: auto; padding-left: 1rem; flex: none; font-size: .85rem; color: var(--ota-muted); white-space: nowrap; }
+.ota-sol-intro { max-width: 44rem; margin: 0 0 1rem; }
 .ota-nogaps { font-weight: 500; }
 .ota-focus fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .ota-focus legend { padding: 0; width: 100%; }
