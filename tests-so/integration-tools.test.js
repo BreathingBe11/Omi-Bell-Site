@@ -167,3 +167,14 @@ test('the server and browser copies of the engine match', () => {
   assert.equal(fs.readFileSync('api/_lib/toolkit/operations-audit/engine.js', 'utf8'), fs.readFileSync('smoothoperators/assets/toolkit/operations-audit/engine.js', 'utf8'));
   assert.deepEqual(E.checkDefinition(def), []);
 });
+
+test('one date per day: an old scheduled publish time no longer holds a day back, and saving clears it', async () => {
+  const m = await h.enroll('one-date@example.com');
+  await h.sql`update so_days set publish_at = now() + interval '30 days' where day_number = 2`;
+  const r = await h.api('GET', 'day/2', { token: m.token });
+  assert.equal(r.body.day.state, 'available', 'published + its date has come = open');
+  const got = await h.api('GET', 'admin/days/2', { token: h.adminToken });
+  assert.ok(got.body.day.unlock_at, 'the editor gets the day’s date');
+  await h.api('PUT', 'admin/days/2', { token: h.adminToken, body: { title: got.body.day.title, publish_local: '2030-01-01T00:00' } });
+  assert.equal((await h.sql`select publish_at from so_days where day_number = 2`)[0].publish_at, null);
+});

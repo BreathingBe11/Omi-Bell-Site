@@ -70,9 +70,9 @@ async function memberContext(sql, user, now, { requireAccess = true } = {}) {
 // ------------------------------------------------------------- days
 function dayState(cohort, day, now) {
   if (!S.isDayUnlocked(cohort, day.day_number, now)) return 'locked';
-  // Needs both: unlocked by time AND published (and past any scheduled publish time).
+  // One date per day: the cohort schedule. A published day opens on its date.
+  // (The old per-day "scheduled publish time" is no longer used.)
   if (day.status !== 'published') return 'preparing';
-  if (day.publish_at && now.getTime() < new Date(day.publish_at).getTime()) return 'preparing';
   return 'available';
 }
 

@@ -232,11 +232,18 @@ ${r.impact.rows.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.label.includes
     const [{ days }, ov] = await Promise.all([api('GET', 'admin/days'), api('GET', 'admin/overview')]);
     const ready = new Map(ov.content_release.days.map(x => [x.day_number, x]));
     const weeks = [[1, 'Week 1 · Standards'], [2, 'Week 2 · Systems'], [3, 'Week 3 · Scorecards']];
-    main.innerHTML = `<h1>21 days</h1><p class="muted">A day reaches members only when it is unlocked by date <strong>and</strong> published. Provisional days from the brief are marked <span class="pill pill-draft">sample</span>; review and mark them final first.</p>
-${weeks.map(([w, label]) => `<h2>${label}</h2><div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Title</th><th>Unlocks</th><th>Status</th><th>Readiness</th></tr></thead><tbody>
+    // One date per day (from the cohort schedule). Published days open to members on that date.
+    const when = d => {
+      const r = ready.get(d.day_number) || {};
+      if (!r.unlock_at) return '';
+      const past = new Date(r.unlock_at).getTime() <= Date.now();
+      if (d.status === 'published') return past ? `open since ${dt(r.unlock_at)}` : `opens ${dt(r.unlock_at)}`;
+      return past ? `date passed ${dt(r.unlock_at)}: members see “being prepared”` : `would open ${dt(r.unlock_at)}`;
+    };
+    main.innerHTML = `<h1>21 days</h1><p class="muted">Each day has one date, set by the cohort schedule. Publish a day and members get it on that date (published days stay closed until then). Provisional days from the brief are marked <span class="pill pill-draft">sample</span>; review and mark them final first.</p>
+${weeks.map(([w, label]) => `<h2>${label}</h2><div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Title</th><th>Status</th><th>Readiness</th></tr></thead><tbody>
 ${days.filter(d => Math.ceil(d.day_number / 7) === w).map(d => { const r = ready.get(d.day_number) || { issues: [] }; return `<tr><td>${d.day_number}</td><td><a href="#program/days/${d.day_number}">${esc(d.title)}</a></td>
-<td class="small">${esc(dt(r.unlock_at))}</td>
-<td><span class="pill ${d.status === 'published' ? 'pill-complete' : 'pill-draft'}">${d.status}</span>${d.is_sample ? ' <span class="pill pill-draft">sample</span>' : ''}${d.publish_at ? `<br><span class="small">publishes ${esc(dt(d.publish_at))}</span>` : ''}</td>
+<td><span class="pill ${d.status === 'published' ? 'pill-complete' : 'pill-draft'}">${d.status === 'published' ? 'Published' : 'Draft'}</span>${d.is_sample ? ' <span class="pill pill-draft">sample</span>' : ''}<br><span class="small">${esc(when(d))}</span></td>
 <td class="small">${r.issues.length ? `${r.alert ? '<strong style="color:var(--danger)">Unlocks soon · </strong>' : ''}${esc(r.issues.join(' · '))}` : '<span style="color:var(--success)">Ready</span>'}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}`;
   };
 
@@ -264,9 +271,8 @@ ${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"
 <fieldset class="field" style="border:0;padding:0"><legend class="label">Templates & supporting resources</legend>
 ${resources.filter(r => r.kind === 'template' || r.kind === 'other').map(r => `<label class="check"><input type="checkbox" data-res="${r.id}"${others.includes(r.id) ? ' checked' : ''}><span>${esc(r.title)} <span class="small muted">(${r.status}${r.pillar ? `, ${r.pillar}` : ''})</span></span></label>`).join('') || '<p class="small muted">No templates yet. Add them under Resources.</p>'}</fieldset>
 <label class="check"><input type="checkbox" id="final"${!d.is_sample ? ' checked' : ''}><span><strong>Content reviewed and final</strong> (required before publishing)</span></label>
-<div class="field"><label for="publish_local">Scheduled publish time (optional, cohort time)</label><input id="publish_local" type="datetime-local" value="${esc(d.publish_local || '')}">
-<p class="help">With status Published, members see the day only once it has unlocked <em>and</em> this time has passed. Leave blank to publish as soon as it unlocks.</p></div>
-<div class="field"><label for="status">Status</label><select id="status"><option value="draft"${d.status === 'draft' ? ' selected' : ''}>Draft (hidden from members)</option><option value="published"${d.status === 'published' ? ' selected' : ''}>Published (visible once unlocked)</option></select></div>
+<div class="field"><label for="status">Status</label><select id="status"><option value="draft"${d.status === 'draft' ? ' selected' : ''}>Draft (hidden from members)</option><option value="published"${d.status === 'published' ? ' selected' : ''}>Published (members get it on its date)</option></select>
+${d.unlock_at ? `<p class="help">Day ${d.day_number}’s date: <strong>${esc(dt(d.unlock_at))}</strong>. Once published, members get this day then. The dates come from the cohort start date and daily unlock time in Settings.</p>` : ''}</div>
 <div class="row"><button class="btn btn-primary">Save day</button><a href="#program/preview/day-${d.day_number}">Preview this day</a></div><div id="dmsg"></div></form>`;
     q('#df').addEventListener('submit', async e => {
       e.preventDefault();
@@ -282,7 +288,6 @@ ${resources.filter(r => r.kind === 'template' || r.kind === 'other').map(r => `<
           title: val(f, '#title'), purpose: val(f, '#purpose'), preview_summary: val(f, '#preview_summary'), content: val(f, '#content'),
           reflection_prompt: val(f, '#reflection_prompt'), action_title: val(f, '#action_title'), action_body: val(f, '#action_body'),
           tool_id: val(f, '#tool_id') || null, preview_published: q('#preview_published').checked, is_sample: !q('#final').checked, status: val(f, '#status'), links,
-          publish_local: val(f, '#publish_local'),
         });
         flash(q('#dmsg'), 'Saved.');
       } catch (ex) { flash(q('#dmsg'), ex.message, false); }
@@ -321,8 +326,6 @@ ${resources.length ? resources.map(x => `<tr><td><a href="#program/resources/${x
 <div class="field"><label for="release_at">Release time (for “at a set time”)</label><input id="release_at" type="datetime-local" value="${r.release_at ? esc(new Date(r.release_at).toISOString().slice(0, 16)) : ''}"><p class="help">Entered in your browser’s timezone.</p></div></div>
 <div class="field"><label for="transcript">Transcript (required to publish a practice)</label><textarea id="transcript" style="min-height:7rem">${esc(r.transcript || '')}</textarea></div>
 <label class="check"><input type="checkbox" id="sample"${r.is_sample ? ' checked' : ''}><span>Sample placeholder (can’t be published)</span></label>
-<div class="field"><label for="publish_local">Scheduled publish time (optional, cohort time)</label><input id="publish_local" type="datetime-local" value="${esc(d.publish_local || '')}">
-<p class="help">With status Published, members see the day only once it has unlocked <em>and</em> this time has passed. Leave blank to publish as soon as it unlocks.</p></div>
 <div class="field"><label for="status">Status</label><select id="status">${opt('draft', r.status, 'Draft')}${opt('published', r.status, 'Published')}</select></div>
 <div class="row"><button class="btn btn-primary">${isNew ? 'Create' : 'Save'}</button>${isNew ? '' : '<button type="button" class="btn btn-danger btn-sm" id="del">Delete</button>'}</div><div id="rmsg"></div></form>
 ${isNew ? '' : `<section class="card" style="margin-top:1rem"><h2 style="margin-top:0">File</h2>

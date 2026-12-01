@@ -278,7 +278,7 @@ routes['GET admin/overview'] = admin(async ({ query, sql, now }) => {
 
 // ---------------------------------------------------------------- days
 function dayAdminOut(d, links, tz) {
-  return { ...d, links: links || [], publish_local: tz ? localStr(d.publish_at, tz) : null };
+  return { ...d, links: links || [] };
 }
 
 routes['GET admin/days'] = admin(async ({ query, sql }) => {
@@ -293,7 +293,8 @@ routes['GET admin/days/:n'] = admin(async ({ query, sql, params }) => {
   const c = await cohortFor(sql, query);
   const d = await member.dayByNumber(sql, c, params.n);
   const links = await sql`select dr.*, r.title, r.kind from so_day_resources dr join so_resources r on r.id = dr.resource_id where dr.day_id = ${d.id} order by dr.sort`;
-  return { day: dayAdminOut(d, links, c.timezone) };
+  const sched = S.schedule(c).days[d.day_number - 1];
+  return { day: { ...dayAdminOut(d, links, c.timezone), unlock_at: sched ? sched.unlock_at : null } };
 });
 
 routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who }) => {
@@ -311,7 +312,6 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
     tool_id: b.tool_id === undefined ? d.tool_id : (b.tool_id ? H.oneOf(b.tool_id, require('../toolkit').list().map(t => t.id), 'Interactive tool') : null),
   };
   const previewPublished = b.preview_published === undefined ? d.preview_published : b.preview_published === true;
-  const publishAt = b.publish_local !== undefined ? fromLocal(b.publish_local, c.timezone, 'Scheduled publish time') : d.publish_at;
   const isSample = b.is_sample === undefined ? d.is_sample : b.is_sample === true;
   const status = b.status === undefined ? d.status : H.oneOf(b.status, ['draft', 'published'], 'Status');
   if (status === 'published') {
@@ -326,7 +326,7 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
       update so_days set title = ${v.title}, preview_summary = ${v.preview_summary}, purpose = ${v.purpose}, content = ${v.content},
         reflection_prompt = ${v.reflection_prompt}, prompt_version = prompt_version + ${promptChanged ? 1 : 0},
         action_title = ${v.action_title}, action_body = ${v.action_body}, tool_id = ${v.tool_id}, preview_published = ${previewPublished},
-        is_sample = ${isSample}, status = ${status}, publish_at = ${publishAt},
+        is_sample = ${isSample}, status = ${status}, publish_at = null,
         published_at = case when ${status} = 'published' then coalesce(published_at, now()) else null end,
         updated_at = now()
       where id = ${d.id} returning *`;
