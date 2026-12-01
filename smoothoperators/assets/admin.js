@@ -87,7 +87,7 @@ ${msg ? `<div class="notice notice-warn"><p>${esc(msg)}</p></div>` : ''}
     }
     root.innerHTML = `<header class="admin-top"><span class="wordmark">Smooth Operators · Admin</span>
 <div class="row">${COHORT.list.length > 1 ? `<label class="small" for="cohort-pick">Cohort</label><select id="cohort-pick" style="min-height:40px;width:auto">${COHORT.list.map(c => `<option value="${c.id}"${c.id === COHORT.id ? ' selected' : ''}>${esc(c.name)} (${esc(String(c.start_date).slice(0, 10))})</option>`).join('')}</select>` : COHORT.list[0] ? `<span class="small muted">${esc(COHORT.list[0].name)}</span>` : ''}
-<a href="/admin">← Omi Bell admin</a><a href="/smoothoperators" target="_blank" rel="noopener">View site</a><button class="btn btn-ghost btn-sm" id="logout">Log out</button></div></header>
+<a href="/admin">← Omi Bell admin</a><a href="/smoothoperators" target="_blank" rel="noopener">View site</a><a href="/smoothoperators/app?preview=1" title="See the member platform exactly as members see it (read-only)">Member view</a><button class="btn btn-ghost btn-sm" id="logout">Log out</button></div></header>
 <nav class="admin-nav" aria-label="Admin sections">${SECTIONS.map(([k, l]) => `<a href="#${k}"${k === s ? ' aria-current="page"' : ''}>${l}${k === 'settings' && NEWQ ? ` <span class="pill pill-live">${NEWQ}</span>` : ''}</a>`).join('')}</nav>
 ${subs ? `<nav class="admin-subnav" aria-label="${esc(SECTIONS.find(x => x[0] === s)[1])}">${subs.map(([k, l]) => `<a href="#${s}/${k}"${k === sub ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : ''}
 <main id="admin-main" class="admin-main" tabindex="-1"><p class="loading">Loading…</p></main>`;

@@ -9,6 +9,7 @@
 
 const { getSqlReady } = require('./_lib/so/db');
 const H = require('./_lib/so/http');
+const { requireAdmin } = require('./_lib/so/identity');
 
 const table = [];
 function register(routes) {
@@ -60,7 +61,17 @@ module.exports = async function handler(req, res) {
       const fail = () => { throw e; };
       sql = new Proxy(fail, { apply: fail, get: () => fail });
     }
-    const out = await matched.r.fn({ req, res, sql, now: new Date(), params: matched.params, query: req.query || {} });
+    // Admin "Member view": verified admins can load member pages as a read-only
+    // stand-in member, optionally on a chosen date ("what do members see on Jan 10?").
+    let now = new Date();
+    if (req.headers['x-so-preview'] === '1') {
+      await requireAdmin(req, sql, 'view');
+      if (method !== 'GET') throw new H.HttpError(409, 'preview_read_only', 'You’re in member view, so nothing is saved.');
+      const at = req.headers['x-so-preview-at'];
+      if (at) { const d = new Date(String(at)); if (!Number.isNaN(d.getTime())) now = d; }
+      req.soPreview = true;
+    }
+    const out = await matched.r.fn({ req, res, sql, now, params: matched.params, query: req.query || {} });
     if (out === H.HANDLED) return;
     H.sendJson(res, 200, out);
   } catch (err) {

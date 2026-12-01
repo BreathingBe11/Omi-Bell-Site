@@ -271,6 +271,7 @@
   function wireSignout(el) {
     qa('[data-signout]', el).forEach(b => b.addEventListener('click', async () => {
       if (!confirmLeave()) return;
+      if (SO.preview) { exitPreview(); return; } // member view: "log out" just leaves the preview
       await SO.signOut();
       state.me = null;
       window.location.href = B;
@@ -2019,9 +2020,51 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     return 'My Account';
   }
 
+  // ------------------------------------------------------- member view
+  // Opened from the admin's "Member view" link (?preview=1). Shows the real
+  // member platform for a stand-in member, read-only, on today's date or a
+  // chosen date. The admin's sign-in stays in this browser tab only.
+  const PREVIEW_KEY = 'so-member-view';
+  function readPreview() { try { return JSON.parse(sessionStorage.getItem(PREVIEW_KEY) || 'null'); } catch { return null; } }
+  function savePreview(p) { try { p ? sessionStorage.setItem(PREVIEW_KEY, JSON.stringify(p)) : sessionStorage.removeItem(PREVIEW_KEY); } catch { /* ignore */ } }
+  function exitPreview() { savePreview(null); SO.preview = null; state.me = null; window.location.href = `${B}/admin`; }
+  async function startPreview() {
+    const params = new URLSearchParams(location.search);
+    let p = readPreview();
+    if (params.get('preview') === '1') {
+      p = p || { at: null };
+      savePreview(p);
+      params.delete('preview');
+      history.replaceState({}, '', location.pathname + (params.toString() ? `?${params}` : '') + location.hash);
+    }
+    if (!p) return;
+    let adminToken = null;
+    try { adminToken = sessionStorage.getItem('ob_admin_token'); } catch { /* ignore */ }
+    SO.preview = { token: adminToken || await SO.token(), at: p.at || null };
+    const localValue = iso => {
+      if (!iso) return '';
+      const d = new Date(iso); const z = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
+    };
+    const bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Member view');
+    bar.innerHTML = `<strong>Member view</strong><span class="preview-note">You’re seeing exactly what a member sees. Nothing you do here is saved.</span>
+<label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"></label>
+<button type="button" class="btn btn-sm btn-light" id="pv-now">Today</button>
+<button type="button" class="btn btn-sm btn-light" id="pv-exit">Back to admin</button>`;
+    document.body.insertBefore(bar, document.body.firstChild);
+    const apply = at => { savePreview({ at }); SO.preview.at = at; state.me = null; state.calls = null; state.shell = false; render(); };
+    q('#pv-at', bar).addEventListener('change', e => apply(e.target.value ? new Date(e.target.value).toISOString() : null));
+    q('#pv-now', bar).addEventListener('click', () => { q('#pv-at', bar).value = ''; apply(null); });
+    q('#pv-exit', bar).addEventListener('click', exitPreview);
+  }
+
   // ------------------------------------------------------------- start
-  SO.auth().then(client => {
+  SO.auth().then(async client => {
     if (client) client.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_OUT') state.me = null; });
+    await startPreview();
     render();
   });
 })();

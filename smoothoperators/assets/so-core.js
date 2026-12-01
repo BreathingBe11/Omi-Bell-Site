@@ -46,9 +46,16 @@
   }
   SO.ApiError = ApiError;
 
+  // Admin "Member view": set by app.js. Requests carry the admin's own sign-in
+  // and ask the server for the member's view (read-only), optionally on a date.
+  SO.preview = null;
   SO.api = async function (method, path, body, { auth = true, raw = false, signal } = {}) {
     const headers = {};
-    if (auth) { const t = await SO.token(); if (t) headers.Authorization = `Bearer ${t}`; }
+    if (SO.preview) {
+      if (SO.preview.token) headers.Authorization = `Bearer ${SO.preview.token}`;
+      headers['X-SO-Preview'] = '1';
+      if (SO.preview.at) headers['X-SO-Preview-At'] = SO.preview.at;
+    } else if (auth) { const t = await SO.token(); if (t) headers.Authorization = `Bearer ${t}`; }
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     let res;
     try {

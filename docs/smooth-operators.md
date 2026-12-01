@@ -87,6 +87,8 @@ Log in at `/admin` and choose **Smooth Operators admin**. There are seven sectio
 
 **Staff roles:** the owner is the `/admin` password and can do everything, including managing staff. An admin can do everything except manage staff. Support can see members, questions, challenges and progress, but can't make decisions, refund, see sales or exports, or change settings. Roles can only be granted by the owner, to someone who has already signed in.
 
+**Member view.** The "Member view" link in the admin header opens the member platform as an enrolled member sees it. A bar at the top lets you pick any date and time ("Show the platform as of") to check what is unlocked and where things sit on that day; "Today" returns to now and "Back to admin" ends it. It is read-only: the server only answers reading requests in this mode (anything that would save returns "You're in member view, so nothing is saved."), it is admin-only, and the stand-in member is never stored, counted or shown in activity.
+
 ## Key design decisions
 
 - **Identity:** Supabase Auth email one-time codes (or the emailed link). There are no passwords, so recovery is the same as sign-in on any device. Members sign in *before* paying, so every purchase belongs to a verified user ID. A purchase can never be claimed by typing an email.

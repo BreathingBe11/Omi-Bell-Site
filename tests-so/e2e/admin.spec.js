@@ -90,3 +90,33 @@ test('/admin hub leads to the blog admin or the Smooth Operators admin; refunds 
   await page.getByRole('button', { name: /Blog admin/ }).click();
   await expect(page.getByRole('button', { name: '+ New Post' })).toBeVisible();
 });
+
+test('member view: admin sees the member platform read-only, on any date', async ({ page }) => {
+  const sql = require('postgres')(process.env.SO_DATABASE_URL, { max: 1, onnotice: () => {} });
+  await sql`update so_cohorts set start_date = '2027-01-04', unlock_time = '00:00', intro_opens_at = '2026-12-01T08:00:00Z' where is_default`;
+  await sql`update so_days set status = 'published', is_sample = false, preview_published = true, published_at = now() where day_number in (1, 2)`;
+  await sql.end();
+  await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);
+  await page.goto(`${base()}/smoothoperators/admin#overview`);
+  await page.getByRole('link', { name: 'Member view' }).click();
+  const bar = page.getByRole('region', { name: 'Member view' });
+  await expect(bar).toBeVisible();
+  await expect(page).toHaveURL(/\/smoothoperators\/app(?!.*preview)/);
+  await expect(page.locator('#main, main').first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/member-view-today.png' });
+
+  await bar.getByLabel('Show the platform as of').fill('2027-01-05T20:00');
+  await bar.getByLabel('Show the platform as of').dispatchEvent('change');
+  await expect(page.getByText(/Day 2 · Tuesday, January 5/i)).toBeVisible();
+  await page.screenshot({ path: 'test-results/member-view-day2.png' });
+  const v = (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations;
+  expect(v.map(x => `${x.id}: ${x.nodes.map(n => n.target).join(',')}`)).toEqual([]);
+
+  // Survives a reload; Back to admin ends it.
+  await page.reload();
+  await expect(bar).toBeVisible();
+  await bar.getByRole('button', { name: 'Back to admin' }).click();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
+  await page.goto(`${base()}/smoothoperators/app`);
+  await expect(page.getByRole('region', { name: 'Member view' })).toHaveCount(0);
+});

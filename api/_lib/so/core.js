@@ -38,7 +38,14 @@ async function loadContent(sql) {
 }
 
 // ------------------------------------------------------------ enrollment
+const PREVIEW_USER_ID = '00000000-0000-4000-8000-000000000000'; // admin "Member view" stand-in (see identity.js)
+
 async function loadEnrollment(sql, userId, cohortId) {
+  if (userId === PREVIEW_USER_ID) {
+    // Member view: an approved, active enrollment with no payment, never stored.
+    return { id: PREVIEW_USER_ID, user_id: userId, cohort_id: cohortId, purchase_id: null, source: 'manual', access_state: 'active',
+      review_state: 'approved', is_test: false, access_ends_at: null, activated_at: new Date(), created_at: new Date(), updated_at: new Date() };
+  }
   return (await sql`select * from so_enrollments where user_id = ${userId} and cohort_id = ${cohortId}`)[0] || null;
 }
 
@@ -267,6 +274,7 @@ function dayReadiness(day, links, resourcesById) {
 }
 
 async function recordEvent(sql, name, { userId = null, cohortId = null, dayNumber = null, refId = null } = {}) {
+  if (userId === PREVIEW_USER_ID) return; // Member view never counts as activity
   try {
     await sql`insert into so_events (name, user_id, cohort_id, day_number, ref_id)
               values (${name}, ${userId}, ${cohortId}, ${dayNumber}, ${refId})`;
