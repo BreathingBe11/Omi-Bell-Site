@@ -1,5 +1,5 @@
 'use strict';
-// Interactive toolkit tools (e.g. the Operations Audit) on cohort days.
+// Interactive toolkit tools (the Operations Audit, the Business Function Map) on cohort days.
 // The day is the assignment: each member gets one saved response per day's
 // tool, which resumes from Today, the calendar or the Library. The server
 // re-checks every answer and calculates results from the saved option IDs
@@ -14,6 +14,34 @@ const member = require('./member');
 const { HttpError } = H;
 const routes = {};
 const CONTEXT = 'reset'; // Smooth Operators is the Reset: recommendations name its deliverables.
+
+// Per-tool settings from the toolkit manifest. The Operations Audit is final once
+// submitted; living tools (the Business Function Map) stay editable and re-analyze on change.
+const editable = tool => !!(tool.manifest && tool.manifest.editable_after_submit);
+const completesDay = tool => !!(tool.manifest && tool.manifest.completes_day);
+
+// Findings from other tools this one reads (by the other tool's own IDs). Today:
+// flagged gaps from the member's latest submitted Operations Audit in this cohort.
+async function relatedFor(sql, a) {
+  const uses = (a.tool.manifest && a.tool.manifest.uses) || [];
+  if (!uses.includes('operations-audit')) return null;
+  const audit = toolkit.get('operations-audit');
+  if (!audit || !audit.engine.gaps) return null;
+  const r = (await sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+                       and tool_id = 'operations-audit' and submitted_at is not null order by submitted_at desc limit 1`)[0];
+  if (!r) return null;
+  const def = toolkit.definition('operations-audit', r.tool_version);
+  return def ? { audit_gaps: audit.engine.gaps(def, r.answers).map(g => g.ref), audit_submitted_at: r.submitted_at } : null;
+}
+function resultsFor(tool, def, answers, context, related, now) {
+  const E = tool.engine;
+  return E.validateSubmit ? Object.assign(E.computeResults(def, answers, context, related), { generated_at: now.toISOString() }) : E.computeResults(def, answers, context);
+}
+async function markDayComplete(sql, a) {
+  await sql`insert into so_day_progress (user_id, cohort_id, day_id, started_at, completed_at) values (${a.user.id}, ${a.cohort.id}, ${a.day.id}, now(), now())
+            on conflict (user_id, cohort_id, day_id) do update set started_at = coalesce(so_day_progress.started_at, now()),
+              completed_at = coalesce(so_day_progress.completed_at, now()), updated_at = now()`;
+}
 
 async function memberDay(sql, req, now, n) {
   const user = await requireUser(req);
@@ -30,8 +58,9 @@ async function memberDay(sql, req, now, n) {
 
 function stateOut(row, tool) {
   if (!row) {
+    const blank = tool.engine && tool.id !== 'operations-audit' ? tool.engine.normalize(defFor(tool, tool.current_version), {}) : { checklist: {}, clarity: {} };
     return { assignment_id: null, tool_id: tool.id, tool_version: tool.current_version, status: 'not_started',
-      answers: { checklist: {}, clarity: {} }, section_completed_at: {}, submitted_at: null, results: null, focus_gap: null };
+      answers: blank, section_completed_at: {}, submitted_at: null, results: null, focus_gap: null };
   }
   return { assignment_id: row.id, tool_id: row.tool_id, tool_version: row.tool_version, status: row.status, answers: row.answers,
     section_completed_at: row.section_completed_at || {}, submitted_at: row.submitted_at, results: row.results, focus_gap: row.focus_gap,
@@ -41,12 +70,18 @@ function stateOut(row, tool) {
 // Short summary for cards on Today, the day page, the calendar and the Library.
 function cardOut(row, tool, def) {
   const E = tool.engine;
+  const base = { id: tool.id, title: def.title, summary: def.summary || '', status: row ? row.status : 'not_started',
+    submitted_at: row ? row.submitted_at : null, editable: editable(tool) };
+  if (E.progress) {
+    const p = E.progress(def, row ? row.answers : {});
+    return Object.assign(base, { answered: p.answered, total: p.total, progress_label: p.label,
+      profile: row && row.results && E.resultLabel ? E.resultLabel(row.results) : null });
+  }
   const answers = row ? E.normalize(def, row.answers) : { checklist: {}, clarity: {} };
   const items = E.checklistItems(def).filter(i => E.itemState(def, answers, i) === 'open').length + E.clarityQuestions(def).length;
   const answered = Object.keys(answers.checklist).length + Object.keys(answers.clarity).length;
-  return { id: tool.id, title: def.title, summary: def.summary || '', status: row ? row.status : 'not_started',
-    answered, total: items, submitted_at: row ? row.submitted_at : null,
-    profile: row && row.results && row.results.profile ? row.results.profile.name : null };
+  return Object.assign(base, { answered, total: items,
+    profile: row && row.results && row.results.profile ? row.results.profile.name : null });
 }
 
 async function loadRow(sql, a, { lock = false } = {}) {
@@ -84,18 +119,28 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
   // Day titles the insights can link to: only days whose titles members may already see.
   const days = await sql`select * from so_days where cohort_id = ${a.cohort.id} order by day_number`;
   const day_titles = Object.fromEntries(days.filter(d => d.preview_published || C.dayState(a.cohort, d, now) === 'available').map(d => [d.day_number, d.title]));
-  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, state: stateOut(row, a.tool) };
+  const related = req.soPreview ? null : await relatedFor(sql, a);
+  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, editable: editable(a.tool), state: stateOut(row, a.tool) };
 };
 
-// Autosave: every selection. Ignored once submitted (the submitted audit is final).
+// Autosave: every change. Ignored once a final tool (the audit) is submitted; living
+// tools keep saving after completion and their analysis is regenerated.
 routes['PUT day/:n/tool'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
   const raw = answersFrom(req);
   await H.rateLimit(sql, `tool:${a.user.id}`, 900, 600);
   const row = await sql.begin(async tx => {
     const r = await ensureRow(tx, a);
-    if (r.submitted_at) return r;
     const E = a.tool.engine;
+    if (r.submitted_at && editable(a.tool)) {
+      const def = defFor(a.tool, r.tool_version);
+      const answers = E.normalize(def, raw);
+      const ok = E.validateSubmit(def, answers).complete;
+      const results = ok ? resultsFor(a.tool, def, answers, r.context, await relatedFor(tx, a), now) : r.results;
+      return (await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${ok ? 'completed' : 'in_progress'},
+                       results = ${results ? tx.json(results) : null}, updated_at = now() where id = ${r.id} returning *`)[0];
+    }
+    if (r.submitted_at) return r;
     const answers = E.normalize(defFor(a.tool, r.tool_version), raw);
     return (await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${E.deriveStatus(answers, null)}, updated_at = now()
                      where id = ${r.id} returning *`)[0];
@@ -105,6 +150,7 @@ routes['PUT day/:n/tool'] = async ({ sql, req, now, params }) => {
 
 routes['POST day/:n/tool/sections/:section/complete'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
+  if (!a.tool.engine.validateSection) throw new HttpError(404, 'not_found', 'This tool doesn’t have sections.');
   const section = H.oneOf(params.section, ['checklist', 'clarity'], 'Section');
   const raw = answersFrom(req);
   const row = await sql.begin(async tx => {
@@ -122,14 +168,28 @@ routes['POST day/:n/tool/sections/:section/complete'] = async ({ sql, req, now, 
   return stateOut(row, a.tool);
 };
 
-// Final submission. Safe to retry: once submitted, the saved result comes back unchanged.
+// Final submission. Safe to retry: once a final tool is submitted, the saved result
+// comes back unchanged. Living tools save again and regenerate their analysis.
 routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
   const raw = answersFrom(req);
   const row = await sql.begin(async tx => {
     const r = await ensureRow(tx, a);
-    if (r.submitted_at) return r;
     const E = a.tool.engine;
+    if (E.validateSubmit) {
+      if (r.submitted_at && !editable(a.tool)) return r;
+      const def = defFor(a.tool, r.tool_version);
+      const answers = E.normalize(def, raw);
+      await tx`update so_tool_assignments set answers = ${tx.json(answers)}, updated_at = now() where id = ${r.id}`;
+      const v = E.validateSubmit(def, answers);
+      if (!v.complete) throw new HttpError(400, 'incomplete', 'Some answers are still needed.', { missing: v.missing });
+      const results = resultsFor(a.tool, def, answers, r.context, await relatedFor(tx, a), now);
+      const out = (await tx`update so_tool_assignments set submitted_at = coalesce(submitted_at, ${now}), status = 'completed',
+                            results = ${tx.json(results)}, updated_at = now() where id = ${r.id} returning *`)[0];
+      if (completesDay(a.tool)) await markDayComplete(tx, a);
+      return out;
+    }
+    if (r.submitted_at) return r;
     const def = defFor(a.tool, r.tool_version);
     const answers = E.normalize(def, raw);
     await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${E.deriveStatus(answers, null)}, updated_at = now() where id = ${r.id}`;
@@ -151,6 +211,7 @@ routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
 routes['PUT day/:n/tool/focus'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
   const b = H.body(req);
+  if (!a.tool.engine.validFocus) throw new HttpError(404, 'not_found', 'This tool doesn’t have a focus choice.');
   const row = await loadRow(sql, a);
   if (!row || !row.submitted_at) throw new HttpError(409, 'not_submitted', 'See your results first, then choose a focus.');
   const def = defFor(a.tool, row.tool_version);

@@ -1,0 +1,251 @@
+{
+  "id": "business-function-map",
+  "schema_version": 1,
+  "version": 1,
+  "title": "Business Function Map",
+  "subtitle": "Design your business around where you’re going, not just where you are.",
+  "summary": "Map who owns each part of your business today, design the structure you need next, and pick one move to start.",
+  "intro": "Every business has functions that must be performed, regardless of how many people are on the team. Understanding who owns those functions today and who should own them tomorrow is essential to building a business that can grow sustainably. Use this tool to map your current structure and design the structure your business needs next.",
+  "steps": [
+    {
+      "id": "objective",
+      "label": "Your next stage",
+      "title": "Define your next stage",
+      "question": "What are you designing your business for?"
+    },
+    {
+      "id": "today",
+      "label": "Map Today",
+      "title": "Map today",
+      "instructions": "List the functions your business performs and who is accountable for each one today. Rename, add or remove functions so the list fits your business.",
+      "ownership_tip": "Ownership means accountability for the function: making sure it gets done and done well. It doesn’t mean personally doing every task in it."
+    },
+    {
+      "id": "next",
+      "label": "Design Next",
+      "title": "Design what’s next",
+      "instructions": "Design the structure your business needs next, even if you are not ready to implement every change today. The goal is to understand what needs to evolve, not to hire an entire team tomorrow."
+    },
+    {
+      "id": "compare",
+      "label": "Compare",
+      "title": "Compare your structures",
+      "note": "These numbers show how ownership is distributed across functions. They don’t measure workload or business health."
+    },
+    {
+      "id": "commit",
+      "label": "Next Move",
+      "title": "Pick your next move",
+      "question": "You don’t have to redesign your entire business today. What’s one move you can make toward the structure you need?"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "grow",
+      "label": "Growing revenue and capacity"
+    },
+    {
+      "id": "build_team",
+      "label": "Building or expanding my team"
+    },
+    {
+      "id": "reduce_dependence",
+      "label": "Reducing dependence on me"
+    },
+    {
+      "id": "stabilize",
+      "label": "Stabilizing my existing business"
+    },
+    {
+      "id": "expand",
+      "label": "Preparing for expansion"
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "custom": true
+    }
+  ],
+  "functions": [
+    {
+      "id": "leadership",
+      "name": "Leadership & Strategy",
+      "kind": "strategy"
+    },
+    {
+      "id": "sales",
+      "name": "Sales",
+      "kind": "revenue"
+    },
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "kind": "revenue"
+    },
+    {
+      "id": "delivery",
+      "name": "Client or Product Delivery",
+      "kind": "delivery"
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "kind": "core"
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "kind": "execution"
+    },
+    {
+      "id": "customer_experience",
+      "name": "Customer Experience",
+      "kind": "execution"
+    },
+    {
+      "id": "people",
+      "name": "People & Human Resources",
+      "kind": "execution"
+    },
+    {
+      "id": "technology",
+      "name": "Technology",
+      "kind": "execution"
+    },
+    {
+      "id": "administration",
+      "name": "Administration",
+      "kind": "execution"
+    },
+    {
+      "id": "legal",
+      "name": "Legal & Compliance",
+      "kind": "core"
+    }
+  ],
+  "ownership": {
+    "current": [
+      {
+        "id": "me",
+        "label": "Me"
+      },
+      {
+        "id": "partner",
+        "label": "Co-owner or business partner"
+      },
+      {
+        "id": "team_member",
+        "label": "Team member"
+      },
+      {
+        "id": "contractor",
+        "label": "Contractor"
+      },
+      {
+        "id": "provider",
+        "label": "External service provider"
+      },
+      {
+        "id": "shared",
+        "label": "Shared ownership"
+      },
+      {
+        "id": "unassigned",
+        "label": "Unassigned"
+      },
+      {
+        "id": "not_applicable",
+        "label": "Not applicable"
+      }
+    ],
+    "next": [
+      {
+        "id": "me",
+        "label": "Me"
+      },
+      {
+        "id": "partner",
+        "label": "Co-owner or business partner"
+      },
+      {
+        "id": "team_member",
+        "label": "Team member"
+      },
+      {
+        "id": "contractor",
+        "label": "Contractor"
+      },
+      {
+        "id": "provider",
+        "label": "External service provider"
+      },
+      {
+        "id": "shared",
+        "label": "Shared ownership"
+      },
+      {
+        "id": "future_hire",
+        "label": "Future hire"
+      },
+      {
+        "id": "unassigned",
+        "label": "Unassigned"
+      },
+      {
+        "id": "not_applicable",
+        "label": "Not applicable"
+      }
+    ]
+  },
+  "needs": [
+    {
+      "id": "no_change",
+      "label": "No change",
+      "exclusive": true
+    },
+    {
+      "id": "clearer_ownership",
+      "label": "Clearer ownership"
+    },
+    {
+      "id": "more_support",
+      "label": "More support or capacity"
+    },
+    {
+      "id": "delegate",
+      "label": "Delegate ownership"
+    },
+    {
+      "id": "assign",
+      "label": "Assign ownership"
+    },
+    {
+      "id": "future_hire",
+      "label": "Future hire"
+    },
+    {
+      "id": "automation",
+      "label": "Automation"
+    },
+    {
+      "id": "training",
+      "label": "Training or skill development"
+    },
+    {
+      "id": "external_expertise",
+      "label": "External expertise"
+    },
+    {
+      "id": "systems",
+      "label": "Better systems or processes"
+    }
+  ],
+  "limits": {
+    "functions": 30,
+    "name": 80,
+    "person": 80,
+    "note": 500,
+    "text": 400,
+    "statement": 800
+  }
+}

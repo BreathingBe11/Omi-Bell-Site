@@ -1142,8 +1142,8 @@ ${content}
   function toolCard(t, dayNumber, { showDay = false } = {}) {
     const href = `${B}/app/day/${dayNumber}/tool`;
     const status = t.status === 'completed' ? `Completed${t.profile ? ` · ${esc(t.profile)}` : ''}`
-      : t.status === 'in_progress' ? `${t.answered} of ${t.total} answered` : 'Not started';
-    const cta = t.status === 'completed' ? 'View my results' : t.status === 'in_progress' ? 'Continue' : 'Get started';
+      : t.status === 'in_progress' ? (t.progress_label || `${t.answered} of ${t.total} answered`) : 'Not started';
+    const cta = t.status === 'completed' ? (t.editable ? 'Open and update' : 'View my results') : t.status === 'in_progress' ? 'Continue' : 'Get started';
     return `<div class="card tool-card"><div><p class="tool-card-kicker">${showDay ? `Day ${dayNumber} · ` : ''}Interactive tool</p>
 <h3>${esc(t.title)}</h3><p>${esc(t.summary || '')}</p><p class="small muted">${status}</p></div>
 <a class="btn ${t.status === 'completed' ? 'btn-secondary' : 'btn-primary'}" href="${href}">${cta}<span class="sr-only">: ${esc(t.title)}</span></a></div>`;
@@ -1203,7 +1203,7 @@ ${content}
       body: `You’ve finished the ${r.definition.title}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
       actions: [{ label: `Back to Day ${r.day_number}`, href: `${B}/app/day/${r.day_number}` }],
     };
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, timeZone: SO.viewerTz() });
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.definition.title}`;
   }

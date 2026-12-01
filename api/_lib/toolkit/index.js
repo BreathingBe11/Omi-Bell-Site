@@ -6,7 +6,7 @@ const registry = require('./registry');
 
 function get(id) {
   const t = Object.prototype.hasOwnProperty.call(registry, id) ? registry[id] : null;
-  return t ? { id, title: t.manifest.title, current_version: t.manifest.current_version, engine: t.engine, versions: t.versions } : null;
+  return t ? { id, title: t.manifest.title, current_version: t.manifest.current_version, engine: t.engine, versions: t.versions, manifest: t.manifest } : null;
 }
 function definition(id, version) {
   const t = get(id);
