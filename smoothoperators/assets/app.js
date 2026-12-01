@@ -1281,7 +1281,7 @@ ${content}
     el.innerHTML = `<p class="question" id="q-${n}">${esc(question || '')}</p>${promptNote}
 <label class="label" for="reflect-${n}">Your reflection <span class="muted small">(private: only you can see this)</span></label>
 <textarea id="reflect-${n}" aria-describedby="q-${n} save-${n}" spellcheck="true"></textarea>
-<div class="save-row"><span class="save-state" id="save-${n}" role="status" aria-live="polite"></span><span id="save-actions-${n}"></span></div>
+<div class="save-row"><button type="button" class="btn btn-primary btn-sm" id="submit-${n}">Save to My Journal</button><span class="save-state" id="save-${n}" role="status" aria-live="polite"></span><span id="save-actions-${n}"></span></div>
 <div class="conflict" id="conflict-${n}" hidden></div>`;
     const ta = q('textarea', el);
     const status = q(`#save-${n}`, el);
@@ -1319,6 +1319,17 @@ ${content}
     });
     ta.addEventListener('blur', () => { if (dirty() && !conflict) save(); });
 
+    // Explicit save: writing also saves on its own, but this confirms it landed in My Journal.
+    const journalLink = () => `<a href="${B}/app/journal">View in My Journal</a>`;
+    q(`#submit-${n}`, el).addEventListener('click', async () => {
+      if (conflict) { conflictBox.scrollIntoView({ block: 'center' }); return; }
+      if (!ta.value.trim()) { setStatus('error', 'Write your reflection first, then save it.'); ta.focus(); return; }
+      if (SO.preview) { setStatus('saved', 'Member view: reflections aren’t saved.'); return; }
+      while (saving) await new Promise(r => setTimeout(r, 100));
+      if (dirty()) await save();
+      if (!dirty() && status.dataset.state !== 'error') { setStatus('saved', 'Saved to My Journal.'); actions.innerHTML = journalLink(); }
+    });
+
     async function save(force) {
       clearTimeout(timer);
       if (conflict && !force) return;
@@ -1333,9 +1344,10 @@ ${content}
         saved = body;
         attempt = 0;
         actions.innerHTML = '';
-        if (!dirty()) { clearBackup(); setStatus('saved', 'Saved'); } else { backup(); schedule(800); }
+        if (!dirty()) { clearBackup(); setStatus('saved', 'Saved to My Journal.'); actions.innerHTML = journalLink(); } else { backup(); schedule(800); }
       } catch (e) {
-        if (e.status === 409) { showConflict(e.data.server, body); }
+        if (e.code === 'preview_read_only') { saved = body; clearBackup(); setStatus('saved', 'Member view: reflections aren’t saved.'); }
+        else if (e.status === 409) { showConflict(e.data.server, body); }
         else if (e.status === 403 || e.status === 400) { setStatus('error', e.message); }
         else {
           attempt++;

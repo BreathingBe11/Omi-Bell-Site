@@ -104,8 +104,13 @@ test('business owner pays, is enrolled right away and saves a private reflection
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Where the business depends on you');
   await expect(page.getByText('What stops moving when you step away?')).toBeVisible();
   const box = page.getByLabel(/Your reflection/);
+  const saveBtn = page.getByRole('button', { name: 'Save to My Journal' });
+  await saveBtn.click();
+  await expect(page.locator('.save-state')).toHaveText('Write your reflection first, then save it.');
   await box.fill('Invoices stop when I travel. Nobody else knows the follow-up rules.');
-  await expect(page.locator('.save-state')).toHaveText('Saved', { timeout: 10000 });
+  await saveBtn.click();
+  await expect(page.locator('.save-state')).toHaveText('Saved to My Journal.', { timeout: 10000 });
+  await expect(page.getByRole('link', { name: 'View in My Journal' })).toHaveAttribute('href', '/smoothoperators/app/journal');
   expect(await axe(page)).toEqual([]);
 
   await page.reload();

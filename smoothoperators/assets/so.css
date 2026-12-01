@@ -270,7 +270,7 @@ body.drawer-open { overflow: hidden; }
 .step-label h2 { font-size: 1.6rem; margin: 0; }
 .question { font-family: var(--serif); font-size: 1.45rem; line-height: 1.35; color: var(--ink); margin-bottom: .9rem; }
 .prompt-note { font-size: .9rem; color: var(--muted); }
-.save-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .5rem; font-size: .92rem; min-height: 2rem; }
+.save-row { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: .5rem 1rem; margin-top: .5rem; font-size: .92rem; min-height: 2rem; }
 .save-state { color: var(--muted); }
 .save-state[data-state="saved"] { color: var(--success); }
 .save-state[data-state="error"] { color: var(--danger); font-weight: 500; }

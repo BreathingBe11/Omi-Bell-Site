@@ -182,6 +182,12 @@ test('member view: admin can take the whole audit, nothing is saved', async ({ p
   await expect(page.locator('.ota-insight-lead')).toContainText('What we saw: You answered No for Mission.');
   await page.getByRole('radio', { name: /Mission/ }).check();
   await expect(page.getByText('Preview: your focus isn’t saved.')).toBeVisible();
+  // Reflections in member view: no errors, nothing saved.
+  await page.goto(`${base()}/smoothoperators/app/day/2`);
+  await page.getByLabel(/Your reflection/).fill('Testing the reflection box.');
+  await page.getByRole('button', { name: 'Save to My Journal' }).click();
+  await expect(page.locator('.save-state')).toHaveText('Member view: reflections aren’t saved.');
+  expect((await sql`select count(*)::int as n from so_journal_entries where user_id = '00000000-0000-4000-8000-000000000000'`)[0].n).toBe(0);
   const n = (await sql`select count(*)::int as n from so_tool_assignments where user_id = '00000000-0000-4000-8000-000000000000'`)[0].n;
   expect(n).toBe(0);
   await page.screenshot({ path: 'test-results/member-view-audit.png' });
