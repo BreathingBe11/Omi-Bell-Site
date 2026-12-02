@@ -23,7 +23,8 @@
   const TOOL_ID = 'business-function-map';
   const SCHEMA_VERSION = 1;
   const ID_RE = /^[a-z0-9_-]{1,40}$/;
-  const OTHER_OWNERS = ['partner', 'team_member', 'contractor', 'provider', 'future_hire'];
+  const TEAM = ['team_full_time', 'team_part_time'];
+  const OTHER_OWNERS = ['partner', ...TEAM, 'contractor', 'provider', 'future_hire'];
   const MAX_OBJECTIVES = 2;
   // "Growing revenue and capacity" and "Reducing dependence on me" → as chosen.
   function objectiveLabels(def, a) {
@@ -39,7 +40,8 @@
     const L = def.limits;
     const owners = ids(def.ownership[side]);
     const out = blankSide();
-    out.owner = owners.includes(r.owner) ? r.owner : '';
+    const owner = r.owner === 'team_member' ? 'team_full_time' : r.owner; // early drafts had one "Team member"
+    out.owner = owners.includes(owner) ? owner : '';
     out.person = str(r.person, L.person);
     if (out.owner === 'shared') {
       out.shared_with = str(r.shared_with, L.person);
@@ -209,7 +211,7 @@
     'clarity.ownership': 'who makes the call isn’t always clear',
     'checklist.review_cadence': 'there’s no regular review rhythm',
   };
-  const PLURAL = { partner: 'your business partner', team_member: 'team members', contractor: 'contractors', provider: 'external service providers', future_hire: 'future hires' };
+  const PLURAL = { partner: 'your business partner', team_full_time: 'full-time team members', team_part_time: 'part-time team members', contractor: 'contractors', provider: 'external service providers', future_hire: 'future hires' };
   function joinList(items) {
     if (items.length <= 1) return items.join('');
     if (items.length === 2) return `${items[0]} and ${items[1]}`;
@@ -306,7 +308,7 @@
     };
     out.decisions.push({ text: DEC[shape], source: shape === 'solo' ? SRC('emyth') : SRC('bain') });
     if (partnerFns.length) out.decisions.push({ text: 'With a business partner, decisions usually follow who owns which function. Where the two of you overlap, agree in advance who makes the final call.', source: SRC('bain') });
-    const unnamed = now.filter(f => ['team_member', 'contractor', 'provider'].includes(f.current.owner) && !f.current.person);
+    const unnamed = now.filter(f => [...TEAM, 'contractor', 'provider'].includes(f.current.owner) && !f.current.person);
     if (unnamed.length >= 2) out.decisions.push({ text: `${joinList(names(unnamed))} ${verb(unnamed.length, 'is', 'are')} owned by a role with no named person. Naming who it is makes it clear who decides.`, source: null });
     const STAGE = {
       grow: { solo: 'To grow revenue and capacity, the functions that grow with each client, usually sales and delivery, will need more capacity than one person can give. Decide who takes on part of them before the demand arrives.', owner: 'To grow revenue and capacity, look first at the functions that grow with each client. While they sit with you, more revenue mostly means more work for you. Decide which one gets support or a new owner first.', distributed: 'To grow revenue and capacity, check that the owners of your sales and delivery functions have room to take on more, and that the hand-offs between them are written down, so extra volume doesn’t turn into mix-ups.' },
@@ -326,7 +328,7 @@
     if (objLabels.length) out.requires.push(`You’re designing for ${quoted}.`);
     if (designed) {
       const misReduce = has('reduce_dependence') && m.owner_next_pct >= m.owner_now_pct && m.owner_next > 0 && m.owner_next * 2 >= m.total_next;
-      const misTeam = has('build_team') && !nextFns.some(f => ['team_member', 'future_hire', 'contractor'].includes(f.next.owner));
+      const misTeam = has('build_team') && !nextFns.some(f => [...TEAM, 'future_hire', 'contractor'].includes(f.next.owner));
       if (misReduce) {
         hit('misaligned_reduce');
         out.requires.push(`You want to reduce dependence on you, but your next-stage map still has you owning ${m.owner_next} of ${m.total_next} functions (${m.owner_next_pct}%). Moving even one function off your plate would start to close that gap.`);
@@ -337,7 +339,7 @@
       }
       if (transfers.length) {
         hit('transfers');
-        out.requires.push(`Your next-stage design moves ownership of ${joinList(names(transfers))} from you to ${joinList([...new Set(transfers.map(f => (f.next.person || ownerLabel(def, 'next', f.next.owner)).replace(/^(Team member|Contractor|Future hire|External service provider)$/, s => `a ${s.toLowerCase()}`)))])}.`);
+        out.requires.push(`Your next-stage design moves ownership of ${joinList(names(transfers))} from you to ${joinList([...new Set(transfers.map(f => (f.next.person || ownerLabel(def, 'next', f.next.owner)).replace(/^(Full-time team member|Part-time team member|Contractor|Future hire|External service provider)$/, s => `a ${s.toLowerCase()}`)))])}.`);
         if (auditGaps.length) {
           hit('delegation_without_infrastructure');
           out.requires.push(`Your Operations Audit also shows that ${joinList(auditGaps.map(r => AUDIT_PHRASES[r]))}. Before transferring full ownership, you may need clear standards, responsibilities and a repeatable process for what you’re handing over, so the new owner isn’t left guessing.`);
@@ -404,7 +406,8 @@
     const specialistIds = ['finance', 'legal', 'technology'];
     const specialistsOut = now.filter(f => specialistIds.includes(f.id) && ['provider', 'contractor'].includes(f.current.owner));
     const specialistsSelf = selfNow.filter(f => specialistIds.includes(f.id));
-    const teamOwned = now.filter(f => f.current.owner === 'team_member');
+    const teamOwned = now.filter(f => TEAM.includes(f.current.owner));
+    const partTimeCore = now.filter(f => f.current.owner === 'team_part_time' && ['revenue', 'delivery', 'core'].includes(kind(f.id)));
     const execSelf = selfNow.filter(f => ['execution', 'delivery'].includes(kind(f.id)));
     const owners = new Set(now.map(f => isSelf(f.current) ? 'me' : f.current.person ? `p:${f.current.person.toLowerCase()}` : f.current.owner));
     const coreOutside = now.filter(f => ['revenue', 'delivery'].includes(kind(f.id)) && ['contractor', 'provider'].includes(f.current.owner));
@@ -426,10 +429,12 @@
     else if (selfNow.length * 2 > now.length && !solo) push('weaknesses', `You own ${selfNow.length} of ${now.length} functions, so your time sets the limit on how much each one can do.`, selfNow.map(f => f.id));
     if (solo && now.length > 1) push('weaknesses', 'Every function shares the same person’s hours, so there’s little room for any one of them to grow.');
     if (heavy) push('weaknesses', `${heavy.person} owns ${heavy.fns.length} functions, which can stretch their attention.`);
+    if (partTimeCore.length) push('weaknesses', `${joinList(names(partTimeCore))} ${verb(partTimeCore.length, 'is', 'are')} owned by a part-time team member, so ${verb(partTimeCore.length, 'it gets', 'they get')} limited hours each week.`, partTimeCore.map(f => f.id));
     if (unnamed.length) push('weaknesses', `${joinList(names(unnamed))} ${verb(unnamed.length, 'has', 'have')} an owner type but no named person, which can blur who decides.`, unnamed.map(f => f.id));
     if (!W.weaknesses.length) push('weaknesses', 'No structural weak spots stood out. Check the map against how a busy week actually goes.');
     // Opportunities
     if (unassignedNow.length) push('opportunities', `Assigning ${unassignedNow[0].name} is a quick win that needs no new hire.`, [unassignedNow[0].id], { move: `name an owner for ${lc(unassignedNow[0].name)}`, function_id: unassignedNow[0].id });
+    if ((has('grow') || has('expand')) && partTimeCore.length) push('opportunities', `As you grow, ${partTimeCore[0].name} could move to full-time ownership or get added support.`, [partTimeCore[0].id], { move: `decide whether ${lc(partTimeCore[0].name)} needs full-time ownership`, function_id: partTimeCore[0].id });
     if (specialistsSelf.length) push('opportunities', `${specialistsSelf[0].name} could go to an outside provider or contractor, adding expertise without adding staff.`, [specialistsSelf[0].id], { move: `find an outside provider for ${lc(specialistsSelf[0].name)}`, function_id: specialistsSelf[0].id });
     if (teamOwned.length && execSelf.length) push('opportunities', `Your team already owns ${joinList(names(teamOwned.slice(0, 2)))}${teamOwned.length > 2 ? ' and more' : ''}. If they have room, ${execSelf[0].name} could be next.`, [execSelf[0].id], { move: `see whether a team member could own ${lc(execSelf[0].name)}`, function_id: execSelf[0].id });
     if (owners.size > 1 && !now.some(f => f.current.owner === 'shared')) {
@@ -521,8 +526,8 @@
   // ------------------------------------------------------------ visual map
   // Groups functions by who owns them on one side ('current' or 'next') for the
   // visual map and its image. A named person gets their own card.
-  const GROUP_ORDER = ['me', 'partner', 'person', 'team_member', 'contractor', 'provider', 'future_hire', 'shared', 'unassigned'];
-  const GROUP_LABEL = { me: 'You', partner: 'Business partner', team_member: 'Team member', contractor: 'Contractor', provider: 'External service provider', future_hire: 'Future hire', shared: 'Shared', unassigned: 'Unassigned' };
+  const GROUP_ORDER = ['me', 'partner', 'person', 'team_full_time', 'team_part_time', 'contractor', 'provider', 'future_hire', 'shared', 'unassigned'];
+  const GROUP_LABEL = { me: 'You', partner: 'Business partner', team_full_time: 'Full-time team member', team_part_time: 'Part-time team member', contractor: 'Contractor', provider: 'External service provider', future_hire: 'Future hire', shared: 'Shared', unassigned: 'Unassigned' };
   function mapGroups(def, answers, side) {
     const a = normalize(def, answers);
     const kind = id => (def.functions.find(f => f.id === id) || {}).kind || 'execution';

@@ -38,7 +38,7 @@ test('member maps today, designs next, compares, commits; Day 2 completes; admin
   await page.getByRole('button', { name: 'Continue to Map Today' }).click();
   await expect(page.getByRole('heading', { name: 'Map today' })).toBeVisible();
   for (const sel of await page.locator('select[data-side="current"][data-field="owner"]').all()) await sel.selectOption('me');
-  await page.locator('[data-fn="administration"] select[data-field="owner"]').selectOption('team_member');
+  await page.locator('[data-fn="administration"] select[data-field="owner"]').selectOption('team_full_time');
   await page.locator('[data-fn="administration"] input[data-field="person"]').fill('Jo');
   await page.locator('[data-fn="finance"] select[data-field="owner"]').selectOption('unassigned');
   expect(await axe(page)).toEqual([]);
@@ -47,7 +47,7 @@ test('member maps today, designs next, compares, commits; Day 2 completes; admin
   await expect(page.getByRole('heading', { name: 'Getting ready for your next stage' })).toBeVisible();
   await expect(page.locator('.bfm-ready')).toContainText('Growing while relying less on you');
   await expect(page.locator('.bfm-ready').getByRole('link', { name: /Source: Michael E. Gerber/ }).first()).toHaveAttribute('href', /inc\.com/);
-  await page.locator('[data-fn="delivery"] select[data-side="next"]').selectOption('team_member');
+  await page.locator('[data-fn="delivery"] select[data-side="next"]').selectOption('team_full_time');
   await page.locator('[data-fn="delivery"] summary', { hasText: 'Choose what’s needed' }).click();
   await page.locator('[data-fn="delivery"]').getByLabel('Delegate ownership').check();
   expect(await axe(page)).toEqual([]);
@@ -55,7 +55,7 @@ test('member maps today, designs next, compares, commits; Day 2 completes; admin
   await expect(page.getByRole('heading', { name: 'Your Business Function Map' })).toBeVisible();
   // The map builds today's owners, then delivery moves to the team member's card.
   await expect(page.locator('[data-pill="delivery"].is-moved')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('[data-mind-text]')).toContainText('Team member: Client or Product Delivery');
+  await expect(page.locator('[data-mind-text]')).toContainText('Full-time team member: Client or Product Delivery');
   await expect(page.getByRole('heading', { name: 'SWOT: Your Team Structure' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'What Your Structure Reveals' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your Recommended Focus' })).toBeVisible();
@@ -67,6 +67,10 @@ test('member maps today, designs next, compares, commits; Day 2 completes; admin
   await page.getByLabel('So that…').fill('Jo can own client delivery');
   await page.getByRole('button', { name: 'Save My Business Function Map' }).click();
   await expect(page.getByText('Your Business Function Map is saved.')).toBeVisible();
+  // Day 2 isn't complete until they click Complete Day 2.
+  expect((await sql`select completed_at from so_day_progress where user_id = ${u.id}`)[0]?.completed_at || null).toBeNull();
+  await page.getByRole('button', { name: 'Complete Day 2' }).click();
+  await expect(page.getByText('Day 2 complete.')).toBeVisible();
   await page.screenshot({ path: `test-results/function-map-${info.project.name}.png`, fullPage: true });
   const row = (await sql`select status, results from so_tool_assignments where user_id = ${u.id} and tool_id = 'business-function-map'`)[0];
   expect(row.status).toBe('completed');

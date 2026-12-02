@@ -102,6 +102,8 @@
 .bfm-focus li { margin-bottom: .5rem; font-weight: 500; }
 .bfm-next { margin-top: 2rem; padding: 1.1rem 1.3rem; border: 1px solid var(--bfm-line); border-left: 4px solid var(--bfm-gold); border-radius: var(--bfm-radius); background: var(--bfm-card); }
 .bfm-next h3 { margin-top: 0; border: 0; padding: 0; }
+.bfm-next-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.bfm-done { margin: 0; padding: .55rem .9rem; border-radius: var(--bfm-radius); background: var(--success-bg, #E5F1EC); color: var(--success, #1F6650); font-weight: 600; }
 
 /* Actions, saving, errors */
 .bfm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--bfm-line); }

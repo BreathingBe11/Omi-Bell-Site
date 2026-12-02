@@ -135,8 +135,12 @@
         "label": "Co-owner or business partner"
       },
       {
-        "id": "team_member",
-        "label": "Team member"
+        "id": "team_full_time",
+        "label": "Full-time team member"
+      },
+      {
+        "id": "team_part_time",
+        "label": "Part-time team member"
       },
       {
         "id": "contractor",
@@ -169,8 +173,12 @@
         "label": "Co-owner or business partner"
       },
       {
-        "id": "team_member",
-        "label": "Team member"
+        "id": "team_full_time",
+        "label": "Full-time team member"
+      },
+      {
+        "id": "team_part_time",
+        "label": "Part-time team member"
       },
       {
         "id": "contractor",

@@ -533,7 +533,7 @@ ${focus.length ? `<div class="bfm-starts"><p class="bfm-point-t">Start from your
 `,
       `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="create">Back to Your Map</button><button type="button" class="bfm-btn bfm-btn-primary" data-submit>Save My Business Function Map</button>`);
       wireFrame();
-      if (st.saved) wireMap(el.querySelector('.bfm-final'), 'next', false);
+      if (st.saved) { wireMap(el.querySelector('.bfm-final'), 'next', false); wireComplete(el.querySelector('.bfm-final')); }
       const stmt = el.querySelector(`#${pid}-st`);
       const regen = () => { if (!st.a.commitment.statement_edited) { st.a.commitment.statement = E.statementFor(st.a.commitment); stmt.value = st.a.commitment.statement; } };
       el.querySelector(`#${pid}-cf`).addEventListener('change', e => { st.a.commitment.function_id = e.target.value; changed(); });
@@ -553,9 +553,33 @@ ${focus.length ? `<div class="bfm-starts"><p class="bfm-point-t">Start from your
         const t = el.querySelector(`#${pid}-cs`); if (t) t.focus();
       }));
     }
+    // After saving: what's next, with an optional "Complete Day N" button from the host
+    // (opts.next.complete = { label, done_text, completed, run: () => Promise }).
     function nextHtml(n) {
+      const c = n.complete;
+      const done = `<p class="bfm-done" role="status"><span aria-hidden="true">✓</span> ${esc((c && c.done_text) || 'Done.')}</p>`;
       return `<section class="bfm-next"><h3>${esc(n.heading || 'What’s next')}</h3>${n.body ? `<p>${esc(n.body)}</p>` : ''}
-${(n.actions || []).map((a, i) => `<a class="bfm-btn ${i ? 'bfm-btn-secondary' : 'bfm-btn-primary'}" href="${esc(a.href)}">${esc(a.label)}</a>`).join(' ')}</section>`;
+<div class="bfm-next-actions">${c ? `<span data-complete-box>${c.completed ? done : `<button type="button" class="bfm-btn bfm-btn-primary" data-complete>${esc(c.label)}</button>`}</span>` : ''}
+${(n.actions || []).map((a, i) => `<a class="bfm-btn ${i || c ? 'bfm-btn-secondary' : 'bfm-btn-primary'}" href="${esc(a.href)}">${esc(a.label)}</a>`).join(' ')}</div>
+<p class="bfm-error" data-complete-error role="alert" hidden></p></section>`;
+    }
+    function wireComplete(scope) {
+      const c = opts.next && opts.next.complete;
+      const btn = scope.querySelector('[data-complete]');
+      if (!c || !btn) return;
+      const err = scope.querySelector('[data-complete-error]');
+      btn.addEventListener('click', async () => {
+        btn.disabled = true; btn.textContent = 'Saving…'; err.hidden = true;
+        try {
+          await c.run();
+          c.completed = true;
+          scope.querySelector('[data-complete-box]').innerHTML = `<p class="bfm-done" role="status"><span aria-hidden="true">✓</span> ${esc(c.done_text || 'Done.')}</p>`;
+        } catch (e) {
+          btn.disabled = false; btn.textContent = c.label;
+          err.hidden = false;
+          err.textContent = isReadOnlyError(e) ? 'Preview: days aren’t marked complete here.' : `${(e && e.message) || 'That didn’t save.'} Try again.`;
+        }
+      });
     }
 
     async function submit() {

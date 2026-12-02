@@ -11,7 +11,7 @@
     "standalone"
   ],
   "editable_after_submit": true,
-  "completes_day": true,
+  "completes_day": false,
   "uses": [
     "operations-audit"
   ],
@@ -20,5 +20,6 @@
     "player": "player.js",
     "styles": "player.css",
     "standalone_page": "standalone.html"
-  }
+  },
+  "day_completion": "button"
 }

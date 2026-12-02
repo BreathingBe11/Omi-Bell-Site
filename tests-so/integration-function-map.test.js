@@ -53,8 +53,14 @@ test('save, resume, complete Day 2, stay editable with regenerated analysis', as
   assert.ok(s1.body.results.generated_at);
   assert.equal(s1.body.results.priority_function.id, 'delivery');
   assert.equal(s1.body.results.commitment, 'My next move is to write our delivery checklist so that Jo can own delivery.');
-  const day = await h.api('GET', 'day/2', { token: m.token });
+  // Saving doesn't complete the day; the member clicks Complete Day 2 (the existing progress call).
+  let day = await h.api('GET', 'day/2', { token: m.token });
+  assert.equal(day.body.day.progress.completed_at, null);
+  assert.equal((await h.api('GET', 'day/2/tool', { token: m.token })).body.day_completion, 'button');
+  assert.equal((await h.api('POST', 'progress/2', { token: m.token, body: { completed: true } })).status, 200);
+  day = await h.api('GET', 'day/2', { token: m.token });
   assert.ok(day.body.day.progress.completed_at, 'Day 2 marked complete');
+  assert.equal((await h.api('GET', 'day/2/tool', { token: m.token })).body.day_completed, true);
   assert.equal(day.body.day.tool.status, 'completed');
   assert.equal(day.body.day.tool.editable, true);
 

@@ -120,7 +120,9 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
   const days = await sql`select * from so_days where cohort_id = ${a.cohort.id} order by day_number`;
   const day_titles = Object.fromEntries(days.filter(d => d.preview_published || C.dayState(a.cohort, d, now) === 'available').map(d => [d.day_number, d.title]));
   const related = req.soPreview ? null : await relatedFor(sql, a);
-  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, editable: editable(a.tool), state: stateOut(row, a.tool) };
+  const prog = req.soPreview ? null : (await sql`select completed_at from so_day_progress where user_id = ${a.user.id} and cohort_id = ${a.cohort.id} and day_id = ${a.day.id}`)[0];
+  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, editable: editable(a.tool),
+    day_completion: (a.tool.manifest && a.tool.manifest.day_completion) || null, day_completed: !!(prog && prog.completed_at), state: stateOut(row, a.tool) };
 };
 
 // Autosave: every change. Ignored once a final tool (the audit) is submitted; living
