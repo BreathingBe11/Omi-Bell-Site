@@ -1,0 +1,30 @@
+{
+  "id": "role-architect",
+  "title": "Role Architect",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": {
+    "1": "definition.v1.json"
+  },
+  "contexts": [
+    "reset",
+    "standalone"
+  ],
+  "editable_after_submit": true,
+  "completes_day": false,
+  "day_completion": "button",
+  "max_answers_chars": 250000,
+  "assist": true,
+  "uses": [
+    "operations-audit",
+    "business-function-map",
+    "leadership-standards",
+    "profile"
+  ],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  }
+}

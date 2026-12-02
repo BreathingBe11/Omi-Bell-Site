@@ -149,6 +149,8 @@ test('menu: five destinations, keyboard accessible drawer on mobile', async ({ p
   await page.getByRole('button', { name: 'Send my code' }).click();
   await page.getByLabel('Sign-in code').fill('123456');
   await page.getByRole('button', { name: 'Sign in' }).click();
+  // Wait until sign-in finishes (the sign-in page has its own level-1 heading).
+  await page.waitForURL(u => !/\/login/.test(u.pathname));
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   const mobile = info.project.name === 'mobile';

@@ -49,6 +49,9 @@ function startMocks({ sql, webhookUrl, webhookSecret, port = 0 } = {}) {
     refundMode: null,
     refundStatus: null,
     emailFail: false,
+    aiCalls: [],             // Anthropic Messages requests (Role Architect suggestions)
+    aiMode: 'ok',            // 'ok' | 'fail'
+    aiReply: null,           // object returned as the model's JSON answer
   };
   let base = '';
 
@@ -243,6 +246,15 @@ function startMocks({ sql, webhookUrl, webhookSecret, port = 0 } = {}) {
         const id = `em_${crypto.randomBytes(6).toString('hex')}`;
         state.emails.push({ id, ...b });
         return json(200, { id });
+      }
+      // ---------------- Anthropic Messages API (structured JSON answer)
+      if (p === '/v1/messages' && req.method === 'POST') {
+        const b = JSON.parse((await readBody(req)).toString() || '{}');
+        state.aiCalls.push({ body: b, headers: req.headers });
+        if (state.aiMode === 'fail') return json(500, { type: 'error', error: { type: 'api_error', message: 'test failure' } });
+        const reply = state.aiReply || { note: 'Test suggestions.', suggestions: [{ text: 'Clients receive accurate invoices within [two business days].', replaces: '', outcome_ids: [], relation_role_id: '', relation_kind: '' }] };
+        return json(200, { id: 'msg_test', type: 'message', role: 'assistant', model: b.model, content: [{ type: 'text', text: JSON.stringify(reply) }],
+          stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 } });
       }
       // Hosted "checkout" page for browser tests.
       if ((m = /^\/pay\/([^/]+)$/.exec(p)) && req.method === 'GET') {

@@ -687,7 +687,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: 
 @media (min-width: 960px) { .preview-bar + #root .sidebar { top: 52px; height: calc(100vh - 52px); } }
 
 /* ------------------------------------------------ toolkit tools (Omi Toolkit) */
-.main .bfm, .admin-body .bfm, .main .lsb, .admin-body .lsb { font-family: var(--sans); color: var(--text); }
+.main .bfm, .admin-body .bfm, .main .lsb, .admin-body .lsb, .main .ra, .admin-body .ra { font-family: var(--sans); color: var(--text); }
 .main .ota, .admin-body .ota {
   --ota-ink: var(--ink); --ota-muted: var(--muted); --ota-line: var(--line); --ota-card: var(--card); --ota-bg: var(--cream);
   --ota-accent: var(--teal); --ota-accent-soft: var(--teal-wash); --ota-gold: var(--gold); --ota-error: var(--danger);

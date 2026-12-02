@@ -1,0 +1,831 @@
+{
+ "id": "role-architect",
+ "schema_version": 1,
+ "version": 1,
+ "title": "Role Architect",
+ "subtitle": "Role Blueprint",
+ "summary": "Define the roles in your business by the outcomes they own, not the tasks they do.",
+ "intro": "Move from handing out tasks to giving people ownership. A Role Blueprint names why a role exists, the results it owns, how it gets them, how you’d know it’s working, and who it works with. You only need one today.",
+ "sections": [
+  {
+   "id": "roles",
+   "label": "Business Roles",
+   "active": true
+  },
+  {
+   "id": "blueprints",
+   "label": "Role Blueprints",
+   "active": true
+  },
+  {
+   "id": "decision_rights",
+   "label": "Decision Rights",
+   "active": false,
+   "note": "Coming on Day 5"
+  },
+  {
+   "id": "raci",
+   "label": "RACI Matrix",
+   "active": false,
+   "note": "Coming on Day 5"
+  }
+ ],
+ "steps": [
+  {
+   "id": "identify",
+   "label": "Role",
+   "title": "Role Identification",
+   "question": "Which role are you defining?",
+   "guidance": "A role is a set of outcomes the business needs, not a person. One person can hold several roles, and a role can be one you haven’t filled yet."
+  },
+  {
+   "id": "purpose",
+   "label": "Purpose",
+   "title": "Role Purpose",
+   "question": "Why does this role exist within your business?",
+   "guidance": "Think about why the business needs this role, not simply the activities the person performs. What would be missing from the business if this role did not exist?",
+   "example": "The Finance Manager exists to maintain the financial integrity and operational stability of the business."
+  },
+  {
+   "id": "outcomes",
+   "label": "Outcomes",
+   "title": "Outcome Ownership",
+   "question": "What results is this role responsible for producing or maintaining?",
+   "guidance": "An outcome is the result the business needs, not the activity someone completes. Most roles own three to five primary outcomes.",
+   "pairs": [
+    [
+     "Run payroll.",
+     "Employees are paid accurately and on time."
+    ],
+    [
+     "Post on social media.",
+     "Maintain consistent brand visibility and audience engagement."
+    ],
+    [
+     "Respond to customer emails.",
+     "Customers receive timely, accurate and helpful support."
+    ]
+   ]
+  },
+  {
+   "id": "responsibilities",
+   "label": "Responsibilities",
+   "title": "Core Responsibilities",
+   "question": "What activities must this role consistently perform to produce those outcomes?",
+   "guidance": "Add the recurring work this role does, and link each one to the outcome it serves.",
+   "example": {
+    "outcome": "Employees are paid accurately and on time.",
+    "items": [
+     "Review payroll records.",
+     "Verify employee hours.",
+     "Process payroll.",
+     "Resolve payroll discrepancies."
+    ]
+   }
+  },
+  {
+   "id": "standards",
+   "label": "Success Standards",
+   "title": "Success Standards",
+   "question": "How would you know this role is performing well?",
+   "guidance": "Imagine you were evaluating this role without relying on your personal feelings about the person occupying it. What would demonstrate that the role is being performed successfully? You don’t need numbers yet; you’ll build scorecards in Week 3.",
+   "examples": [
+    "Payroll is processed by the established deadline.",
+    "Financial records are accurate and current.",
+    "Weekly financial reports are delivered consistently.",
+    "Discrepancies are identified and resolved promptly."
+   ]
+  },
+  {
+   "id": "collaboration",
+   "label": "Collaboration",
+   "title": "Collaboration and Handoffs",
+   "question": "Which roles does this role depend on, collaborate with or hand work off to?",
+   "guidance": "Name the working relationships that matter. You don’t need a full RACI Matrix; that comes on Day 5. If this role works on its own, you can skip this step."
+  }
+ ],
+ "arrangements": [
+  {
+   "id": "owner",
+   "label": "Business Owner"
+  },
+  {
+   "id": "employee",
+   "label": "Employee"
+  },
+  {
+   "id": "contractor",
+   "label": "Contractor"
+  },
+  {
+   "id": "fractional",
+   "label": "Fractional"
+  },
+  {
+   "id": "volunteer",
+   "label": "Volunteer"
+  },
+  {
+   "id": "unassigned",
+   "label": "Unassigned"
+  }
+ ],
+ "relation_kinds": [
+  {
+   "id": "depends",
+   "label": "Depends on"
+  },
+  {
+   "id": "collaborates",
+   "label": "Collaborates with"
+  },
+  {
+   "id": "hands_off",
+   "label": "Hands work off to"
+  }
+ ],
+ "functions": [
+  {
+   "id": "leadership",
+   "name": "Leadership & Strategy"
+  },
+  {
+   "id": "sales",
+   "name": "Sales"
+  },
+  {
+   "id": "marketing",
+   "name": "Marketing"
+  },
+  {
+   "id": "delivery",
+   "name": "Client or Product Delivery"
+  },
+  {
+   "id": "finance",
+   "name": "Finance"
+  },
+  {
+   "id": "operations",
+   "name": "Operations"
+  },
+  {
+   "id": "customer_experience",
+   "name": "Customer Experience"
+  },
+  {
+   "id": "people",
+   "name": "People & Human Resources"
+  },
+  {
+   "id": "technology",
+   "name": "Technology"
+  },
+  {
+   "id": "administration",
+   "name": "Administration"
+  },
+  {
+   "id": "legal",
+   "name": "Legal & Compliance"
+  }
+ ],
+ "start_with": [
+  "Creates the most confusion",
+  "Requires you to step in often",
+  "Is difficult to delegate",
+  "Is critical to your next stage of growth"
+ ],
+ "library": {
+  "leadership": {
+   "title": "Business Owner / CEO",
+   "purpose": "The CEO role exists to set the direction of the business and make sure its people, priorities and resources are pointed at the same goals.",
+   "outcomes": [
+    {
+     "text": "The business has a clear direction and priorities everyone understands.",
+     "responsibilities": [
+      "Set and review quarterly priorities.",
+      "Communicate priorities to the team.",
+      "Decide which opportunities the business will not pursue."
+     ],
+     "standards": [
+      "Quarterly priorities are written down and shared before the quarter starts."
+     ]
+    },
+    {
+     "text": "Key decisions are made on time and communicated.",
+     "responsibilities": [
+      "Hold a regular weekly planning meeting.",
+      "Make or delegate decisions that are waiting on leadership."
+     ],
+     "standards": [
+      "No decision waits on leadership for more than one week without an update."
+     ]
+    },
+    {
+     "text": "The business has the people and resources its next stage requires.",
+     "responsibilities": [
+      "Review capacity against planned growth each quarter.",
+      "Approve hiring and major spending decisions."
+     ],
+     "standards": [
+      "Capacity and hiring needs are reviewed every quarter."
+     ]
+    }
+   ]
+  },
+  "sales": {
+   "title": "Sales Lead",
+   "purpose": "The Sales role exists to turn interested prospects into clients who are a good fit, at a steady and predictable pace.",
+   "outcomes": [
+    {
+     "text": "Qualified prospects are followed up promptly and consistently.",
+     "responsibilities": [
+      "Respond to new inquiries.",
+      "Qualify prospects against the ideal client criteria.",
+      "Schedule and run sales conversations."
+     ],
+     "standards": [
+      "Every new inquiry receives a response within one business day."
+     ]
+    },
+    {
+     "text": "Proposals are accurate, clear and sent on time.",
+     "responsibilities": [
+      "Prepare proposals from the approved pricing.",
+      "Confirm scope with the prospect before sending."
+     ],
+     "standards": [
+      "Proposals are sent within the agreed number of days after the sales conversation."
+     ]
+    },
+    {
+     "text": "New clients move smoothly into delivery.",
+     "responsibilities": [
+      "Hand off signed clients to delivery with complete notes.",
+      "Record every deal in the sales pipeline."
+     ],
+     "standards": [
+      "Every signed client has a completed handoff before the kickoff."
+     ]
+    }
+   ]
+  },
+  "marketing": {
+   "title": "Marketing Lead",
+   "purpose": "The Marketing role exists to keep the business visible to the right audience and create a steady flow of interested prospects.",
+   "outcomes": [
+    {
+     "text": "The brand stays consistently visible to its audience.",
+     "responsibilities": [
+      "Plan the content calendar.",
+      "Publish content on the agreed channels.",
+      "Keep brand voice and visuals consistent."
+     ],
+     "standards": [
+      "Content is published on the planned schedule each week."
+     ]
+    },
+    {
+     "text": "Marketing generates a steady flow of qualified leads.",
+     "responsibilities": [
+      "Run and review lead generation campaigns.",
+      "Maintain the email list and nurture sequence."
+     ],
+     "standards": [
+      "Lead sources are reviewed every month."
+     ]
+    },
+    {
+     "text": "Marketing results are measured and reported.",
+     "responsibilities": [
+      "Track channel performance.",
+      "Share a monthly marketing summary."
+     ],
+     "standards": [
+      "A marketing summary is delivered by the fifth business day of each month."
+     ]
+    }
+   ]
+  },
+  "delivery": {
+   "title": "Client Delivery Manager",
+   "purpose": "The Client Delivery role exists to make sure clients receive what they were promised, to the business's quality standard, on time.",
+   "outcomes": [
+    {
+     "text": "Client work is delivered on time and to the agreed standard.",
+     "responsibilities": [
+      "Plan and schedule client work.",
+      "Review work against the quality checklist before delivery.",
+      "Track deadlines and flag risks early."
+     ],
+     "standards": [
+      "Deliverables meet the agreed deadline.",
+      "Work passes the quality checklist before it reaches the client."
+     ]
+    },
+    {
+     "text": "Clients know where their work stands.",
+     "responsibilities": [
+      "Send regular progress updates.",
+      "Respond to client questions about active work."
+     ],
+     "standards": [
+      "Active clients receive an update at the agreed frequency."
+     ]
+    },
+    {
+     "text": "Delivery problems are caught and resolved before they reach the client.",
+     "responsibilities": [
+      "Escalate issues using the agreed process.",
+      "Record recurring problems and fixes."
+     ],
+     "standards": [
+      "Issues are escalated within one business day of being found."
+     ]
+    }
+   ]
+  },
+  "finance": {
+   "title": "Finance Manager",
+   "purpose": "The Finance Manager exists to maintain the financial integrity and operational stability of the business.",
+   "outcomes": [
+    {
+     "text": "Employees and contractors are paid accurately and on time.",
+     "responsibilities": [
+      "Review payroll records.",
+      "Verify employee hours.",
+      "Process payroll.",
+      "Resolve payroll discrepancies."
+     ],
+     "standards": [
+      "Payroll is processed by the established deadline."
+     ]
+    },
+    {
+     "text": "Financial records are accurate and current.",
+     "responsibilities": [
+      "Reconcile accounts monthly.",
+      "Categorize transactions.",
+      "Keep receipts and records organized."
+     ],
+     "standards": [
+      "Financial records are accurate and current.",
+      "Books are reconciled by the tenth of each month."
+     ]
+    },
+    {
+     "text": "Leadership has a clear view of cash and performance.",
+     "responsibilities": [
+      "Prepare weekly cash reports.",
+      "Track invoices and follow up on late payments."
+     ],
+     "standards": [
+      "Weekly financial reports are delivered consistently.",
+      "Discrepancies are identified and resolved promptly."
+     ]
+    }
+   ]
+  },
+  "operations": {
+   "title": "Operations Manager",
+   "purpose": "The Operations role exists to keep the business running smoothly and consistently, so work does not depend on any one person remembering how it is done.",
+   "outcomes": [
+    {
+     "text": "Core processes run consistently and are documented.",
+     "responsibilities": [
+      "Document and update standard operating procedures.",
+      "Review processes when problems repeat."
+     ],
+     "standards": [
+      "Every core process has a current written procedure."
+     ]
+    },
+    {
+     "text": "The team has the tools and systems it needs.",
+     "responsibilities": [
+      "Maintain business tools and subscriptions.",
+      "Train team members on systems."
+     ],
+     "standards": [
+      "New tools are set up and documented before the team uses them."
+     ]
+    },
+    {
+     "text": "Operational problems are resolved quickly.",
+     "responsibilities": [
+      "Track and resolve operational issues.",
+      "Report recurring issues to leadership."
+     ],
+     "standards": [
+      "Operational issues are logged and resolved or escalated within two business days."
+     ]
+    }
+   ]
+  },
+  "customer_experience": {
+   "title": "Client Experience Coordinator",
+   "purpose": "The Client Experience role exists to make sure every client feels informed, supported and valued from onboarding through offboarding.",
+   "outcomes": [
+    {
+     "text": "Customers receive timely, accurate and helpful support.",
+     "responsibilities": [
+      "Respond to customer emails and messages.",
+      "Resolve or route customer issues.",
+      "Keep the FAQ and help resources up to date."
+     ],
+     "standards": [
+      "Customer messages receive a response within one business day."
+     ]
+    },
+    {
+     "text": "New clients are onboarded smoothly.",
+     "responsibilities": [
+      "Send welcome materials.",
+      "Schedule onboarding calls.",
+      "Confirm access and next steps."
+     ],
+     "standards": [
+      "Every new client completes onboarding within their first week."
+     ]
+    },
+    {
+     "text": "Client feedback is collected and acted on.",
+     "responsibilities": [
+      "Send feedback requests.",
+      "Share themes with leadership monthly."
+     ],
+     "standards": [
+      "Feedback themes are reported every month."
+     ]
+    }
+   ]
+  },
+  "people": {
+   "title": "People Operations Lead",
+   "purpose": "The People role exists to help the business attract, develop and keep the right people, with clear expectations for everyone.",
+   "outcomes": [
+    {
+     "text": "New team members are hired and onboarded with clear expectations.",
+     "responsibilities": [
+      "Write role postings from Role Blueprints.",
+      "Coordinate interviews.",
+      "Run the onboarding checklist."
+     ],
+     "standards": [
+      "Every new team member completes onboarding with a written Role Blueprint."
+     ]
+    },
+    {
+     "text": "Team members receive regular feedback.",
+     "responsibilities": [
+      "Schedule regular check-ins.",
+      "Track development goals."
+     ],
+     "standards": [
+      "Every team member has a check-in at the agreed frequency."
+     ]
+    },
+    {
+     "text": "People policies and records are current and compliant.",
+     "responsibilities": [
+      "Maintain team records.",
+      "Update policies when laws or practices change."
+     ],
+     "standards": [
+      "Team records are complete and reviewed every quarter."
+     ]
+    }
+   ]
+  },
+  "technology": {
+   "title": "Technology & Systems Lead",
+   "purpose": "The Technology role exists to keep the business's systems reliable, secure and useful for the people who depend on them.",
+   "outcomes": [
+    {
+     "text": "Business systems are available and working.",
+     "responsibilities": [
+      "Monitor key systems.",
+      "Fix or escalate outages.",
+      "Manage vendor support."
+     ],
+     "standards": [
+      "System problems are acknowledged within one business day."
+     ]
+    },
+    {
+     "text": "Data and accounts are secure.",
+     "responsibilities": [
+      "Manage user access.",
+      "Maintain backups.",
+      "Review security settings."
+     ],
+     "standards": [
+      "Access is removed the same day someone leaves.",
+      "Backups are tested every quarter."
+     ]
+    },
+    {
+     "text": "The team knows how to use its tools.",
+     "responsibilities": [
+      "Document how key tools are used.",
+      "Train the team on changes."
+     ],
+     "standards": [
+      "Every core tool has a short written guide."
+     ]
+    }
+   ]
+  },
+  "administration": {
+   "title": "Administrative Coordinator",
+   "purpose": "The Administrative role exists to keep schedules, communication and records organized so the business runs without things slipping through the cracks.",
+   "outcomes": [
+    {
+     "text": "Calendars and appointments are organized and accurate.",
+     "responsibilities": [
+      "Manage calendars.",
+      "Schedule meetings and appointments.",
+      "Send reminders."
+     ],
+     "standards": [
+      "Appointments are confirmed at least one day in advance."
+     ]
+    },
+    {
+     "text": "Inboxes and requests are handled promptly.",
+     "responsibilities": [
+      "Triage the shared inbox.",
+      "Route requests to the right person."
+     ],
+     "standards": [
+      "The shared inbox is cleared or routed every business day."
+     ]
+    },
+    {
+     "text": "Business records are organized and easy to find.",
+     "responsibilities": [
+      "File documents in the agreed system.",
+      "Maintain contact lists."
+     ],
+     "standards": [
+      "Documents are filed using the agreed naming system."
+     ]
+    }
+   ]
+  },
+  "legal": {
+   "title": "Compliance Coordinator",
+   "purpose": "The Legal & Compliance role exists to protect the business by keeping its agreements, licenses and obligations current.",
+   "outcomes": [
+    {
+     "text": "Contracts and agreements are current and signed before work starts.",
+     "responsibilities": [
+      "Prepare agreements from approved templates.",
+      "Track signatures.",
+      "Store signed agreements."
+     ],
+     "standards": [
+      "No client work starts without a signed agreement."
+     ]
+    },
+    {
+     "text": "Licenses, filings and renewals are never missed.",
+     "responsibilities": [
+      "Maintain the compliance calendar.",
+      "Complete or coordinate required filings."
+     ],
+     "standards": [
+      "Every filing and renewal is completed before its deadline."
+     ]
+    },
+    {
+     "text": "Legal questions reach the right advisor.",
+     "responsibilities": [
+      "Escalate legal questions to the business's advisor.",
+      "Record decisions and advice received."
+     ],
+     "standards": [
+      "Legal questions are escalated within the agreed timeframe."
+     ]
+    }
+   ]
+  }
+ },
+ "task_outcomes": [
+  {
+   "keys": [
+    "payroll"
+   ],
+   "outcome": "Employees are paid accurately and on time."
+  },
+  {
+   "keys": [
+    "social media",
+    "post on",
+    "instagram",
+    "posting"
+   ],
+   "outcome": "Maintain consistent brand visibility and audience engagement."
+  },
+  {
+   "keys": [
+    "customer email",
+    "client email",
+    "respond to email",
+    "answer email",
+    "customer message",
+    "support ticket",
+    "inbox"
+   ],
+   "outcome": "Customers receive timely, accurate and helpful support."
+  },
+  {
+   "keys": [
+    "invoice",
+    "billing",
+    "collections"
+   ],
+   "outcome": "Clients are billed accurately and payments are collected on time."
+  },
+  {
+   "keys": [
+    "bookkeeping",
+    "reconcile",
+    "books",
+    "receipts",
+    "categorize"
+   ],
+   "outcome": "Financial records are accurate and current."
+  },
+  {
+   "keys": [
+    "schedule",
+    "calendar",
+    "appointment",
+    "booking"
+   ],
+   "outcome": "Calendars and appointments are organized, confirmed and accurate."
+  },
+  {
+   "keys": [
+    "onboard",
+    "welcome"
+   ],
+   "outcome": "New clients (or team members) are onboarded smoothly and know what to expect."
+  },
+  {
+   "keys": [
+    "proposal",
+    "quote"
+   ],
+   "outcome": "Proposals are accurate, clear and sent on time."
+  },
+  {
+   "keys": [
+    "follow up",
+    "follow-up",
+    "leads",
+    "prospect",
+    "sales call",
+    "discovery call"
+   ],
+   "outcome": "Qualified prospects are followed up promptly and consistently."
+  },
+  {
+   "keys": [
+    "newsletter",
+    "email list",
+    "email campaign"
+   ],
+   "outcome": "The audience hears from the business consistently and engages with it."
+  },
+  {
+   "keys": [
+    "website",
+    "blog"
+   ],
+   "outcome": "The website stays current, accurate and working."
+  },
+  {
+   "keys": [
+    "hire",
+    "hiring",
+    "interview",
+    "recruit"
+   ],
+   "outcome": "The business hires people who fit the role, with clear expectations from day one."
+  },
+  {
+   "keys": [
+    "train",
+    "training"
+   ],
+   "outcome": "Team members can do their work to the standard without needing to ask."
+  },
+  {
+   "keys": [
+    "inventory",
+    "order supplies",
+    "stock"
+   ],
+   "outcome": "Supplies and inventory are available when needed without overspending."
+  },
+  {
+   "keys": [
+    "contract",
+    "agreement"
+   ],
+   "outcome": "Agreements are current and signed before work starts."
+  },
+  {
+   "keys": [
+    "report"
+   ],
+   "outcome": "Leadership receives accurate, timely information to make decisions."
+  },
+  {
+   "keys": [
+    "meeting"
+   ],
+   "outcome": "Meetings produce clear decisions and next steps."
+  },
+  {
+   "keys": [
+    "sop",
+    "procedure",
+    "process",
+    "document"
+   ],
+   "outcome": "Core processes are documented and followed consistently."
+  },
+  {
+   "keys": [
+    "quality",
+    "review work",
+    "check work",
+    "proofread"
+   ],
+   "outcome": "Work meets the agreed quality standard before it reaches the client."
+  },
+  {
+   "keys": [
+    "deliver",
+    "fulfil",
+    "fulfill",
+    "ship"
+   ],
+   "outcome": "Clients receive what they were promised, on time and to standard."
+  },
+  {
+   "keys": [
+    "password",
+    "access",
+    "backup",
+    "it support",
+    "tech support"
+   ],
+   "outcome": "Systems are secure, available and working for the team."
+  },
+  {
+   "keys": [
+    "feedback",
+    "review",
+    "survey",
+    "testimonial"
+   ],
+   "outcome": "Client feedback is collected and used to improve the business."
+  }
+ ],
+ "limits": {
+  "roles": 40,
+  "outcomes": 10,
+  "responsibilities": 25,
+  "standards": 15,
+  "relations": 15,
+  "title": 120,
+  "text": 300,
+  "purpose": 800,
+  "name": 120
+ },
+ "classifications": [
+  {
+   "id": "needs_definition",
+   "label": "Needs Definition",
+   "description": "Significant elements of the role are missing or unclear."
+  },
+  {
+   "id": "taking_shape",
+   "label": "Taking Shape",
+   "description": "The role has a foundation but needs greater alignment or specificity."
+  },
+  {
+   "id": "clearly_defined",
+   "label": "Clearly Defined",
+   "description": "The role has a coherent purpose, outcomes, responsibilities, success standards and relevant working relationships."
+  }
+ ],
+ "document": {
+  "title": "Role Blueprint"
+ }
+}

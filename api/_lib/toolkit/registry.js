@@ -4,4 +4,5 @@ module.exports = {
   "business-function-map": { manifest: require('./business-function-map/tool.json'), engine: require('./business-function-map/engine.js'), versions: { "1": require('./business-function-map/definition.v1.json') } },
   "leadership-standards": { manifest: require('./leadership-standards/tool.json'), engine: require('./leadership-standards/engine.js'), versions: { "1": require('./leadership-standards/definition.v1.json') } },
   "operations-audit": { manifest: require('./operations-audit/tool.json'), engine: require('./operations-audit/engine.js'), versions: { "1": require('./operations-audit/definition.v1.json') } },
+  "role-architect": { manifest: require('./role-architect/tool.json'), engine: require('./role-architect/engine.js'), versions: { "1": require('./role-architect/definition.v1.json') } },
 };
