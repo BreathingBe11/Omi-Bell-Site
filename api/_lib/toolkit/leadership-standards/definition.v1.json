@@ -1,0 +1,1011 @@
+{
+  "id": "leadership-standards",
+  "schema_version": 1,
+  "version": 1,
+  "title": "Leadership Standards Builder",
+  "subtitle": "Decide how you lead, what you stand for, and what that looks like in daily work.",
+  "summary": "Define your leadership philosophy, your core values and the everyday behaviors that bring them to life.",
+  "intro": "This isn’t a personality test. It’s how you build the leadership side of your business: how decisions get made, how people are held accountable, and what everyone can expect from each other. For each question, answer honestly about how things work today, then choose how you want them to work.",
+  "sections": [
+    {
+      "id": "philosophy",
+      "label": "Leadership Philosophy"
+    },
+    {
+      "id": "values",
+      "label": "Core Values"
+    },
+    {
+      "id": "standards",
+      "label": "Behavioral Standards"
+    },
+    {
+      "id": "results",
+      "label": "Your Results"
+    }
+  ],
+  "questions": [
+    {
+      "id": "decisions",
+      "title": "Decision-Making",
+      "current": "How are decisions currently made in your business?",
+      "ideal": "How would you ideally like decisions to be made?",
+      "dimension": "decisions",
+      "options": [
+        {
+          "id": "approval",
+          "label": "Most decisions require my approval."
+        },
+        {
+          "id": "within_role",
+          "label": "People make decisions within their assigned responsibilities."
+        },
+        {
+          "id": "collective",
+          "label": "We discuss most decisions collectively."
+        },
+        {
+          "id": "risk_based",
+          "label": "Decision-making authority depends on the risk or impact."
+        },
+        {
+          "id": "inconsistent",
+          "label": "We do not have a consistent approach."
+        }
+      ],
+      "philosophy": {
+        "approval": [
+          "Important decisions come to me for approval, and I owe people quick, clear answers so the work doesn’t wait.",
+          "I keep final approval on key decisions, and I commit to making those calls promptly and explaining them."
+        ],
+        "within_role": [
+          "People make the decisions that belong to their responsibilities. My job is to make those boundaries clear and to back the calls people make inside them.",
+          "Each person owns the decisions in their area, and I support the calls they make within the boundaries we’ve agreed."
+        ],
+        "collective": [
+          "We talk important decisions through together, and once we decide, everyone knows who will carry them out.",
+          "Important decisions are made in conversation, and every decision ends with a clear owner and next step."
+        ],
+        "risk_based": [
+          "Who decides depends on what’s at stake: everyday calls are made by the person closest to the work, and higher-risk decisions come to me.",
+          "Decision-making matches the stakes. The people doing the work make everyday calls, and decisions with bigger risk or impact come to me."
+        ],
+        "inconsistent": [
+          "I’m building a consistent way of making decisions, so everyone knows which calls are theirs to make.",
+          "I’m committed to a clear, consistent approach to decisions, so no one has to guess who decides."
+        ]
+      }
+    },
+    {
+      "id": "mistakes",
+      "title": "Mistakes and Problem-Solving",
+      "current": "When someone makes a mistake, what is your typical first response?",
+      "ideal": "What would you like your standard leadership response to be?",
+      "dimension": "safety",
+      "options": [
+        {
+          "id": "correct_myself",
+          "label": "Correct the mistake myself."
+        },
+        {
+          "id": "ask_explain",
+          "label": "Ask the person to explain what happened."
+        },
+        {
+          "id": "propose_solution",
+          "label": "Ask the person to propose a solution."
+        },
+        {
+          "id": "examine_process",
+          "label": "Examine whether the process contributed to the mistake."
+        },
+        {
+          "id": "consequences_first",
+          "label": "Address the immediate consequences first."
+        }
+      ],
+      "philosophy": {
+        "correct_myself": [
+          "When something goes wrong, I help set it right quickly, and then we make sure we understand how it happened.",
+          "When a mistake affects the work, I step in to fix the immediate problem, then we talk through how to prevent it."
+        ],
+        "ask_explain": [
+          "When a mistake happens, I start by asking what happened, so I understand before I respond.",
+          "When something goes wrong, my first move is to understand it: I ask the person to walk me through what happened."
+        ],
+        "propose_solution": [
+          "When a mistake happens, I ask the person closest to it to propose the fix, because owning the solution builds judgment.",
+          "Mistakes are owned by the person closest to them, and I ask them to bring a proposed solution, not just the problem."
+        ],
+        "examine_process": [
+          "When a mistake happens, I look at the process first. A repeated problem usually points to a gap in how the work is set up, not a lack of effort.",
+          "Mistakes are information. Before looking at the person, I look at whether our process made the mistake easy to make."
+        ],
+        "consequences_first": [
+          "When a mistake happens, we deal with the impact on clients and the work first, then look at what caused it.",
+          "When something goes wrong, we protect the client and the work first, and then we learn from it."
+        ]
+      }
+    },
+    {
+      "id": "delegation",
+      "title": "Delegation and Trust",
+      "current": "When you assign responsibility to someone else, what typically happens?",
+      "ideal": "How would you ideally like delegation to work in your business?",
+      "dimension": "autonomy",
+      "options": [
+        {
+          "id": "closely_involved",
+          "label": "I remain closely involved throughout the process."
+        },
+        {
+          "id": "instruct_check_in",
+          "label": "I provide instructions and check in regularly."
+        },
+        {
+          "id": "define_outcome",
+          "label": "I define the outcome and allow them to determine the approach."
+        },
+        {
+          "id": "transfer_authority",
+          "label": "I transfer responsibility and decision-making authority within agreed boundaries."
+        },
+        {
+          "id": "struggle",
+          "label": "I struggle to delegate responsibilities."
+        }
+      ],
+      "philosophy": {
+        "closely_involved": [
+          "When I hand off work, I stay close to it until the person is ready to run it on their own, and I tell them when that is.",
+          "I delegate in stages: I stay involved at first and step back as the person shows they’re ready."
+        ],
+        "instruct_check_in": [
+          "When I delegate, I give clear instructions and check in on a regular rhythm, so people have support without being watched.",
+          "Delegation comes with clear instructions and scheduled check-ins, not surprise inspections."
+        ],
+        "define_outcome": [
+          "When I delegate, I define the outcome and let people decide how to get there.",
+          "I hand over results, not step-by-step instructions: I make the outcome clear and trust people to choose the approach."
+        ],
+        "transfer_authority": [
+          "When I delegate, I hand over the responsibility and the authority to make decisions within agreed boundaries.",
+          "Delegating means handing over both the work and the decisions that come with it, within limits we agree on together."
+        ],
+        "struggle": [
+          "I’m learning to delegate well by handing off one responsibility at a time, with clear expectations and support.",
+          "I’m building the habit of delegation: one responsibility at a time, with clear expectations and room to grow."
+        ]
+      }
+    },
+    {
+      "id": "communication",
+      "title": "Communication",
+      "current": "How do you currently communicate expectations?",
+      "ideal": "Which communication practices would you like to establish as leadership standards?",
+      "dimension": "clarity",
+      "multi_ideal": true,
+      "multi_current": true,
+      "options": [
+        {
+          "id": "as_needed",
+          "label": "Through conversations as things come up."
+        },
+        {
+          "id": "written",
+          "label": "Through written instructions and documentation."
+        },
+        {
+          "id": "meetings",
+          "label": "Through regularly scheduled meetings."
+        },
+        {
+          "id": "outcomes",
+          "label": "Through clearly defined outcomes and deadlines."
+        },
+        {
+          "id": "assume",
+          "label": "I assume people understand what is expected."
+        }
+      ],
+      "phrases": {
+        "as_needed": "talking things through as they come up",
+        "written": "putting instructions and documentation in writing",
+        "meetings": "holding regular meetings",
+        "outcomes": "setting clear outcomes and deadlines",
+        "assume": "checking that expectations are understood rather than assuming"
+      }
+    },
+    {
+      "id": "accountability",
+      "title": "Accountability",
+      "current": "When someone consistently fails to meet expectations, what is your typical response?",
+      "ideal": "What would you like your standard approach to accountability to be?",
+      "dimension": "accountability",
+      "options": [
+        {
+          "id": "take_over",
+          "label": "I take over the responsibility."
+        },
+        {
+          "id": "more_instructions",
+          "label": "I provide additional instructions."
+        },
+        {
+          "id": "direct_conversation",
+          "label": "I initiate a direct conversation about performance."
+        },
+        {
+          "id": "examine_clarity",
+          "label": "I examine whether expectations and resources were clear."
+        },
+        {
+          "id": "corrective_plan",
+          "label": "I establish a corrective action plan."
+        },
+        {
+          "id": "avoid",
+          "label": "I avoid addressing the issue until it becomes urgent."
+        }
+      ],
+      "philosophy": {
+        "take_over": [
+          "When expectations aren’t being met, I step in to protect the work, and then we agree on how responsibility comes back to the right person.",
+          "If work is at risk, I’ll step in, but I make sure we agree on how ownership returns to the person responsible."
+        ],
+        "more_instructions": [
+          "When expectations aren’t met, I make sure the instructions were clear and add what was missing.",
+          "When work falls short, I start by making the instructions clearer and more complete."
+        ],
+        "direct_conversation": [
+          "When expectations aren’t met, I have a direct, respectful conversation early, before small issues grow.",
+          "I address performance directly and early, with respect and specifics."
+        ],
+        "examine_clarity": [
+          "When expectations aren’t met, I first check whether the expectations and resources were clear, and then we agree on what changes.",
+          "Before I hold someone accountable, I make sure they had clear expectations and what they needed to meet them."
+        ],
+        "corrective_plan": [
+          "When expectations keep being missed, we agree on a clear plan with specific steps and dates.",
+          "Repeated misses lead to a clear plan: what needs to change, by when, and how we’ll check progress."
+        ],
+        "avoid": [
+          "I address performance concerns early rather than letting them build.",
+          "I commit to raising concerns while they’re still small."
+        ]
+      }
+    },
+    {
+      "id": "conflict",
+      "title": "Conflict and Feedback",
+      "current": "How do you typically handle disagreement or feedback?",
+      "ideal": "How would you like disagreements and feedback to be handled in your business?",
+      "dimension": "safety",
+      "options": [
+        {
+          "id": "encourage_challenge",
+          "label": "I encourage people to challenge ideas respectfully."
+        },
+        {
+          "id": "privately",
+          "label": "I prefer people to bring concerns to me privately."
+        },
+        {
+          "id": "direct",
+          "label": "I address disagreements directly and immediately."
+        },
+        {
+          "id": "need_time",
+          "label": "I need time to process before responding."
+        },
+        {
+          "id": "avoid",
+          "label": "I tend to avoid uncomfortable conversations."
+        }
+      ],
+      "philosophy": {
+        "encourage_challenge": [
+          "I want people to challenge ideas respectfully, including mine.",
+          "Good ideas can come from anyone, and I expect people to question mine respectfully."
+        ],
+        "privately": [
+          "I want concerns brought to me directly and privately, so they can be handled with care.",
+          "Concerns come to me directly, and I handle them privately and with care."
+        ],
+        "direct": [
+          "We address disagreements directly and promptly, before they turn into resentment.",
+          "Disagreements get raised and resolved directly, not worked around."
+        ],
+        "need_time": [
+          "When feedback is difficult, I take time to think before I respond, and I always come back to the conversation.",
+          "I may take time to reflect on hard feedback, and I always return to it with a response."
+        ],
+        "avoid": [
+          "I commit to having uncomfortable conversations rather than avoiding them.",
+          "Difficult conversations happen early and respectfully in this business, starting with me."
+        ]
+      }
+    },
+    {
+      "id": "pressure",
+      "title": "Leadership Under Pressure",
+      "current": "When the business experiences pressure, uncertainty or unexpected challenges, what are you most likely to do?",
+      "ideal": "What leadership behavior would you like to practice under pressure?",
+      "dimension": "pressure",
+      "options": [
+        {
+          "id": "more_involved",
+          "label": "Increase my involvement in daily operations."
+        },
+        {
+          "id": "decide_alone",
+          "label": "Make decisions quickly and independently."
+        },
+        {
+          "id": "consult_closest",
+          "label": "Consult the people closest to the problem."
+        },
+        {
+          "id": "reassess",
+          "label": "Reassess priorities and communicate changes."
+        },
+        {
+          "id": "push_forward",
+          "label": "Continue pushing forward without adjusting expectations."
+        },
+        {
+          "id": "delay",
+          "label": "Delay decisions until I have more certainty."
+        }
+      ],
+      "philosophy": {
+        "more_involved": [
+          "When pressure rises, I get closer to the work to help, while keeping decisions with the people who own them.",
+          "Under pressure, I lean in to support the team without taking over their decisions."
+        ],
+        "decide_alone": [
+          "When pressure rises, I make decisions quickly and explain them clearly.",
+          "Under pressure, I decide quickly, and I tell people what I decided and why."
+        ],
+        "consult_closest": [
+          "When pressure rises, I consult the people closest to the problem before I decide.",
+          "Under pressure, I go to the people nearest the problem first, because they usually see it best."
+        ],
+        "reassess": [
+          "When pressure rises, I reassess priorities and tell everyone what’s changing and why.",
+          "Under pressure, I reset priorities and communicate the changes clearly."
+        ],
+        "push_forward": [
+          "When pressure rises, I keep us moving while checking that expectations are still realistic.",
+          "Under pressure, we keep momentum, and I make sure the goals still make sense."
+        ],
+        "delay": [
+          "When pressure rises, I take the time I need to decide well, and I tell people when they’ll have an answer.",
+          "Under pressure, I don’t rush important decisions, and I always give people a time for an answer."
+        ]
+      }
+    },
+    {
+      "id": "commitments",
+      "title": "Leadership Commitments",
+      "prompt": "What should people always be able to expect from you as a leader?",
+      "max": 5,
+      "type": "pick",
+      "options": [
+        {
+          "id": "clear_direction",
+          "label": "Clear direction"
+        },
+        {
+          "id": "consistency",
+          "label": "Consistency"
+        },
+        {
+          "id": "fairness",
+          "label": "Fairness"
+        },
+        {
+          "id": "transparency",
+          "label": "Transparency"
+        },
+        {
+          "id": "respect",
+          "label": "Respect"
+        },
+        {
+          "id": "timely_decisions",
+          "label": "Timely decisions"
+        },
+        {
+          "id": "constructive_feedback",
+          "label": "Constructive feedback"
+        },
+        {
+          "id": "support_development",
+          "label": "Support and development"
+        },
+        {
+          "id": "accountability",
+          "label": "Accountability"
+        },
+        {
+          "id": "trust",
+          "label": "Trust"
+        },
+        {
+          "id": "composure",
+          "label": "Emotional composure"
+        },
+        {
+          "id": "recognition",
+          "label": "Recognition"
+        }
+      ]
+    },
+    {
+      "id": "expectations",
+      "title": "Team Expectations",
+      "prompt": "What should you always be able to expect from the people contributing to your business?",
+      "max": 5,
+      "type": "pick",
+      "options": [
+        {
+          "id": "ownership",
+          "label": "Ownership of responsibilities"
+        },
+        {
+          "id": "proactive_communication",
+          "label": "Proactive communication"
+        },
+        {
+          "id": "reliability",
+          "label": "Reliability"
+        },
+        {
+          "id": "honesty",
+          "label": "Honesty"
+        },
+        {
+          "id": "quality_work",
+          "label": "Quality work"
+        },
+        {
+          "id": "respectful_collaboration",
+          "label": "Respectful collaboration"
+        },
+        {
+          "id": "initiative",
+          "label": "Initiative"
+        },
+        {
+          "id": "adaptability",
+          "label": "Adaptability"
+        },
+        {
+          "id": "willingness_to_learn",
+          "label": "Willingness to learn"
+        },
+        {
+          "id": "accountability",
+          "label": "Accountability"
+        },
+        {
+          "id": "problem_solving",
+          "label": "Problem-solving"
+        }
+      ]
+    },
+    {
+      "id": "intention",
+      "title": "Leadership Intention",
+      "prompt": "Complete the statement: I want to build a business where people can ______ without needing me to ______.",
+      "type": "intention",
+      "examples": {
+        "can": [
+          "make decisions in their area",
+          "take care of clients",
+          "solve problems as they come up",
+          "own their work from start to finish"
+        ],
+        "without": [
+          "approve every decision",
+          "answer every question",
+          "check their work",
+          "step in when things get hard"
+        ]
+      }
+    }
+  ],
+  "values_bank": [
+    {
+      "id": "integrity",
+      "name": "Integrity",
+      "definitions": [
+        "We do what we say, and we tell the truth even when it’s inconvenient.",
+        "Our words and actions match, especially when no one is checking."
+      ],
+      "looks": [
+        "Telling a client about a problem before they find it",
+        "Following through on what we said we’d do",
+        "Giving honest estimates, even when the answer isn’t welcome",
+        "Correcting our own errors openly"
+      ],
+      "not": [
+        "Hiding a mistake or hoping no one notices",
+        "Promising what we know we can’t deliver",
+        "Telling different people different versions of the truth"
+      ],
+      "commitments": [
+        "Leadership will tell the truth about the business, including the hard parts.",
+        "Leadership will keep its promises and say so openly when it can’t."
+      ]
+    },
+    {
+      "id": "accountability",
+      "name": "Accountability",
+      "definitions": [
+        "We take responsibility for our commitments and communicate proactively when circumstances change.",
+        "We own our results, good and bad, and we say early when something is at risk."
+      ],
+      "looks": [
+        "Communicating risks before deadlines are missed",
+        "Following through on agreed responsibilities",
+        "Taking responsibility for resolving mistakes",
+        "Closing the loop when a task is done"
+      ],
+      "not": [
+        "Waiting for someone else to follow up",
+        "Shifting responsibility without communicating",
+        "Explaining why something wasn’t done instead of saying what happens next"
+      ],
+      "commitments": [
+        "Leadership will establish clear expectations and provide the resources necessary for people to meet them.",
+        "Leadership will hold itself to the same standards it asks of everyone."
+      ]
+    },
+    {
+      "id": "excellence",
+      "name": "Excellence",
+      "definitions": [
+        "We do work we’re proud of, and we keep raising the standard.",
+        "We care about the details that make our work exceptional for clients."
+      ],
+      "looks": [
+        "Checking work against the standard before handing it off",
+        "Asking how something could be better next time",
+        "Fixing small quality issues instead of passing them along",
+        "Learning from the best examples of our own work"
+      ],
+      "not": [
+        "Settling for “good enough” when the client deserves better",
+        "Rushing work out the door without a final check",
+        "Repeating the same quality issue without changing the process"
+      ],
+      "commitments": [
+        "Leadership will define what excellent work looks like and give people the time to produce it.",
+        "Leadership will recognize great work specifically, not generally."
+      ]
+    },
+    {
+      "id": "innovation",
+      "name": "Innovation",
+      "definitions": [
+        "We look for better ways to work and serve our clients, and we test new ideas carefully.",
+        "We stay curious and improve how we work instead of doing it the same way out of habit."
+      ],
+      "looks": [
+        "Suggesting a better way to do a recurring task",
+        "Testing a small change before rolling it out",
+        "Sharing what we learned from an experiment, even when it didn’t work",
+        "Questioning a process that no longer serves clients"
+      ],
+      "not": [
+        "Dismissing a new idea without hearing it out",
+        "Changing a process for everyone without testing it",
+        "Keeping a workaround to ourselves instead of improving the system"
+      ],
+      "commitments": [
+        "Leadership will make room to test ideas and won’t punish thoughtful experiments that don’t work.",
+        "Leadership will ask for improvement ideas and act on the good ones."
+      ]
+    },
+    {
+      "id": "transparency",
+      "name": "Transparency",
+      "definitions": [
+        "We share information openly so people can make good decisions.",
+        "We’re open about what’s happening, why, and what it means for the people affected."
+      ],
+      "looks": [
+        "Explaining the reason behind a decision, not just the decision",
+        "Sharing progress and problems in the same update",
+        "Making key information easy for the team to find",
+        "Letting clients know when timelines change"
+      ],
+      "not": [
+        "Keeping information to ourselves to stay in control",
+        "Announcing changes without explaining them",
+        "Sharing good news quickly and bad news slowly"
+      ],
+      "commitments": [
+        "Leadership will explain the reasons behind decisions that affect people’s work.",
+        "Leadership will share relevant business information openly and promptly."
+      ]
+    },
+    {
+      "id": "community",
+      "name": "Community",
+      "definitions": [
+        "We look out for each other and for the people and places our business serves.",
+        "We see our business as part of something bigger than ourselves."
+      ],
+      "looks": [
+        "Helping a teammate who’s stretched, without being asked",
+        "Welcoming new people and helping them settle in",
+        "Showing up for the clients and community we serve",
+        "Celebrating wins together"
+      ],
+      "not": [
+        "Working in silos and ignoring someone who’s struggling",
+        "Treating clients as transactions",
+        "Leaving new people to figure things out alone"
+      ],
+      "commitments": [
+        "Leadership will create time for connection and recognize people who support others.",
+        "Leadership will invest in the community our business serves."
+      ]
+    },
+    {
+      "id": "collaboration",
+      "name": "Collaboration",
+      "definitions": [
+        "We work together across roles to get the best result for the client.",
+        "We share knowledge, ask for help and make each other’s work easier."
+      ],
+      "looks": [
+        "Involving the people affected before a decision is final",
+        "Handing off work with everything the next person needs",
+        "Asking for help early instead of struggling alone",
+        "Sharing credit for shared work"
+      ],
+      "not": [
+        "Hoarding information or contacts",
+        "Handing off work with missing details",
+        "Competing with teammates instead of working with them"
+      ],
+      "commitments": [
+        "Leadership will bring the right people into decisions that affect their work.",
+        "Leadership will make it easy to ask for and give help."
+      ]
+    },
+    {
+      "id": "respect",
+      "name": "Respect",
+      "definitions": [
+        "We treat everyone with dignity, listen fully and value each person’s time and contribution.",
+        "We speak and act in ways that honor people, even when we disagree."
+      ],
+      "looks": [
+        "Listening fully before responding",
+        "Being on time and prepared for others",
+        "Disagreeing with ideas, not attacking people",
+        "Saying thank you and meaning it"
+      ],
+      "not": [
+        "Interrupting or talking over people",
+        "Criticizing someone in front of others",
+        "Ignoring messages or keeping people waiting without explanation"
+      ],
+      "commitments": [
+        "Leadership will give feedback privately and with care.",
+        "Leadership will treat everyone’s time and contribution as valuable."
+      ]
+    },
+    {
+      "id": "adaptability",
+      "name": "Adaptability",
+      "definitions": [
+        "We adjust quickly when circumstances change and stay focused on what matters most.",
+        "We stay steady and flexible when plans need to change."
+      ],
+      "looks": [
+        "Re-prioritizing calmly when something urgent comes up",
+        "Learning a new tool or process when the business needs it",
+        "Updating the plan and telling everyone affected",
+        "Looking for what still works when things change"
+      ],
+      "not": [
+        "Holding on to a plan that clearly isn’t working",
+        "Complaining about change without offering a way forward",
+        "Changing direction without telling the people affected"
+      ],
+      "commitments": [
+        "Leadership will explain changes early and help people adjust.",
+        "Leadership will reset priorities clearly when circumstances change."
+      ]
+    },
+    {
+      "id": "ownership",
+      "name": "Ownership",
+      "definitions": [
+        "We treat our work like it’s ours, from the first step to the final result.",
+        "We take full responsibility for our area and act like owners, not observers."
+      ],
+      "looks": [
+        "Seeing a task through to the end without being chased",
+        "Raising a problem in our area before being asked",
+        "Making decisions within our area instead of waiting",
+        "Improving how our part of the business runs"
+      ],
+      "not": [
+        "Saying “that’s not my job” when something falls through the cracks",
+        "Waiting for permission on decisions we’re trusted to make",
+        "Passing problems along without a suggested solution"
+      ],
+      "commitments": [
+        "Leadership will give people real authority over their areas and respect the decisions they make within it.",
+        "Leadership will make it clear who owns what."
+      ]
+    },
+    {
+      "id": "consistency",
+      "name": "Consistency",
+      "definitions": [
+        "We deliver the same quality and experience every time, not just when it’s easy.",
+        "Clients and teammates can count on us to show up the same way every day."
+      ],
+      "looks": [
+        "Following the agreed process every time, not only when it’s convenient",
+        "Meeting the same standard for every client",
+        "Keeping regular routines like check-ins and reviews",
+        "Updating the process when we change how we work"
+      ],
+      "not": [
+        "Doing it differently each time depending on who’s working",
+        "Skipping steps when we’re busy",
+        "Holding some people to the standard and not others"
+      ],
+      "commitments": [
+        "Leadership will apply the same standards to everyone, including itself.",
+        "Leadership will keep the routines it asks others to keep."
+      ]
+    },
+    {
+      "id": "compassion",
+      "name": "Compassion",
+      "definitions": [
+        "We lead with care for the people we work with and the clients we serve.",
+        "We assume good intent and treat people the way we’d want to be treated in a hard moment."
+      ],
+      "looks": [
+        "Checking in when someone seems overwhelmed",
+        "Giving the benefit of the doubt while getting the facts",
+        "Being kind and clear at the same time",
+        "Making room for people’s lives outside work"
+      ],
+      "not": [
+        "Ignoring someone who is clearly struggling",
+        "Using kindness as a reason to avoid an honest conversation",
+        "Judging before understanding what happened"
+      ],
+      "commitments": [
+        "Leadership will balance care for people with clarity about expectations.",
+        "Leadership will notice and respond when someone is struggling."
+      ]
+    },
+    {
+      "id": "courage",
+      "name": "Courage",
+      "definitions": [
+        "We say what needs to be said and do the right thing, even when it’s uncomfortable.",
+        "We speak up, take smart risks and face problems directly."
+      ],
+      "looks": [
+        "Raising a concern in the meeting instead of after it",
+        "Admitting when we don’t know something",
+        "Saying no to work that isn’t right for the business",
+        "Having the difficult conversation early"
+      ],
+      "not": [
+        "Staying quiet to avoid tension",
+        "Agreeing in the room and disagreeing afterward",
+        "Avoiding a decision because it’s uncomfortable"
+      ],
+      "commitments": [
+        "Leadership will make it safe to speak up and will thank people who do.",
+        "Leadership will face hard decisions and conversations directly."
+      ]
+    },
+    {
+      "id": "reliability",
+      "name": "Reliability",
+      "definitions": [
+        "We do what we say we’ll do, when we say we’ll do it.",
+        "People can count on us to follow through."
+      ],
+      "looks": [
+        "Meeting deadlines or flagging risks early",
+        "Responding to messages within the time we’ve agreed",
+        "Showing up prepared",
+        "Keeping clients updated without being asked"
+      ],
+      "not": [
+        "Missing a deadline without warning",
+        "Saying yes to more than we can deliver",
+        "Leaving people unsure whether something is happening"
+      ],
+      "commitments": [
+        "Leadership will make realistic commitments and keep them.",
+        "Leadership will protect people from overcommitment."
+      ]
+    },
+    {
+      "id": "growth",
+      "name": "Growth",
+      "definitions": [
+        "We keep learning and getting better, as people and as a business.",
+        "We treat every project as a chance to improve our skills and our systems."
+      ],
+      "looks": [
+        "Asking for feedback on our work",
+        "Sharing something we learned with the team",
+        "Taking on a stretch responsibility with support",
+        "Reviewing what went well and what to change after a project"
+      ],
+      "not": [
+        "Repeating the same mistakes without reflecting",
+        "Avoiding feedback or new challenges",
+        "Keeping knowledge to ourselves"
+      ],
+      "commitments": [
+        "Leadership will invest time in people’s development and give honest feedback.",
+        "Leadership will create chances for people to grow into bigger responsibilities."
+      ]
+    },
+    {
+      "id": "inclusion",
+      "name": "Inclusion",
+      "definitions": [
+        "We make sure everyone has a voice and a fair chance to contribute.",
+        "We build a business where different perspectives are welcomed and used."
+      ],
+      "looks": [
+        "Inviting quieter voices into the conversation",
+        "Making decisions with input from the people affected",
+        "Sharing opportunities fairly",
+        "Questioning assumptions about who fits"
+      ],
+      "not": [
+        "Making decisions with only the usual voices in the room",
+        "Overlooking people for opportunities without a fair look",
+        "Dismissing perspectives that differ from ours"
+      ],
+      "commitments": [
+        "Leadership will seek out perspectives that are different from its own.",
+        "Leadership will make opportunities and information fair and accessible."
+      ]
+    },
+    {
+      "id": "creativity",
+      "name": "Creativity",
+      "definitions": [
+        "We bring fresh thinking to problems and to how we serve our clients.",
+        "We use imagination to find better solutions, not just familiar ones."
+      ],
+      "looks": [
+        "Offering more than one option for a problem",
+        "Building on someone else’s idea",
+        "Making time to brainstorm before deciding",
+        "Trying a new approach on a small scale"
+      ],
+      "not": [
+        "Shutting down ideas before they’re explored",
+        "Defaulting to the way we’ve always done it",
+        "Treating creativity as someone else’s job"
+      ],
+      "commitments": [
+        "Leadership will protect time for thinking and welcome unusual ideas.",
+        "Leadership will respond to new ideas with curiosity first."
+      ]
+    },
+    {
+      "id": "service",
+      "name": "Service",
+      "definitions": [
+        "We put the needs of our clients and each other at the center of how we work.",
+        "We serve with care, responsiveness and a focus on the other person’s success."
+      ],
+      "looks": [
+        "Responding to clients promptly and warmly",
+        "Anticipating what someone needs before they ask",
+        "Following up after the work is done",
+        "Making the next person’s job easier"
+      ],
+      "not": [
+        "Making clients chase us for updates",
+        "Treating a request as an interruption",
+        "Doing the minimum when a little more would solve the problem"
+      ],
+      "commitments": [
+        "Leadership will put client experience at the center of decisions.",
+        "Leadership will serve the team by removing obstacles to their work."
+      ]
+    },
+    {
+      "id": "trust",
+      "name": "Trust",
+      "definitions": [
+        "We build trust by being reliable, honest and respectful of each other’s judgment.",
+        "We trust each other to do great work, and we earn that trust every day."
+      ],
+      "looks": [
+        "Giving people room to do their work without hovering",
+        "Keeping confidences",
+        "Following through on commitments",
+        "Assuming good intent and asking before judging"
+      ],
+      "not": [
+        "Checking on work that’s been delegated without reason",
+        "Talking about people instead of to them",
+        "Breaking promises without explanation"
+      ],
+      "commitments": [
+        "Leadership will extend trust first and give people real responsibility.",
+        "Leadership will be honest and consistent so people can rely on it."
+      ]
+    },
+    {
+      "id": "quality",
+      "name": "Quality",
+      "definitions": [
+        "We deliver work that meets a clear standard, every time.",
+        "We take pride in getting the details right for our clients."
+      ],
+      "looks": [
+        "Using checklists for work that has to be right",
+        "Reviewing work before it reaches a client",
+        "Fixing the cause of a quality issue, not just the symptom",
+        "Asking what the client needs before deciding what “good” means"
+      ],
+      "not": [
+        "Sending work out without checking it",
+        "Lowering the standard when we’re busy",
+        "Fixing the same problem again and again without changing the process"
+      ],
+      "commitments": [
+        "Leadership will define quality standards clearly and give people the tools to meet them.",
+        "Leadership will never ask people to cut corners on quality."
+      ]
+    }
+  ],
+  "custom_value": {
+    "definitions": [
+      "We practice {value} in how we serve clients and work with each other.",
+      "{value} guides how we make decisions and treat people in this business."
+    ],
+    "looks": [
+      "Checking important decisions against {lower}",
+      "Pointing out when someone’s work is a great example of {lower}",
+      "Talking about what {lower} means when a situation is unclear"
+    ],
+    "not": [
+      "Treating {lower} as a slogan instead of a standard",
+      "Letting a clear lapse in {lower} pass without a conversation"
+    ],
+    "commitments": [
+      "Leadership will model {lower} first and use it when making decisions.",
+      "Leadership will talk about {lower} openly and recognize it when we see it."
+    ]
+  },
+  "limits": {
+    "values_min": 3,
+    "values_max": 5,
+    "text": 300,
+    "long": 4000,
+    "line": 200,
+    "lines": 6
+  },
+  "document": {
+    "title": "Leadership & Culture Standards"
+  }
+}
