@@ -70,9 +70,25 @@ async function relatedFor(sql, a) {
       const d = ls.engine.documentData(def, r.answers, null);
       const la = ls.engine.normalize(def, r.answers);
       out.leadership = { philosophy: d.philosophy, values: d.values.map(v => v.name), decision_principles: d.decision_principles,
+        values_detail: d.values.map(v => ({ name: v.name, definition: v.definition, looks: v.looks })),
         // How they said they want to lead (going forward) and how it works today, by option ID.
         ideal: { decisions: la.q.decisions.ideal, delegation: la.q.delegation.ideal, pressure: la.q.pressure.ideal },
         current: { decisions: la.q.decisions.current, delegation: la.q.delegation.current, pressure: la.q.pressure.current } };
+    }
+  }
+  // Day 4 roles and Day 5 decision rights, from the member's saved Role Architect.
+  if (uses.includes('role-architect')) {
+    const ra = toolkit.get('role-architect');
+    const r = ra ? (await sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+                    and tool_id = 'role-architect' order by updated_at desc limit 1`)[0] : null;
+    const def = r && toolkit.definition('role-architect', r.tool_version);
+    if (def) {
+      const x = ra.engine.normalize(def, r.answers);
+      const roles = x.roles.filter(o => !o.archived && o.title);
+      if (roles.length) out.roles = roles.map(o => ({ id: o.id, title: o.title, arrangement: o.arrangement || null, status: o.status || null, function_ids: o.function_ids }));
+      const decs = x.decision_rights.decisions.filter(ra.engine.decisionComplete);
+      if (decs.length) out.decisions = decs.map(d => ({ id: d.id, name: d.name, role_id: d.role_id, level: d.level, approver: d.approver, function_id: d.function_id,
+        standard: d.approved ? ra.engine.standardOf(def, x, d) : null }));
     }
   }
   if (uses.includes('profile')) {
@@ -292,12 +308,14 @@ routes['POST day/:n/tool/assist'] = async ({ sql, req, now, params }) => {
   const E = a.tool.engine;
   if (!(a.tool.manifest && a.tool.manifest.assist) || !E.assistLocal) throw new HttpError(404, 'not_found', 'This tool doesn’t offer suggestions.');
   const b = H.body(req) || {};
-  const ask = { action: String(b.action || ''), step: String(b.step || ''), role_id: String(b.role_id || ''), text: typeof b.text === 'string' ? b.text.slice(0, 400) : '',
+  const ask = { action: String(b.action || ''), step: String(b.step || ''), role_id: String(b.role_id || ''), target_id: String(b.target_id || ''), text: typeof b.text === 'string' ? b.text.slice(0, 400) : '',
     outcome_id: typeof b.outcome_id === 'string' ? b.outcome_id : null };
   const row = req.soPreview ? null : await loadRow(sql, a);
   const def = defFor(a.tool, row ? row.tool_version : a.tool.current_version);
   const answers = E.normalize(def, row ? row.answers : {});
-  if (!answers.roles.some(r => r.id === ask.role_id)) throw new HttpError(400, 'invalid_input', 'Save the role first, then ask for suggestions.');
+  // Each tool says what a suggestion can be about (a saved role, a saved standard).
+  const valid = E.assistValid ? E.assistValid(answers, ask) : (answers.roles || []).some(r => r.id === ask.role_id);
+  if (!valid) throw new HttpError(400, 'invalid_input', 'Save it first, then ask for suggestions.');
   const related = req.soPreview ? null : await relatedFor(sql, a);
   const prompt = E.assistPrompt(def, answers, ask, related);
   if (!prompt) throw new HttpError(400, 'invalid_input', 'That suggestion isn’t available here.');

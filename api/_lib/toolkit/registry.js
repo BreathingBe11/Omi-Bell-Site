@@ -5,4 +5,5 @@ module.exports = {
   "leadership-standards": { manifest: require('./leadership-standards/tool.json'), engine: require('./leadership-standards/engine.js'), versions: { "1": require('./leadership-standards/definition.v1.json') } },
   "operations-audit": { manifest: require('./operations-audit/tool.json'), engine: require('./operations-audit/engine.js'), versions: { "1": require('./operations-audit/definition.v1.json') } },
   "role-architect": { manifest: require('./role-architect/tool.json'), engine: require('./role-architect/engine.js'), versions: { "1": require('./role-architect/definition.v1.json') } },
+  "working-standards": { manifest: require('./working-standards/tool.json'), engine: require('./working-standards/engine.js'), versions: { "1": require('./working-standards/definition.v1.json') } },
 };
