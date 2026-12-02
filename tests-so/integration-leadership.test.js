@@ -40,6 +40,9 @@ test('save by section, validate, complete Day 3 by button, stay editable; Bluepr
   assert.equal(r.status, 200);
   assert.equal(r.body.definition.id, 'leadership-standards');
   assert.equal(r.body.day_completion, 'button');
+  // The day's own Small Doable Action, shown on the tool's results so the words match the day page.
+  await h.sql`update so_days set action_title = 'Today’s action', action_body = 'Share one leadership commitment with your team.' where day_number = 3`;
+  assert.deepEqual((await h.api('GET', 'day/3/tool', { token: m.token })).body.day_action, { title: null, body: 'Share one leadership commitment with your team.' });
   assert.equal(r.body.related, null, 'no earlier tools, no application: nothing invented');
   const part = LE.normalize(ldef, { q: { decisions: { current: 'approval', ideal: 'within_role' } } });
   r = await h.api('PUT', 'day/3/tool', { token: m.token, body: { answers: part } });

@@ -22,6 +22,7 @@
     if (!E) throw new Error('Load engine.js before player.js');
     const def = opts.definition;
     const related = opts.related || null;
+    const dayAction = opts.dayAction || null;
     const pid = `lsb${++seq}`;
     const QN = def.questions.length;
     const STEPS = [...def.questions.map((q, i) => `q${i}`), 'philosophy', 'values', 'standards', 'results'];
@@ -290,7 +291,7 @@ ${an.tendencies.length ? `<p class="lsb-measure">${esc(an.tendencies.join(' '))}
 <div class="lsb-tablewrap" tabindex="0" role="region" aria-label="Today and going forward, side by side"><table class="lsb-table"><thead><tr><th scope="col">Area</th><th scope="col">Today</th><th scope="col">Going forward</th><th scope="col"><span class="lsb-sr">Status</span></th></tr></thead><tbody>
 ${align.map(r => `<tr class="${r.aligned ? '' : 'is-gap'}"><th scope="row">${esc(r.title)}</th><td>${esc(r.current.join(' · '))}</td><td>${esc(r.ideal.join(' · '))}</td><td>${r.aligned ? '<span class="lsb-tag lsb-tag-ok">Aligned</span>' : '<span class="lsb-tag">Shifting</span>'}</td></tr>`).join('')}</tbody></table></div>
 ${an.insights.length ? `<h4 class="lsb-h4">Your Operational Insights</h4>${an.insights.map(insight).join('')}` : ''}
-<div class="lsb-nextmove"><p class="lsb-kicker">Your Next Move</p><p>${esc(an.next_move)}</p></div>
+${dayAction && dayAction.body ? `<div class="lsb-nextmove"><p class="lsb-kicker">Today’s Small Doable Action</p>${dayAction.title ? `<p><strong>${esc(dayAction.title)}</strong></p>` : ''}${String(dayAction.body).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</div>` : ''}
 ${related && (related.audit_gaps || related.map) ? `<p class="lsb-muted lsb-small">This analysis also uses your ${[related.audit_gaps ? 'Day 1 Operations Audit' : '', related.map ? 'Day 2 Business Function Map' : ''].filter(Boolean).join(' and ')}.</p>` : ''}
 </section>
 <section class="lsb-docwrap" aria-labelledby="${pid}-doc"><h3 id="${pid}-doc">Your ${esc(doc.title)}</h3><p class="lsb-muted lsb-measure">This is the team-facing document. Share it with the people who work with you. Your private analysis above isn’t included.</p>
@@ -436,7 +437,6 @@ h6{font-size:1.25rem;font-weight:400;margin:1rem 0 .2rem}p,li{font-family:Helvet
 <table class="lsb-table"><thead><tr><th scope="col">Area</th><th scope="col">Today</th><th scope="col">Going forward</th></tr></thead><tbody>
 ${an.alignment.map(r => `<tr><th scope="row">${esc(r.title)}</th><td>${esc(r.current.join(' · ') || 'Not answered')}</td><td>${esc(r.ideal.join(' · ') || 'Not answered')}</td></tr>`).join('')}</tbody></table>
 <p><strong>Insights:</strong> ${esc(an.insights.map(i => i.title).join(' · ') || 'None yet')}</p>
-<p><strong>Next move:</strong> ${esc(an.next_move)}</p>
 <details><summary>Leadership & Culture Standards document</summary><div class="lsb-doc">${docHtml(doc)}</div></details>`;
   }
 

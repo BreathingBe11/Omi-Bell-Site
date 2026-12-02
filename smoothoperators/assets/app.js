@@ -1208,7 +1208,7 @@ ${content}
       next.complete = { label: `Complete Day ${r.day_number}`, done_text: `Day ${r.day_number} complete.`, completed: !!r.day_completed,
         run: () => SO.api('POST', `progress/${r.day_number}`, { completed: true }) };
     }
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, timeZone: SO.viewerTz() });
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, dayAction: r.day_action || null, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.definition.title}`;
   }

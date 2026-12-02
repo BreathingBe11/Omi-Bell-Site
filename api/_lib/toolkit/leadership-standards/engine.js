@@ -334,9 +334,8 @@
     if (cur('conflict') === 'avoid' || cur('accountability') === 'avoid') tendencies.push('Difficult conversations tend to wait.');
 
     const gapsList = alignment.filter(x => x.answered && !x.aligned);
-    const nextMove = shown[0] ? shown[0].move : gapsList[0] ? `This week, practice “${gapsList[0].ideal[0].replace(/\.$/, '')}” once, in one real situation, and notice what changes.` : 'Share your leadership philosophy with one person you work with and ask what would help them most.';
     if (related && related.audit_profile) tendencies.push(`Your Day 1 Operations Audit placed you as a ${related.audit_profile}.`);
-    return { tendencies, strengths: strengthText, alignment, insights: shown.map(({ weight, ...x }) => x), matched: R.map(r => r.id), next_move: nextMove };
+    return { tendencies, strengths: strengthText, alignment, insights: shown.map(({ weight, ...x }) => x), matched: R.map(r => r.id) };
   }
 
   // ------------------------------------------------------------ document
@@ -374,7 +373,7 @@
     const an = analysis(def, a, related);
     return {
       tool_id: def.id, tool_version: def.version, schema_version: def.schema_version, analysis_version: 1,
-      insights: an.insights, strengths: an.strengths, tendencies: an.tendencies, alignment: an.alignment, matched: an.matched, next_move: an.next_move,
+      insights: an.insights, strengths: an.strengths, tendencies: an.tendencies, alignment: an.alignment, matched: an.matched,
       used: { audit: !!(related && Array.isArray(related.audit_gaps)), map: !!(related && related.map) },
       values: a.values.map(v => v.name), headline: a.values.length ? `${a.values.length} core values · ${joinList(a.values.map(v => v.name))}` : null,
     };

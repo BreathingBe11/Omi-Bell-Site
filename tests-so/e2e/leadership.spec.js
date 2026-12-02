@@ -17,7 +17,7 @@ const PRACTICE = [['Most decisions require my approval.', 'People make decisions
 test('member builds their Leadership & Culture Standards and completes Day 3', async ({ page }, info) => {
   await sql`update so_cohorts set start_date = (now() at time zone timezone)::date - 2, unlock_time = '00:00', intro_opens_at = now() - interval '30 days' where is_default`;
   await sql`update so_days set status = 'published', is_sample = false, preview_published = true, published_at = now() where day_number in (1, 2, 3)`;
-  await sql`update so_days set tool_id = 'leadership-standards' where day_number = 3`;
+  await sql`update so_days set tool_id = 'leadership-standards', action_title = 'Today’s action', action_body = 'Share one leadership commitment with your team.' where day_number = 3`;
   const email = `lead-${info.project.name}@example.com`;
   await page.goto(`${base()}/smoothoperators/login`);
   await page.getByLabel('Email address').fill(email);
@@ -58,6 +58,9 @@ test('member builds their Leadership & Culture Standards and completes Day 3', a
   await page.getByRole('button', { name: 'See my results' }).click();
   await expect(page.getByRole('heading', { name: 'Your Leadership Analysis' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Work may still route back to you' })).toBeVisible();
+  await expect(page.locator('.lsb-nextmove')).toContainText('Today’s Small Doable Action');
+  await expect(page.locator('.lsb-nextmove')).toContainText('Share one leadership commitment with your team.');
+  await expect(page.getByText(/Your Next Move/i)).toHaveCount(0);
   await expect(page.locator('[data-doc]')).toContainText('Decision-Making Principles');
   expect(await axe(page)).toEqual([]);
   await page.getByRole('button', { name: 'Save My Leadership & Culture Standards' }).click();

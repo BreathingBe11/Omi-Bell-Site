@@ -144,7 +144,9 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
   const day_titles = Object.fromEntries(days.filter(d => d.preview_published || C.dayState(a.cohort, d, now) === 'available').map(d => [d.day_number, d.title]));
   const related = req.soPreview ? null : await relatedFor(sql, a);
   const prog = req.soPreview ? null : (await sql`select completed_at from so_day_progress where user_id = ${a.user.id} and cohort_id = ${a.cohort.id} and day_id = ${a.day.id}`)[0];
-  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, editable: editable(a.tool),
+  // The day's own Small Doable Action, so a tool can show the same words as the day page.
+  const day_action = a.day.action_body ? { title: a.day.action_title && a.day.action_title !== 'Today’s action' ? a.day.action_title : null, body: a.day.action_body } : null;
+  return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, day_action, editable: editable(a.tool),
     day_completion: (a.tool.manifest && a.tool.manifest.day_completion) || null, day_completed: !!(prog && prog.completed_at), state: stateOut(row, a.tool) };
 };
 
