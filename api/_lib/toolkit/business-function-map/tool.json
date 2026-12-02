@@ -1,0 +1,25 @@
+{
+  "id": "business-function-map",
+  "title": "Business Function Map",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": {
+    "1": "definition.v1.json"
+  },
+  "contexts": [
+    "reset",
+    "standalone"
+  ],
+  "editable_after_submit": true,
+  "completes_day": false,
+  "uses": [
+    "operations-audit"
+  ],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  },
+  "day_completion": "button"
+}

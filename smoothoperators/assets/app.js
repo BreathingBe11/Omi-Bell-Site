@@ -1142,8 +1142,8 @@ ${content}
   function toolCard(t, dayNumber, { showDay = false } = {}) {
     const href = `${B}/app/day/${dayNumber}/tool`;
     const status = t.status === 'completed' ? `Completed${t.profile ? ` · ${esc(t.profile)}` : ''}`
-      : t.status === 'in_progress' ? `${t.answered} of ${t.total} answered` : 'Not started';
-    const cta = t.status === 'completed' ? 'View my results' : t.status === 'in_progress' ? 'Continue' : 'Get started';
+      : t.status === 'in_progress' ? (t.progress_label || `${t.answered} of ${t.total} answered`) : 'Not started';
+    const cta = t.status === 'completed' ? (t.editable ? 'Open and update' : 'View my results') : t.status === 'in_progress' ? 'Continue' : 'Get started';
     return `<div class="card tool-card"><div><p class="tool-card-kicker">${showDay ? `Day ${dayNumber} · ` : ''}Interactive tool</p>
 <h3>${esc(t.title)}</h3><p>${esc(t.summary || '')}</p><p class="small muted">${status}</p></div>
 <a class="btn ${t.status === 'completed' ? 'btn-secondary' : 'btn-primary'}" href="${href}">${cta}<span class="sr-only">: ${esc(t.title)}</span></a></div>`;
@@ -1203,7 +1203,12 @@ ${content}
       body: `You’ve finished the ${r.definition.title}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
       actions: [{ label: `Back to Day ${r.day_number}`, href: `${B}/app/day/${r.day_number}` }],
     };
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, timeZone: SO.viewerTz() });
+    // Tools that finish the day (the Business Function Map) offer "Complete Day N" once saved.
+    if (r.day_completion === 'button') {
+      next.complete = { label: `Complete Day ${r.day_number}`, done_text: `Day ${r.day_number} complete.`, completed: !!r.day_completed,
+        run: () => SO.api('POST', `progress/${r.day_number}`, { completed: true }) };
+    }
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.definition.title}`;
   }
@@ -1281,7 +1286,7 @@ ${content}
     el.innerHTML = `<p class="question" id="q-${n}">${esc(question || '')}</p>${promptNote}
 <label class="label" for="reflect-${n}">Your reflection <span class="muted small">(private: only you can see this)</span></label>
 <textarea id="reflect-${n}" aria-describedby="q-${n} save-${n}" spellcheck="true"></textarea>
-<div class="save-row"><span class="save-state" id="save-${n}" role="status" aria-live="polite"></span><span id="save-actions-${n}"></span></div>
+<div class="save-row"><button type="button" class="btn btn-primary btn-sm" id="submit-${n}">Save to My Journal</button><span class="save-state" id="save-${n}" role="status" aria-live="polite"></span><span id="save-actions-${n}"></span></div>
 <div class="conflict" id="conflict-${n}" hidden></div>`;
     const ta = q('textarea', el);
     const status = q(`#save-${n}`, el);
@@ -1319,6 +1324,17 @@ ${content}
     });
     ta.addEventListener('blur', () => { if (dirty() && !conflict) save(); });
 
+    // Explicit save: writing also saves on its own, but this confirms it landed in My Journal.
+    const journalLink = () => `<a href="${B}/app/journal">View in My Journal</a>`;
+    q(`#submit-${n}`, el).addEventListener('click', async () => {
+      if (conflict) { conflictBox.scrollIntoView({ block: 'center' }); return; }
+      if (!ta.value.trim()) { setStatus('error', 'Write your reflection first, then save it.'); ta.focus(); return; }
+      if (SO.preview) { setStatus('saved', 'Member view: reflections aren’t saved.'); return; }
+      while (saving) await new Promise(r => setTimeout(r, 100));
+      if (dirty()) await save();
+      if (!dirty() && status.dataset.state !== 'error') { setStatus('saved', 'Saved to My Journal.'); actions.innerHTML = journalLink(); }
+    });
+
     async function save(force) {
       clearTimeout(timer);
       if (conflict && !force) return;
@@ -1333,9 +1349,10 @@ ${content}
         saved = body;
         attempt = 0;
         actions.innerHTML = '';
-        if (!dirty()) { clearBackup(); setStatus('saved', 'Saved'); } else { backup(); schedule(800); }
+        if (!dirty()) { clearBackup(); setStatus('saved', 'Saved to My Journal.'); actions.innerHTML = journalLink(); } else { backup(); schedule(800); }
       } catch (e) {
-        if (e.status === 409) { showConflict(e.data.server, body); }
+        if (e.code === 'preview_read_only') { saved = body; clearBackup(); setStatus('saved', 'Member view: reflections aren’t saved.'); }
+        else if (e.status === 409) { showConflict(e.data.server, body); }
         else if (e.status === 403 || e.status === 400) { setStatus('error', e.message); }
         else {
           attempt++;

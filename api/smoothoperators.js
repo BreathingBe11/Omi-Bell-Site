@@ -32,6 +32,7 @@ register(require('./_lib/so/admin').routes);
 register(require('./_lib/so/pages').routes);
 register(require('./_lib/so/leads').routes);
 register(require('./_lib/so/tools').routes);
+register(require('./_lib/so/blueprint').routes);
 // Fixed paths win over parameterized ones (e.g. admin/members/export vs admin/members/:id).
 table.sort((a, b) => a.names.length - b.names.length);
 

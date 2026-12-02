@@ -3,7 +3,11 @@
   "tools": {
     "operations-audit": {
       "current_version": 1,
-      "toolkit_commit": "b3e21f2"
+      "toolkit_commit": "19e0ba2"
+    },
+    "business-function-map": {
+      "current_version": 1,
+      "toolkit_commit": "2cca08a"
     }
   }
 }

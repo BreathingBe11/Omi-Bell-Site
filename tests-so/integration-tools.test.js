@@ -133,7 +133,7 @@ test('authorization: members only, unlocked days only, own work only; admins rea
   assert.equal(adm.body.tools[0].day_number, 1);
   assert.equal(adm.body.tools[0].definition.version, 1);
   assert.equal(adm.body.tools[0].response.answers.checklist.mission, 'partly');
-  assert.equal((await h.api('GET', 'admin/tools', { token: h.adminToken })).body.tools[0].id, 'operations-audit');
+  assert.ok((await h.api('GET', 'admin/tools', { token: h.adminToken })).body.tools.some(t => t.id === 'operations-audit'));
   // Member view: sees the tool, can't save.
   const pv = { 'X-SO-Preview': '1' };
   const g = await h.api('GET', 'day/1/tool', { token: h.adminToken, headers: pv });
