@@ -11,7 +11,8 @@
       "id": "objective",
       "label": "Your next stage",
       "title": "Define your next stage",
-      "question": "What are you designing your business for?"
+      "question": "What are you designing your business for?",
+      "hint": "Choose up to two."
     },
     {
       "id": "today",
@@ -27,9 +28,9 @@
       "instructions": "Design the structure your business needs next, even if you are not ready to implement every change today. The goal is to understand what needs to evolve, not to hire an entire team tomorrow."
     },
     {
-      "id": "compare",
-      "label": "Compare",
-      "title": "Compare your structures",
+      "id": "create",
+      "label": "Your Map",
+      "title": "Your Business Function Map",
       "note": "These numbers show how ownership is distributed across functions. They don’t measure workload or business health."
     },
     {
@@ -247,5 +248,50 @@
     "note": 500,
     "text": 400,
     "statement": 800
+  },
+  "readiness": {
+    "heading": "Getting ready for your next stage",
+    "intro": "Based on what you’re designing for and the map you just made, here’s what to keep in mind as you design what’s next.",
+    "objective_guidance": {
+      "grow": "Growth adds volume to every function. The ones that grow with each new client, usually sales and delivery, tend to strain first when one person owns them.",
+      "build_team": "Building a team goes best when the seats are clear before the people. Decide which functions need their own owner first, then who fits them.",
+      "reduce_dependence": "Relying less on you starts with the functions that don’t need your judgment every time. Those can move first, with a clear owner and a written way of working.",
+      "stabilize": "Stability comes from clear owners and steady routines more than from new roles. Look for functions with no owner, or with more than one.",
+      "expand": "Expansion multiplies the structure you have today, including its gaps. Functions that are unowned, or held by one busy person, tend to strain first.",
+      "other": "Look at which functions your goal will put the most pressure on, and whether each one has a clear owner with room to take that on."
+    },
+    "objective_sources": {
+      "build_team": "eos",
+      "reduce_dependence": "emyth"
+    },
+    "pairs": {
+      "grow+reduce_dependence": "Growing while relying less on you means the functions that grow with revenue need an owner other than you over time. Otherwise, each new client adds to your plate.",
+      "build_team+reduce_dependence": "Building a team so you can step back works best when each new seat takes a whole function off your plate, not just a few of its tasks.",
+      "grow+stabilize": "Growing and stabilizing at the same time can pull in different directions. Decide which functions need to be steady before you add more volume to them.",
+      "build_team+grow": "Growing and building a team together means deciding which function a new person should own first: the one that limits growth most.",
+      "expand+stabilize": "Expanding and stabilizing together means steadying the functions you’ll copy into the new market or location before you copy them."
+    },
+    "sources": {
+      "eos": {
+        "name": "EOS Worldwide · The Accountability Chart",
+        "url": "https://www.eosworldwide.com/accountability-chart",
+        "idea": "Define the functions a business needs first, then decide who owns each one."
+      },
+      "bain": {
+        "name": "Bain & Company · RAPID decision roles",
+        "url": "https://www.bain.com/insights/rapid-decision-making/",
+        "idea": "Each important decision works best with one clear decider."
+      },
+      "gallup": {
+        "name": "Gallup · Knowing what’s expected at work",
+        "url": "https://www.gallup.com/workplace/236570/employees-know-expected-work.aspx",
+        "idea": "Clear expectations are one of the most basic needs people have at work."
+      },
+      "emyth": {
+        "name": "Michael E. Gerber, The E-Myth · “Can you step away?” (Inc.)",
+        "url": "https://www.inc.com/michael-gerber/test-of-a-true-entrepreneur-can-you-step-away.html",
+        "idea": "A business is ready to grow when it can run without the owner doing everything."
+      }
+    }
   }
 }

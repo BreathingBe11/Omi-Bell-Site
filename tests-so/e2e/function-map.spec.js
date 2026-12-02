@@ -34,6 +34,7 @@ test('member maps today, designs next, compares, commits; Day 2 completes; admin
   await expect(page.getByText('Design your business around where you’re going, not just where you are.')).toBeVisible();
   expect(await axe(page)).toEqual([]);
   await page.getByLabel('Reducing dependence on me').check();
+  await page.getByLabel('Growing revenue and capacity').check();
   await page.getByRole('button', { name: 'Continue to Map Today' }).click();
   await expect(page.getByRole('heading', { name: 'Map today' })).toBeVisible();
   for (const sel of await page.locator('select[data-side="current"][data-field="owner"]').all()) await sel.selectOption('me');
@@ -43,12 +44,17 @@ test('member maps today, designs next, compares, commits; Day 2 completes; admin
   expect(await axe(page)).toEqual([]);
   await page.getByRole('button', { name: 'Design My Next Stage' }).click();
   await expect(page.getByRole('heading', { name: 'Design what’s next' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Getting ready for your next stage' })).toBeVisible();
+  await expect(page.locator('.bfm-ready')).toContainText('Growing while relying less on you');
+  await expect(page.locator('.bfm-ready').getByRole('link', { name: /Source: Michael E. Gerber/ }).first()).toHaveAttribute('href', /inc\.com/);
   await page.locator('[data-fn="delivery"] select[data-side="next"]').selectOption('team_member');
   await page.locator('[data-fn="delivery"] summary', { hasText: 'Choose what’s needed' }).click();
   await page.locator('[data-fn="delivery"]').getByLabel('Delegate ownership').check();
   expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Compare My Business Structures' }).click();
-  await expect(page.getByRole('heading', { name: 'Compare your structures' })).toBeVisible();
+  await page.getByRole('button', { name: 'Create My Business Function Map' }).click();
+  await expect(page.getByRole('heading', { name: 'Your Business Function Map' })).toBeVisible();
+  // The map builds today's owners, then delivery moves to the team member's card.
+  await expect(page.locator('.bfm-group', { hasText: 'Team member' }).locator('[data-chip="delivery"]')).toBeVisible({ timeout: 10000 });
   await expect(page.getByRole('heading', { name: 'What Your Structure Reveals' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your Recommended Focus' })).toBeVisible();
   await expect(page.getByText('Finance has no identified owner today.')).toBeVisible();

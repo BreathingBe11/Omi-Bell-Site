@@ -118,3 +118,67 @@
 .bfm-missing ul { margin: 0; padding-left: 1.2rem; }
 .bfm-readonly p { margin: .3rem 0; }
 .bfm-readonly ul { margin: .2rem 0 .6rem; padding-left: 1.1rem; }
+
+/* Up to two objectives */
+.bfm-choice.is-disabled { opacity: .5; cursor: not-allowed; }
+
+/* Getting ready for your next stage */
+.bfm-ready { margin: 0 0 1.75rem; padding: 1.25rem 1.4rem; border: 1px solid var(--bfm-line); border-top: 3px solid var(--bfm-accent); border-radius: var(--bfm-radius); background: var(--bfm-card); }
+.bfm-ready h3 { font-family: var(--bfm-serif); font-weight: 400; font-size: 1.55rem; color: var(--bfm-ink); margin: 0 0 .25rem; }
+.bfm-ready h4 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--bfm-accent-deep); margin: 1.25rem 0 .5rem; }
+.bfm-ready-points { display: grid; gap: .9rem; margin-top: 1rem; }
+.bfm-point { max-width: 48rem; }
+.bfm-point p { margin: 0; }
+.bfm-point-t { font-weight: 600; color: var(--bfm-ink); margin-bottom: .15rem !important; }
+.bfm-src { display: inline-block; margin-left: .25rem; font-size: .82rem; color: var(--bfm-accent-deep); }
+.bfm-cons { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.bfm-cons li { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; padding: .6rem .8rem; border-radius: var(--bfm-radius); background: var(--bfm-bg); }
+.bfm-cons li > div { flex: 1 1 22rem; min-width: 0; }
+.bfm-cons .bfm-btn { min-height: 38px; padding: .4rem .9rem; }
+
+/* The visual map */
+.bfm-map { margin: .5rem 0 1.5rem; }
+.bfm-maptools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: .5rem; }
+.bfm-maptools [data-side] { font: inherit; font-size: .9rem; min-height: 40px; padding: .4rem 1rem; border: 1px solid var(--bfm-ink); background: var(--bfm-card); color: var(--bfm-ink); cursor: pointer; }
+.bfm-maptools [data-side="current"] { border-radius: 999px 0 0 999px; }
+.bfm-maptools [data-side="next"] { border-radius: 0 999px 999px 0; margin-left: -1px; margin-right: .5rem; }
+.bfm-maptools [aria-pressed="true"] { background: var(--bfm-ink); color: #fff; }
+.bfm-caption { margin: 0 0 .75rem; color: var(--bfm-muted); font-size: .92rem; min-height: 1.4em; }
+.bfm-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: .9rem; align-items: start; padding: 1rem; border-radius: calc(var(--bfm-radius) * 1.5); background: linear-gradient(180deg, var(--bfm-bg), var(--bfm-card)); border: 1px solid var(--bfm-line); }
+.bfm-group { background: var(--bfm-card); border: 1px solid var(--bfm-line); border-radius: var(--bfm-radius); padding: .85rem; min-width: 0; }
+.bfm-group header { display: flex; gap: .65rem; align-items: center; margin-bottom: .65rem; }
+.bfm-avatar { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--bfm-accent-soft); color: var(--bfm-accent-deep); font-family: var(--bfm-serif); font-size: 1.25rem; }
+.bfm-group-me .bfm-avatar { background: var(--bfm-ink); color: #fff; }
+.bfm-group-me { border-color: var(--bfm-ink); box-shadow: inset 0 0 0 1px var(--bfm-ink); }
+.bfm-group-future_hire { border-style: dashed; }
+.bfm-group-future_hire .bfm-avatar { background: transparent; border: 1px dashed var(--bfm-accent); }
+.bfm-group-unassigned { border: 1px dashed var(--bfm-error); }
+.bfm-group-unassigned .bfm-avatar { background: #f7e1df; color: #7d1f22; }
+.bfm-group-name { margin: 0; font-weight: 600; color: var(--bfm-ink); line-height: 1.25; overflow-wrap: anywhere; }
+.bfm-group-sub { margin: 0; font-size: .8rem; color: var(--bfm-muted); }
+.bfm-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.bfm-chip { position: relative; padding: .35rem .75rem; border-radius: 999px; font-size: .88rem; line-height: 1.3; background: var(--bfm-bg); border: 1px solid var(--bfm-line); color: var(--bfm-text); max-width: 100%; overflow-wrap: anywhere; }
+.bfm-chip small { color: var(--bfm-muted); }
+.bfm-kind-revenue { border-left: 3px solid var(--bfm-gold); }
+.bfm-kind-delivery { border-left: 3px solid var(--bfm-accent); }
+.bfm-kind-strategy { border-left: 3px solid var(--bfm-ink); }
+.bfm-chip.is-moved { background: var(--bfm-accent-soft); border-color: var(--bfm-accent); }
+.bfm-chip.is-next { background: var(--bfm-gold-soft); border-color: var(--bfm-gold); font-weight: 600; }
+.bfm-tag { display: inline-block; margin-left: .4rem; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: #6b4a0e; }
+.bfm-chip.is-gliding { transition: transform .75s cubic-bezier(.2, .7, .2, 1); z-index: 1; }
+@keyframes bfm-pop { from { opacity: 0; transform: translateY(6px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes bfm-fade { from { opacity: 0; } to { opacity: 1; } }
+.bfm-board.is-building .bfm-chip { animation: bfm-pop .45s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 70ms + 150ms); }
+.bfm-board.is-building .bfm-group { animation: bfm-fade .4s ease both; }
+.bfm-chip.is-arriving, .bfm-group.is-arriving { animation: bfm-pop .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: .35s; }
+@media (prefers-reduced-motion: reduce) {
+  .bfm-chip.is-gliding { transition: none; }
+  .bfm-board.is-building .bfm-chip, .bfm-board.is-building .bfm-group, .bfm-chip.is-arriving, .bfm-group.is-arriving { animation: none; }
+}
+.bfm-tablewrap > summary { cursor: pointer; color: var(--bfm-accent-deep); font-weight: 500; min-height: 40px; display: flex; align-items: center; }
+
+/* Saved map */
+.bfm-final { margin-bottom: 2rem; }
+.bfm-final > h3, .bfm-edit-h { font-family: var(--bfm-serif); font-weight: 400; font-size: 1.6rem; color: var(--bfm-ink); margin: 0 0 .75rem; }
+.bfm-edit-h { margin-top: 2rem; font-size: 1.3rem; }
+.bfm-commitment { margin: 1rem 0; padding: .9rem 1.2rem; border-left: 3px solid var(--bfm-gold); background: var(--bfm-gold-soft); font-family: var(--bfm-serif); font-size: 1.25rem; color: var(--bfm-ink); border-radius: 0 var(--bfm-radius) var(--bfm-radius) 0; }

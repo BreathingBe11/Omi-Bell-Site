@@ -16,7 +16,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const clone = o => JSON.parse(JSON.stringify(o || {}));
   const isReadOnlyError = e => e && (e.code === 'read_only' || e.code === 'preview_read_only');
-  const STEP_IDS = ['objective', 'today', 'next', 'compare', 'commit'];
+  const STEP_IDS = ['objective', 'today', 'next', 'create', 'commit'];
+  const reduceMotion = () => { try { return root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
   let seq = 0;
 
   function mount(el, opts) {
@@ -105,7 +106,7 @@ ${body}
     // (and for any function added since) without touching saved next-stage choices.
     function go(step) {
       if (step === st.step) return;
-      if (['next', 'compare'].includes(step)) {
+      if (['next', 'create'].includes(step)) {
         for (const s of ['objective', 'today']) {
           const v = E.validateStep(def, st.a, s);
           if (!v.complete) { if (st.step !== s) { st.step = s; render(); } showMissing(v.missing); return; }
@@ -125,16 +126,27 @@ ${body}
       const s = stepDef('objective');
       const o = st.a.objective;
       el.innerHTML = `<header class="bfm-head"><p class="bfm-subtitle">${esc(def.subtitle)}</p><p>${esc(def.intro)}</p></header>` + frame(`
-<fieldset class="bfm-fieldset"><legend class="bfm-q">${esc(s.question)}</legend>
-<div class="bfm-choices">${def.objectives.map(x => `<label class="bfm-choice"><input type="radio" name="${pid}-objective" value="${esc(x.id)}" data-key="objective"${o.id === x.id ? ' checked' : ''}><span>${esc(x.label)}</span></label>`).join('')}</div>
-<div class="bfm-field" data-other ${o.id === 'other' ? '' : 'hidden'}><label for="${pid}-other">Describe your objective</label><input id="${pid}-other" type="text" maxlength="${def.limits.text}" data-key="objective_other" value="${esc(o.other)}"></div>
+<fieldset class="bfm-fieldset" aria-describedby="${pid}-objhint"><legend class="bfm-q">${esc(s.question)}</legend>
+<p class="bfm-help" id="${pid}-objhint">${esc(s.hint || '')} <span data-objcount></span></p>
+<div class="bfm-choices">${def.objectives.map(x => `<label class="bfm-choice"><input type="checkbox" name="${pid}-objective" value="${esc(x.id)}" data-key="objective"${o.ids.includes(x.id) ? ' checked' : ''}><span>${esc(x.label)}</span></label>`).join('')}</div>
+<div class="bfm-field" data-other ${o.ids.includes('other') ? '' : 'hidden'}><label for="${pid}-other">Describe your objective</label><input id="${pid}-other" type="text" maxlength="${def.limits.text}" data-key="objective_other" value="${esc(o.other)}"></div>
 </fieldset>`, `<button type="button" class="bfm-btn bfm-btn-primary" data-continue>Continue to Map Today</button>`);
       wireFrame();
-      el.querySelectorAll(`input[name="${pid}-objective"]`).forEach(r => r.addEventListener('change', () => {
-        st.a.objective.id = r.value;
-        el.querySelector('[data-other]').hidden = r.value !== 'other';
+      const boxes = [...el.querySelectorAll(`input[name="${pid}-objective"]`)];
+      const sync = () => {
+        const n = st.a.objective.ids.length;
+        boxes.forEach(b => { b.disabled = !b.checked && n >= 2; b.closest('.bfm-choice').classList.toggle('is-disabled', b.disabled); });
+        el.querySelector('[data-objcount]').textContent = n >= 2 ? 'You’ve chosen two. Uncheck one to change it.' : '';
+        el.querySelector('[data-other]').hidden = !st.a.objective.ids.includes('other');
+      };
+      boxes.forEach(b => b.addEventListener('change', () => {
+        const ids = st.a.objective.ids.filter(x => x !== b.value);
+        if (b.checked) ids.push(b.value);
+        st.a.objective.ids = ids.slice(0, 2);
+        sync();
         changed();
       }));
+      sync();
       el.querySelector(`#${pid}-other`).addEventListener('input', e => { st.a.objective.other = e.target.value; changed({ wait: 700 }); });
       el.querySelector('[data-continue]').addEventListener('click', () => {
         const v = E.validateStep(def, st.a, 'objective');
@@ -260,27 +272,140 @@ ${['me', 'not_applicable', 'unassigned', ''].includes(f.next.owner) ? '' : `<lab
 <div class="bfm-cell"><span class="bfm-lbl">What’s needed</span>${needsPicker(f)}
 <details class="bfm-note"${f.note ? ' open' : ''}><summary>${f.note ? 'Note' : 'Add a note'}</summary><label class="bfm-sr" for="${pid}-note-${f.id}">Note about ${esc(f.name)}</label><textarea id="${pid}-note-${f.id}" data-field="note" maxlength="${def.limits.note}" rows="2">${esc(f.note)}</textarea></details></div></div>`;
     }
+    function readinessHtml() {
+      const r = E.readiness(def, st.a, related);
+      if (!r.points.length && !r.considerations.length) return '';
+      const src = x => x ? ` <a class="bfm-src" href="${esc(x.url)}" target="_blank" rel="noopener">Source: ${esc(x.name)}<span class="bfm-sr"> (opens in a new tab)</span></a>` : '';
+      return `<section class="bfm-ready" aria-labelledby="${pid}-ready"><h3 id="${pid}-ready">${esc(r.heading)}</h3><p class="bfm-muted">${esc(r.intro)}</p>
+<div class="bfm-ready-points">${r.points.map(p => `<div class="bfm-point"><p class="bfm-point-t">${esc(p.title)}</p><p>${esc(p.text)}${src(p.source)}</p></div>`).join('')}</div>
+${r.considerations.length ? `<h4>Consider this for your next stage</h4><ul class="bfm-cons">${r.considerations.map(c => {
+        const labels = c.needs.map(n => (def.needs.find(x => x.id === n) || {}).label).filter(Boolean);
+        return `<li><div><strong>${esc(c.name)}:</strong> ${esc(c.text)} <span class="bfm-muted">Suggested: ${esc(labels.join(', '))}.</span></div><button type="button" class="bfm-btn bfm-btn-quiet" data-use="${esc(c.function_id)}" data-needs="${esc(c.needs.join(','))}">Use this<span class="bfm-sr"> for ${esc(c.name)}</span></button></li>`;
+      }).join('')}</ul>` : ''}</section>`;
+    }
     function renderNext() {
       const s = stepDef('next');
-      el.innerHTML = frame(`<p class="bfm-instructions">${esc(s.instructions)}</p>
+      el.innerHTML = frame(`${readinessHtml()}<p class="bfm-instructions">${esc(s.instructions)}</p>
 <div class="bfm-table bfm-table-next"><div class="bfm-row bfm-row-head" aria-hidden="true"><div>Business function</div><div>Current owner</div><div>Next-stage owner</div><div>What’s needed</div></div>
 <div data-rows>${st.a.functions.map(nextRow).join('')}</div></div>`,
-      `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="today">Back to Map Today</button><button type="button" class="bfm-btn bfm-btn-primary" data-continue>Compare My Business Structures</button>`);
+      `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="today">Back to Map Today</button><button type="button" class="bfm-btn bfm-btn-primary" data-continue>Create My Business Function Map</button>`);
       wireFrame();
       wireRows('next');
+      // "Use this": add the suggested What's needed to that function and take them to it.
+      el.querySelectorAll('[data-use]').forEach(b => b.addEventListener('click', () => {
+        const fn = st.a.functions.find(f => f.id === b.dataset.use);
+        if (!fn) return;
+        const add = b.dataset.needs.split(',').filter(Boolean);
+        fn.needs = [...new Set(fn.needs.filter(n => n !== 'no_change').concat(add))];
+        changed();
+        const row = el.querySelector(`.bfm-row[data-fn="${fn.id}"]`);
+        redrawRow(row, 'next');
+        const fresh = el.querySelector(`.bfm-row[data-fn="${fn.id}"]`);
+        const d = fresh.querySelector('.bfm-needs'); if (d) d.open = true;
+        fresh.scrollIntoView({ block: 'center', behavior: reduceMotion() ? 'auto' : 'smooth' });
+        const sel = fresh.querySelector('select'); if (sel) sel.focus({ preventScroll: true });
+        b.textContent = 'Added'; b.disabled = true;
+      }));
       el.querySelector('[data-continue]').addEventListener('click', () => {
         const v = E.validateStep(def, st.a, 'next');
         if (!v.complete) { showMissing(v.missing); return; }
-        go('compare');
+        go('create');
       });
     }
 
     // ------------------------------------------------------------ step 4
-    function renderCompare() {
-      const s = stepDef('compare');
+    // The visual map: owner cards fill with their functions, then the functions
+    // move to their next-stage owners. Today / Next stage replays the shift.
+    function boardHtml(side, { stagger = false } = {}) {
+      const groups = E.mapGroups(def, st.a, side);
+      let i = 0;
+      return groups.map(g => `<section class="bfm-group bfm-group-${esc(g.type)}" data-group="${esc(g.key)}" aria-label="${esc(g.label)}${g.sub ? `, ${esc(g.sub)}` : ''}: ${g.functions.length} function${g.functions.length === 1 ? '' : 's'}">
+<header><span class="bfm-avatar" aria-hidden="true">${esc(g.type === 'unassigned' ? '?' : g.type === 'future_hire' ? '+' : g.label.charAt(0).toUpperCase())}</span><div><p class="bfm-group-name">${esc(g.label)}</p><p class="bfm-group-sub">${esc([g.sub, `${g.functions.length} function${g.functions.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '))}</p></div></header>
+<ul class="bfm-chips">${g.functions.map(f => `<li class="bfm-chip bfm-kind-${esc(f.kind)}${f.moved ? ' is-moved' : ''}${f.next_move ? ' is-next' : ''}" data-chip="${esc(f.id)}" style="--i:${stagger ? i++ : 0}">${esc(f.name)}${f.shared ? `<small> with ${esc(f.shared)}</small>` : ''}${f.moved ? '<span class="bfm-sr"> (new owner)</span>' : ''}${f.next_move ? '<span class="bfm-tag">Next move</span>' : ''}</li>`).join('')}</ul></section>`).join('');
+    }
+    // FLIP: remember where each function was, redraw, then glide it to its new card.
+    function shiftBoard(board, side) {
+      const before = new Map([...board.querySelectorAll('[data-chip]')].map(c => [c.dataset.chip, c.getBoundingClientRect()]));
+      board.innerHTML = boardHtml(side);
+      if (reduceMotion()) return;
+      board.querySelectorAll('[data-chip]').forEach(c => {
+        const b = before.get(c.dataset.chip);
+        if (!b) { c.classList.add('is-arriving'); return; }
+        const a = c.getBoundingClientRect();
+        const dx = b.left - a.left, dy = b.top - a.top;
+        if (!dx && !dy) return;
+        c.style.transition = 'none';
+        c.style.transform = `translate(${dx}px, ${dy}px)`;
+        c.getBoundingClientRect();
+        c.style.transition = '';
+        c.classList.add('is-gliding');
+        requestAnimationFrame(() => { c.style.transform = ''; });
+      });
+      board.querySelectorAll('.bfm-group').forEach(g => { if (![...g.querySelectorAll('[data-chip]')].some(c => before.has(c.dataset.chip))) g.classList.add('is-arriving'); });
+    }
+    function mapToolbar(side) {
+      return `<div class="bfm-maptools" role="group" aria-label="Show your map"><button type="button" data-side="current" aria-pressed="${side === 'current'}">Today</button><button type="button" data-side="next" aria-pressed="${side === 'next'}">Next stage</button>
+<button type="button" class="bfm-link" data-replay>Replay the shift</button><button type="button" class="bfm-link" data-download>Download my map</button></div>`;
+    }
+    function wireMap(scope, startSide, auto) {
+      const board = scope.querySelector('[data-board]');
+      const cap = scope.querySelector('[data-caption]');
+      const moved = st.a.functions.filter(f => f.next.owner && f.current.owner && (f.current.owner !== f.next.owner || f.current.person.toLowerCase() !== f.next.person.toLowerCase())).length;
+      let side = startSide;
+      const set = (s2, animate) => {
+        side = s2;
+        scope.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
+        if (animate) shiftBoard(board, side); else board.innerHTML = boardHtml(side);
+        cap.textContent = side === 'current' ? 'Today: who owns each function now.' : moved ? `Next stage: ${moved} function${moved === 1 ? '' : 's'} change${moved === 1 ? 's' : ''} owner.` : 'Next stage: the same owners as today.';
+      };
+      scope.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { if (b.dataset.side !== side) set(b.dataset.side, true); }));
+      scope.querySelector('[data-replay]').addEventListener('click', () => { set('current', false); setTimeout(() => set('next', true), reduceMotion() ? 0 : 600); });
+      scope.querySelector('[data-download]').addEventListener('click', () => downloadMap(side));
+      set(side, false);
+      if (auto && moved && side === 'current') setTimeout(() => { if (!destroyed && board.isConnected) set('next', true); }, reduceMotion() ? 0 : 1500 + Math.min(20, st.a.functions.length) * 70);
+    }
+    // A picture of the map they can keep: drawn as SVG, saved as PNG.
+    function downloadMap(side) {
+      const groups = E.mapGroups(def, st.a, side);
+      const W = 1200, pad = 40, cols = 3, gap = 20, cw = (W - pad * 2 - gap * (cols - 1)) / cols, chipH = 34;
+      const x = s2 => String(s2).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      let y = 150, row = [], out = '', maxH = 0;
+      const flush = () => { y += maxH + gap; row = []; maxH = 0; };
+      groups.forEach((g, gi) => {
+        const col = gi % cols; if (col === 0 && gi) flush();
+        const h = 70 + g.functions.length * (chipH + 8) + 10; maxH = Math.max(maxH, h);
+        const gx = pad + col * (cw + gap);
+        out += `<rect x="${gx}" y="${y}" width="${cw}" height="${h}" rx="10" fill="#FFFEFB" stroke="${g.type === 'unassigned' ? '#A23838' : '#E8E0D4'}" ${g.type === 'future_hire' || g.type === 'unassigned' ? 'stroke-dasharray="6 5"' : ''}/>`;
+        out += `<text x="${gx + 18}" y="${y + 32}" font-family="Georgia, serif" font-size="22" fill="#0E2B3A">${x(g.label)}</text><text x="${gx + 18}" y="${y + 54}" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#5A6872">${x([g.sub, `${g.functions.length} function${g.functions.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '))}</text>`;
+        g.functions.forEach((f, fi) => {
+          const cy = y + 68 + fi * (chipH + 8);
+          out += `<rect x="${gx + 16}" y="${cy}" width="${cw - 32}" height="${chipH}" rx="17" fill="${f.next_move ? '#FBF1DD' : f.moved ? '#E5F2F4' : '#F9F7F4'}" stroke="${f.next_move ? '#D9A13B' : f.moved ? '#007B8F' : '#E8E0D4'}"/><text x="${gx + 32}" y="${cy + 22}" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#24323B">${x(f.name)}${f.next_move ? ' ★ Next move' : ''}</text>`;
+        });
+      });
+      const H = y + maxH + pad + 40;
+      const goals = (st.a.objective.ids || []).map(id => id === 'other' ? st.a.objective.other : (def.objectives.find(o => o.id === id) || {}).label).filter(Boolean).join(' · ');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#F9F7F4"/>
+<text x="${pad}" y="70" font-family="Georgia, serif" font-size="40" fill="#0E2B3A">Business Function Map</text>
+<text x="${pad}" y="104" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#00606F">${x(side === 'next' ? 'Next stage' : 'Today')}${goals ? ` · Designing for: ${x(goals)}` : ''}</text>${out}
+${st.a.commitment.statement ? `<text x="${pad}" y="${H - 30}" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#0E2B3A">${x(st.a.commitment.statement.slice(0, 130))}</text>` : ''}</svg>`;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
+        const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+        c.toBlob(blob => {
+          if (!blob) return;
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `business-function-map-${side === 'next' ? 'next-stage' : 'today'}.png`;
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        });
+      };
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function renderCreate() {
+      const s = stepDef('create');
       const m = E.metrics(def, st.a);
       const an = E.analysis(def, st.a, opts.context, related).sections;
-      const stat = (n, l, extra) => `<div class="bfm-stat"><p class="bfm-stat-n">${n}</p><p class="bfm-stat-l">${esc(l)}</p>${extra || ''}</div>`;
+      const stat = (n, l) => `<div class="bfm-stat"><p class="bfm-stat-n">${n}</p><p class="bfm-stat-l">${esc(l)}</p></div>`;
       const bar = (p, l) => `<div class="bfm-meter"><div class="bfm-meter-top"><span>${esc(l)}</span><strong>${p}%</strong></div><div class="bfm-meter-track" role="img" aria-label="${esc(l)}: ${p}%"><span style="width:${p}%"></span></div></div>`;
       const rows = st.a.functions.filter(f => f.current.owner !== 'not_applicable' || (f.next.owner && f.next.owner !== 'not_applicable')).map(f => {
         const ch = f.current.owner !== f.next.owner || (f.current.person || '').toLowerCase() !== (f.next.person || '').toLowerCase();
@@ -288,10 +413,14 @@ ${['me', 'not_applicable', 'unassigned', ''].includes(f.next.owner) ? '' : `<lab
         return `<tr class="${ch ? 'is-changed' : ''}"><th scope="row">${esc(f.name)}</th><td>${cell('current')}</td><td>${cell('next')}${ch ? ' <span class="bfm-badge">Changing</span>' : ''}</td></tr>`;
       }).join('');
       const list = items => items.length ? items.map(t => `<p>${esc(t)}</p>`).join('') : '';
-      el.innerHTML = frame(`<div class="bfm-meters">${bar(m.owner_now_pct, 'Functions you own today')}${bar(m.owner_next_pct, 'Functions you plan to own next')}</div>
+      const first = !st.seenMap;
+      st.seenMap = true;
+      el.innerHTML = frame(`<div class="bfm-map">${mapToolbar('current')}<p class="bfm-caption" data-caption aria-live="polite"></p>
+<div class="bfm-board${first ? ' is-building' : ''}" data-board></div></div>
+<div class="bfm-meters">${bar(m.owner_now_pct, 'Functions you own today')}${bar(m.owner_next_pct, 'Functions you plan to own next')}</div>
 <div class="bfm-stats">${stat(m.total, 'Applicable functions')}${stat(`${m.unassigned_now}${m.unassigned_next !== m.unassigned_now ? ` → ${m.unassigned_next}` : ''}`, 'Unassigned (today → next)')}${stat(`${m.shared_now}${m.shared_next !== m.shared_now ? ` → ${m.shared_next}` : ''}`, 'Shared ownership')}${stat(m.changes, 'Functions changing')}${stat(m.future_hires, 'Needing a future hire')}${stat(m.more_support, 'Needing more support')}</div>
 <p class="bfm-note-text">${esc(s.note)}</p>
-<div class="bfm-compare-wrap"><table class="bfm-compare"><caption class="bfm-sr">Today and next-stage owners</caption><thead><tr><th scope="col">Business function</th><th scope="col">Today</th><th scope="col">Next stage</th></tr></thead><tbody>${rows}</tbody></table></div>
+<details class="bfm-tablewrap"><summary>See it as a table</summary><div class="bfm-compare-wrap"><table class="bfm-compare"><caption class="bfm-sr">Today and next-stage owners</caption><thead><tr><th scope="col">Business function</th><th scope="col">Today</th><th scope="col">Next stage</th></tr></thead><tbody>${rows}</tbody></table></div></details>
 <section class="bfm-intel" aria-labelledby="${pid}-intel"><h3 id="${pid}-intel" class="bfm-sr">Operational analysis</h3>
 ${an.reveals.length ? `<h3>What Your Structure Reveals</h3>${list(an.reveals)}` : ''}
 ${an.creating.length ? `<h3>What This Could Be Creating</h3>${list(an.creating)}` : ''}
@@ -301,6 +430,7 @@ ${an.strengths.length ? `<h3>Your Strengths</h3>${list(an.strengths)}` : ''}
 ${related && Array.isArray(related.audit_gaps) ? '<p class="bfm-muted bfm-small">This analysis also uses your Day 1 Operations Audit.</p>' : ''}</section>`,
       `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="next">Back to Design Next</button><button type="button" class="bfm-btn bfm-btn-primary" data-go="commit">Pick My Next Move</button>`);
       wireFrame();
+      wireMap(el, 'current', true);
     }
 
     // ------------------------------------------------------------ step 5
@@ -309,16 +439,20 @@ ${related && Array.isArray(related.audit_gaps) ? '<p class="bfm-muted bfm-small"
       const c = st.a.commitment;
       const fns = st.a.functions.filter(f => f.current.owner && f.current.owner !== 'not_applicable');
       const focus = E.analysis(def, st.a, opts.context, related).sections.focus;
-      el.innerHTML = frame(`<p class="bfm-q">${esc(s.question)}</p>
+      const savedMap = st.saved ? `<section class="bfm-final" aria-labelledby="${pid}-final"><h3 id="${pid}-final">Your Business Function Map</h3>
+<div class="bfm-map">${mapToolbar('next')}<p class="bfm-caption" data-caption aria-live="polite"></p><div class="bfm-board" data-board></div></div>
+${c.statement ? `<blockquote class="bfm-commitment">${esc(c.statement)}</blockquote>` : ''}${opts.next ? nextHtml(opts.next) : ''}</section><h3 class="bfm-edit-h">Update your next move</h3>` : '';
+      el.innerHTML = frame(`${savedMap}<p class="bfm-q">${esc(s.question)}</p>
 ${focus.length ? `<p class="bfm-muted">Your recommended focus: ${esc(focus[0].text)}</p>` : ''}
 <div class="bfm-field"><label for="${pid}-cf">Which business function will you address first?</label><select id="${pid}-cf" data-key="commit_function"><option value="">Choose a function…</option>${fns.map(f => `<option value="${esc(f.id)}"${c.function_id === f.id ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
 <div class="bfm-field"><label for="${pid}-cm">My next move is to…</label><textarea id="${pid}-cm" data-key="commit_move" rows="2" maxlength="${def.limits.text}">${esc(c.move)}</textarea></div>
 <div class="bfm-field"><label for="${pid}-cs">So that…</label><textarea id="${pid}-cs" data-key="commit_so_that" rows="2" maxlength="${def.limits.text}">${esc(c.so_that)}</textarea></div>
 <div class="bfm-field"><label for="${pid}-st">Your commitment</label><textarea id="${pid}-st" rows="3" maxlength="${def.limits.statement}" class="bfm-statement">${esc(c.statement)}</textarea>
 <p class="bfm-help">Written from your answers above. Edit it to sound like you.${c.statement_edited ? ' <button type="button" class="bfm-link" data-regen>Rewrite from my answers</button>' : ''}</p></div>
-${opts.next && st.saved ? nextHtml(opts.next) : ''}`,
-      `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="compare">Back to Compare</button><button type="button" class="bfm-btn bfm-btn-primary" data-submit>Save My Business Function Map</button>`);
+`,
+      `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="create">Back to Your Map</button><button type="button" class="bfm-btn bfm-btn-primary" data-submit>Save My Business Function Map</button>`);
       wireFrame();
+      if (st.saved) wireMap(el.querySelector('.bfm-final'), 'next', false);
       const stmt = el.querySelector(`#${pid}-st`);
       const regen = () => { if (!st.a.commitment.statement_edited) { st.a.commitment.statement = E.statementFor(st.a.commitment); stmt.value = st.a.commitment.statement; } };
       el.querySelector(`#${pid}-cf`).addEventListener('change', e => { st.a.commitment.function_id = e.target.value; changed(); });
@@ -367,7 +501,7 @@ ${(n.actions || []).map((a, i) => `<a class="bfm-btn ${i ? 'bfm-btn-secondary' :
 
     function render() {
       if (destroyed) return;
-      ({ objective: renderObjective, today: renderToday, next: renderNext, compare: renderCompare, commit: renderCommit }[st.step])();
+      ({ objective: renderObjective, today: renderToday, next: renderNext, create: renderCreate, commit: renderCommit }[st.step])();
     }
 
     (async () => {
@@ -378,7 +512,7 @@ ${(n.actions || []).map((a, i) => `<a class="bfm-btn ${i ? 'bfm-btn-secondary' :
         st.a = E.normalize(def, s && s.answers && Object.keys(s.answers).length ? s.answers : {});
         st.saved = !!(s && s.submitted_at);
         // Resume where they left off.
-        if (st.saved) st.step = 'compare';
+        if (st.saved) { st.step = 'create'; st.seenMap = true; }
         else if (E.validateStep(def, st.a, 'next').complete && st.a.next_initialized) st.step = 'commit';
         else if (st.a.next_initialized) st.step = 'next';
         else if (E.validateStep(def, st.a, 'objective').complete) st.step = 'today';
@@ -407,12 +541,12 @@ ${(n.actions || []).map((a, i) => `<a class="bfm-btn ${i ? 'bfm-btn-secondary' :
       if (s.owner === 'shared') t += `${s.shared_with ? ` (with ${s.shared_with})` : ''}${s.primary === 'me' ? ', primary: me' : s.primary === 'other' ? `, primary: ${s.primary_name || 'someone else'}` : ', no primary owner'}`;
       return t;
     };
-    const obj = def.objectives.find(o => o.id === a.objective.id);
+    const objLabels = a.objective.ids.map(id => id === 'other' ? `Other: ${a.objective.other}` : (def.objectives.find(o => o.id === id) || {}).label).filter(Boolean);
     const status = { not_started: 'Not started', in_progress: 'In progress', completed: 'Completed' }[resp.status] || resp.status || '';
     const list = (h, items) => items && items.length ? `<p><strong>${h}</strong></p><ul>${items.map(t => `<li>${esc(typeof t === 'string' ? t : t.text)}</li>`).join('')}</ul>` : '';
     el.classList.add('bfm', 'bfm-readonly');
     el.innerHTML = `<p>${esc(def.title)} · version ${esc(resp.tool_version || def.version)} · <strong>${esc(status)}</strong>${resp.submitted_at ? ` · first saved ${esc(new Date(resp.submitted_at).toLocaleDateString())}` : ''}</p>
-<p><strong>Objective:</strong> ${esc(obj ? (a.objective.id === 'other' ? `Other: ${a.objective.other}` : obj.label) : 'Not answered')}</p>
+<p><strong>Designing for:</strong> ${esc(objLabels.join(' · ') || 'Not answered')}</p>
 <table class="bfm-ro-table"><thead><tr><th scope="col">Function</th><th scope="col">Today</th><th scope="col">Next stage</th><th scope="col">What’s needed</th></tr></thead><tbody>
 ${a.functions.map(f => `<tr><th scope="row">${esc(f.name)}${f.custom ? ' <span class="bfm-muted">(custom)</span>' : ''}</th><td>${esc(who(f, 'current'))}</td><td>${esc(f.next.owner ? who(f, 'next') : '—')}</td><td>${esc(f.needs.map(n => (def.needs.find(x => x.id === n) || {}).label).join(', ') || '—')}${f.note ? `<br><span class="bfm-muted">${esc(f.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table>
 <p><strong>Ownership distribution:</strong> owns ${m.owner_now_pct}% today → ${m.owner_next_pct}% next · ${m.unassigned_now} unassigned · ${m.shared_now} shared · ${m.changes} changing · ${m.future_hires} future hires</p>

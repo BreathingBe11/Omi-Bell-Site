@@ -5,7 +5,7 @@
    Structure section the Business Architecture Blueprint will read.
 
    Answers shape:
-   { objective: { id, other },
+   { objective: { ids: [up to 2], other },
      functions: [{ id, name, custom, current: Side, next: Side, needs: [ids], note }],
      next_initialized: bool,
      commitment: { function_id, move, so_that, statement, statement_edited } }
@@ -24,6 +24,11 @@
   const SCHEMA_VERSION = 1;
   const ID_RE = /^[a-z0-9_-]{1,40}$/;
   const OTHER_OWNERS = ['partner', 'team_member', 'contractor', 'provider', 'future_hire'];
+  const MAX_OBJECTIVES = 2;
+  // "Growing revenue and capacity" and "Reducing dependence on me" → as chosen.
+  function objectiveLabels(def, a) {
+    return a.objective.ids.map(id => (id === 'other' ? a.objective.other : (def.objectives.find(o => o.id === id) || {}).label)).filter(Boolean);
+  }
 
   const str = (v, max) => (typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, max) : '');
   const ids = list => list.map(x => x.id);
@@ -54,8 +59,10 @@
     const L = def.limits;
     const objIds = ids(def.objectives);
     const o = a.objective && typeof a.objective === 'object' ? a.objective : {};
-    const objective = { id: objIds.includes(o.id) ? o.id : '', other: '' };
-    if (objective.id === 'other') objective.other = str(o.other, L.text);
+    // Up to two objectives. (An early draft saved a single `id`; still read.)
+    const picked = Array.isArray(o.ids) ? o.ids : (o.id ? [o.id] : []);
+    const objective = { ids: [...new Set(picked.filter(x => objIds.includes(x)))].slice(0, MAX_OBJECTIVES), other: '' };
+    if (objective.ids.includes('other')) objective.other = str(o.other, L.text);
     const suggested = new Map(def.functions.map(f => [f.id, f]));
     const needIds = ids(def.needs);
     let functions;
@@ -114,6 +121,8 @@
     || f.current.person.toLowerCase() !== f.next.person.toLowerCase()
     || f.needs.some(n => n !== 'no_change');
   const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
+  // The same person typed two ways ("jo", "Jo"): show the capitalized spelling.
+  const betterName = (a, b) => (a === a.toLowerCase() && b !== b.toLowerCase() ? b : a);
 
   function metrics(def, answers) {
     const a = normalize(def, answers);
@@ -141,8 +150,8 @@
     const a = normalize(def, answers);
     const missing = [];
     if (step === 'objective') {
-      if (!a.objective.id) missing.push({ id: 'objective', label: 'Your next-stage objective' });
-      else if (a.objective.id === 'other' && !a.objective.other) missing.push({ id: 'objective_other', label: 'Describe your objective' });
+      if (!a.objective.ids.length) missing.push({ id: 'objective', label: 'Your next-stage objective' });
+      else if (a.objective.ids.includes('other') && !a.objective.other) missing.push({ id: 'objective_other', label: 'Describe your objective' });
     } else if (step === 'today') {
       if (!a.functions.length) missing.push({ id: 'functions', label: 'At least one business function' });
       for (const f of a.functions) {
@@ -171,7 +180,7 @@
   }
   function hasAnyAnswer(answers) {
     const a = answers || {};
-    return !!((a.objective && a.objective.id) || (Array.isArray(a.functions) && a.functions.some(f => f && f.current && f.current.owner)));
+    return !!((a.objective && (a.objective.id || (Array.isArray(a.objective.ids) && a.objective.ids.length))) || (Array.isArray(a.functions) && a.functions.some(f => f && f.current && f.current.owner)));
   }
   function deriveStatus(answers, submittedAt) {
     if (submittedAt) return 'completed';
@@ -214,8 +223,10 @@
     const kind = id => (def.functions.find(f => f.id === id) || {}).kind || 'execution';
     const now = a.functions.filter(f => f.current.owner && applicable(f, 'current'));
     const m = metrics(def, a);
-    const objective = def.objectives.find(o => o.id === a.objective.id);
-    const objectiveText = a.objective.id === 'other' ? a.objective.other : objective ? objective.label : '';
+    const has = id => a.objective.ids.includes(id);
+    const objLabels = objectiveLabels(def, a);
+    const objectiveText = objLabels.join(' and ');
+    const quoted = objLabels.map(l => `“${l}”`).join(' and ');
     const names = list => list.map(f => f.name);
     const out = { reveals: [], creating: [], requires: [], focus: [], strengths: [] };
     const matched = [];
@@ -247,6 +258,7 @@
       if (isSelf(f.current) || !f.current.person) continue;
       const k = f.current.person.toLowerCase();
       if (!load.has(k)) load.set(k, { person: f.current.person, fns: [] });
+      else load.get(k).person = betterName(load.get(k).person, f.current.person);
       load.get(k).fns.push(f.name);
     }
     const heavy = [...load.values()].filter(x => x.fns.length >= 3).sort((x, y) => y.fns.length - x.fns.length)[0];
@@ -255,7 +267,7 @@
     if (solo) {
       hit('solo');
       out.reveals.push(`You’re accountable for ${selfNow.length === now.length ? 'every one' : `${selfNow.length}`} of your ${now.length} functions yourself. That’s common for an owner-run business and isn’t a problem on its own. It does mean the business moves at the pace of your time and attention.`);
-      if (['grow', 'build_team', 'expand'].includes(a.objective.id)) out.creating.push('As demand grows, each function may grow with it, and all of that lands on you. More revenue can turn into more work for you rather than more freedom.');
+      if (has('grow') || has('build_team') || has('expand')) out.creating.push('As demand grows, each function may grow with it, and all of that lands on you. More revenue can turn into more work for you rather than more freedom.');
     } else if (revenueSelf.length && deliverySelf.length) {
       hit('owner_revenue_delivery');
       out.reveals.push(`Your business currently depends on you for both generating revenue (${joinList(names(revenueSelf))}) and delivering the work (${joinList(names(deliverySelf))}). That structure may have helped you establish the business, and it can create competing demands as the business grows.`);
@@ -285,10 +297,10 @@
     }
 
     // ---- What your next stage requires
-    if (objectiveText) out.requires.push(`You’re designing for “${objectiveText}.”`);
+    if (objLabels.length) out.requires.push(`You’re designing for ${quoted}.`);
     if (designed) {
-      const misReduce = a.objective.id === 'reduce_dependence' && m.owner_next_pct >= m.owner_now_pct && m.owner_next > 0 && m.owner_next * 2 >= m.total_next;
-      const misTeam = a.objective.id === 'build_team' && !nextFns.some(f => ['team_member', 'future_hire', 'contractor'].includes(f.next.owner));
+      const misReduce = has('reduce_dependence') && m.owner_next_pct >= m.owner_now_pct && m.owner_next > 0 && m.owner_next * 2 >= m.total_next;
+      const misTeam = has('build_team') && !nextFns.some(f => ['team_member', 'future_hire', 'contractor'].includes(f.next.owner));
       if (misReduce) {
         hit('misaligned_reduce');
         out.requires.push(`You want to reduce dependence on you, but your next-stage map still has you owning ${m.owner_next} of ${m.total_next} functions (${m.owner_next_pct}%). Moving even one function off your plate would start to close that gap.`);
@@ -309,9 +321,9 @@
         hit('hiring_dependency');
         out.requires.push(`Your next stage relies on future hires for ${joinList(names(hires))}. Changes like this tend to work best in sequence: start with the one that frees the most of your time, and consider contractors, automation, delegation or existing capacity in the meantime.`);
       }
-      if (['grow', 'expand'].includes(a.objective.id) && !changes.length) {
+      if ((has('grow') || has('expand')) && !changes.length) {
         hit('growth_without_change');
-        out.requires.push(`You’re aiming to ${a.objective.id === 'grow' ? 'grow revenue and capacity' : 'expand'}, and your design keeps today’s structure as it is. That may be right. It’s worth testing whether the current structure can absorb more demand: which function would feel it first?`);
+        out.requires.push(`You’re aiming to ${has('grow') ? 'grow revenue and capacity' : 'expand'}, and your design keeps today’s structure as it is. That may be right. It’s worth testing whether the current structure can absorb more demand: which function would feel it first?`);
       }
       if (unassignedNext.length) {
         hit('unassigned_next');
@@ -342,7 +354,7 @@
     out.focus = focus;
 
     // ---- Strengths
-    if (objectiveText) out.strengths.push(`You’ve named a clear focus for your next stage: “${objectiveText}.”`);
+    if (objLabels.length) out.strengths.push(`You’ve named a clear focus for your next stage: ${quoted}.`);
     if (!unassignedNow.length && !sharedNoPrimary.length) out.strengths.push('Every function has a named owner today.');
     if (partnerFns.length) out.strengths.push(`You and your business partner have divided ownership of specific functions (${partnerFns.length} ${verb(partnerFns.length, 'sits', 'sit')} with your partner).`);
     if (leadershipKept && transfers.length) {
@@ -356,6 +368,95 @@
       out.strengths.push('Your current structure already has clear owners and needs few changes for your next stage.');
     }
     return { sections: out, matched, objective: objectiveText };
+  }
+
+  // ------------------------------------------------------------ readiness
+  // Shown at the top of Design Next: what the chosen objectives (up to two) mean
+  // for the map made so far, with the source of each idea, plus specific
+  // "consider this" suggestions per function. Rules only; nothing invented.
+  function readiness(def, answers, related) {
+    const R = def.readiness;
+    const a = normalize(def, answers);
+    const kind = id => (def.functions.find(f => f.id === id) || {}).kind || 'execution';
+    const now = a.functions.filter(f => f.current.owner && applicable(f, 'current'));
+    const has = id => a.objective.ids.includes(id);
+    const points = [];
+    const used = new Set();
+    const src = k => { if (!k) return null; used.add(k); return Object.assign({ id: k }, R.sources[k]); };
+    const pairKey = a.objective.ids.filter(x => x !== 'other').slice().sort().join('+');
+    if (R.pairs[pairKey]) points.push({ id: 'objectives', title: 'What your goals ask of your structure', text: R.pairs[pairKey], source: src(a.objective.ids.map(x => R.objective_sources[x]).find(Boolean)) });
+    else for (const id of a.objective.ids) points.push({ id: `objective_${id}`, title: `For “${objectiveLabels(def, { objective: { ids: [id], other: a.objective.other } })[0]}”`, text: R.objective_guidance[id], source: src(R.objective_sources[id]) });
+    if (!now.length) return { heading: R.heading, intro: R.intro, points, considerations: [], sources: [...used].map(k => Object.assign({ id: k }, R.sources[k])) };
+
+    const selfNow = now.filter(f => isSelf(f.current));
+    const unassigned = now.filter(f => f.current.owner === 'unassigned');
+    const sharedNoPrimary = now.filter(f => f.current.owner === 'shared' && !f.current.primary);
+    const load = new Map();
+    for (const f of now) {
+      if (isSelf(f.current) || !f.current.person) continue;
+      const k = f.current.person.toLowerCase();
+      if (!load.has(k)) load.set(k, { person: f.current.person, fns: [] });
+      else load.get(k).person = betterName(load.get(k).person, f.current.person);
+      load.get(k).fns.push(f);
+    }
+    const heavy = [...load.values()].filter(x => x.fns.length >= 3).sort((x, y) => y.fns.length - x.fns.length)[0];
+    const auditGaps = related && Array.isArray(related.audit_gaps) ? related.audit_gaps : [];
+    const names = list => joinList(list.map(f => f.name));
+
+    if (selfNow.length === now.length) {
+      points.push({ id: 'solo', title: 'You’re running every function', text: `That’s normal at this stage. As you design what’s next, ask which function you’d hand off first if you could, and what someone would need to own it without checking with you.`, source: src('emyth') });
+    } else if (selfNow.length * 2 >= now.length && selfNow.length >= 3) {
+      points.push({ id: 'owner_load', title: 'You’re carrying most of the business', text: `You’re accountable for ${selfNow.length} of your ${now.length} functions, including ${names(selfNow.slice(0, 4))}.${has('reduce_dependence') || has('grow') || has('expand') ? ' For the goals you chose, these are the functions to look at first.' : ''}`, source: src('emyth') });
+    }
+    if (heavy) points.push({ id: 'person_load', title: `${heavy.person} is carrying a lot`, text: `${heavy.person} is accountable for ${heavy.fns.length} functions: ${names(heavy.fns)}. If your next stage adds volume to any of them, they may need support, or one of them may need a new owner.`, source: null });
+    if (unassigned.length) points.push({ id: 'unassigned', title: `${unassigned.length === 1 ? 'One function has' : `${unassigned.length} functions have`} no owner`, text: `${names(unassigned)} ${unassigned.length === 1 ? 'has' : 'have'} no one accountable today. Every function your business needs should have one owner, even if that’s you for now.`, source: src('eos') });
+    if (sharedNoPrimary.length) points.push({ id: 'shared', title: 'Shared without a decider', text: `${names(sharedNoPrimary)} ${sharedNoPrimary.length === 1 ? 'is' : 'are'} shared with no one named as primary. Sharing the work is fine; the decisions still need one clear owner.`, source: src('bain') });
+    const expGaps = auditGaps.filter(r => ['checklist.role_map', 'checklist.current_role_descriptions', 'clarity.ownership'].includes(r));
+    if (expGaps.length) points.push({ id: 'expectations', title: 'Expectations may not be written down yet', text: `Your Day 1 audit shows that ${joinList(expGaps.map(r => AUDIT_PHRASES[r]))}. Whoever takes on a function will need to know what owning it means.`, source: src('gallup') });
+
+    // "Consider this for your next stage": one line per function, with suggested What's needed.
+    const cons = [];
+    const add = (f, text, needs) => { if (cons.length < 5 && !cons.some(c => c.function_id === f.id)) cons.push({ function_id: f.id, name: f.name, text, needs }); };
+    for (const f of unassigned) add(f, 'Name an owner, even if it’s you for now.', ['assign']);
+    for (const f of sharedNoPrimary) add(f, 'Name one person who makes the final call.', ['clearer_ownership']);
+    const stepping = has('reduce_dependence') || has('build_team') || has('grow') || has('expand');
+    if (stepping) {
+      const sopGap = auditGaps.includes('checklist.written_sops') || auditGaps.includes('checklist.sop_access');
+      const order = ['delivery', 'execution', 'core'];
+      for (const k of order) for (const f of selfNow.filter(x => kind(x.id) === k)) {
+        add(f, k === 'delivery' ? 'Could someone else own this as you grow? Start with the parts that don’t need your judgment.' : 'Could this move to a team member, contractor or provider?', sopGap ? ['delegate', 'systems'] : ['delegate']);
+      }
+    }
+    if (has('grow') || has('expand')) for (const f of selfNow.filter(x => kind(x.id) === 'revenue')) add(f, 'This grows with demand. What support or capacity would it need?', ['more_support']);
+    if (heavy) for (const f of heavy.fns) add(f, `${heavy.person} also holds ${heavy.fns.length - 1} other function${heavy.fns.length - 1 === 1 ? '' : 's'}. Would this one need more support?`, ['more_support']);
+    return { heading: R.heading, intro: R.intro, points, considerations: cons, sources: [...used].map(k => Object.assign({ id: k }, R.sources[k])) };
+  }
+
+  // ------------------------------------------------------------ visual map
+  // Groups functions by who owns them on one side ('current' or 'next') for the
+  // visual map and its image. A named person gets their own card.
+  const GROUP_ORDER = ['me', 'partner', 'person', 'team_member', 'contractor', 'provider', 'future_hire', 'shared', 'unassigned'];
+  const GROUP_LABEL = { me: 'You', partner: 'Business partner', team_member: 'Team member', contractor: 'Contractor', provider: 'External service provider', future_hire: 'Future hire', shared: 'Shared', unassigned: 'Unassigned' };
+  function mapGroups(def, answers, side) {
+    const a = normalize(def, answers);
+    const kind = id => (def.functions.find(f => f.id === id) || {}).kind || 'execution';
+    const groups = new Map();
+    for (const f of a.functions) {
+      const s = f[side];
+      if (!s.owner || s.owner === 'not_applicable') continue;
+      let key, label, sub = '';
+      if (s.owner === 'me' || (s.owner === 'shared' && s.primary === 'me')) { key = 'me'; label = 'You'; }
+      else if (s.owner !== 'shared' && s.owner !== 'unassigned' && s.person) { key = `person:${s.person.toLowerCase()}`; label = s.person; sub = GROUP_LABEL[s.owner]; }
+      else { key = s.owner; label = GROUP_LABEL[s.owner]; }
+      if (!groups.has(key)) groups.set(key, { key, type: key.startsWith('person:') ? 'person' : key, label, sub, functions: [] });
+      else if (key.startsWith('person:')) groups.get(key).label = betterName(groups.get(key).label, label);
+      const other = f[side === 'current' ? 'next' : 'current'];
+      groups.get(key).functions.push({ id: f.id, name: f.name, kind: kind(f.id),
+        shared: s.owner === 'shared' ? (s.shared_with || 'shared') : '',
+        moved: side === 'next' && !!other.owner && (other.owner !== s.owner || other.person.toLowerCase() !== s.person.toLowerCase()),
+        next_move: a.commitment.function_id === f.id });
+    }
+    return [...groups.values()].sort((x, y) => GROUP_ORDER.indexOf(x.type) - GROUP_ORDER.indexOf(y.type) || x.label.localeCompare(y.label));
   }
 
   function computeResults(def, answers, contextId, related) {
@@ -380,10 +481,11 @@
     const a = normalize(def, answers);
     const side = (f, s) => ({ owner: f[s].owner, owner_label: ownerLabel(def, s, f[s].owner), person: f[s].person || null,
       shared_with: f[s].shared_with || null, primary: f[s].primary || null, primary_name: f[s].primary_name || null });
-    const objective = def.objectives.find(o => o.id === a.objective.id);
+    const labels = objectiveLabels(def, a);
     return {
       tool_id: def.id, tool_version: def.version,
-      objective: a.objective.id ? { id: a.objective.id, label: a.objective.id === 'other' ? a.objective.other : objective.label } : null,
+      objectives: a.objective.ids.map((id, i) => ({ id, label: labels[i] })),
+      objective: a.objective.ids.length ? { id: a.objective.ids[0], label: labels[0] } : null,
       functions: a.functions.map(f => ({ id: f.id, name: f.name, custom: f.custom, current: side(f, 'current'), next: side(f, 'next'), needs: f.needs, note: f.note || null })),
       metrics: metrics(def, a),
       analysis: results ? results.analysis : null,
@@ -402,5 +504,5 @@
   }
 
   return { TOOL_ID, SCHEMA_VERSION, normalize, initNext, statementFor, metrics, validateStep, validateSubmit, hasAnyAnswer,
-    deriveStatus, progress, analysis, computeResults, resultLabel, blueprintSection, checkDefinition, isSelf };
+    deriveStatus, progress, analysis, readiness, mapGroups, computeResults, resultLabel, blueprintSection, checkDefinition, isSelf };
 });
