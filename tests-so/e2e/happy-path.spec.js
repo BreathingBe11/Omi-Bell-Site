@@ -115,7 +115,7 @@ test('business owner pays, is enrolled right away and saves a private reflection
 
   await page.reload();
   await expect(page.getByLabel(/Your reflection/)).toHaveValue('Invoices stop when I travel. Nobody else knows the follow-up rules.');
-  await page.getByRole('button', { name: 'Complete today' }).click();
+  await page.getByRole('button', { name: 'Complete Day 1' }).click();
   await expect(page.getByText('Day 1 complete.')).toBeVisible();
 
   // Same record from the calendar and the journal.

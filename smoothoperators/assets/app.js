@@ -1396,7 +1396,7 @@ ${content}
       el.classList.toggle('done', done);
       el.innerHTML = done
         ? `<p><strong>Day ${day.day_number} complete.</strong> Nicely done.</p><button class="btn btn-ghost btn-sm" data-toggle aria-pressed="true">Mark as not complete</button>`
-        : `<p>Finished what you wanted from today? Writing, listening, and downloads are optional.</p><button class="btn btn-primary" data-toggle aria-pressed="false">Complete today</button>`;
+        : `<p>Finished what you wanted from today? Writing, listening, and downloads are optional.</p><button class="btn btn-primary" data-toggle aria-pressed="false">Complete Day ${day.day_number}</button>`;
       q('[data-toggle]', el).addEventListener('click', async () => {
         const btn = q('[data-toggle]', el);
         btn.disabled = true;
