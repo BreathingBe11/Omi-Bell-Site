@@ -228,7 +228,8 @@
     const objectiveText = objLabels.join(' and ');
     const quoted = objLabels.map(l => `“${l}”`).join(' and ');
     const names = list => list.map(f => f.name);
-    const out = { reveals: [], creating: [], requires: [], focus: [], strengths: [] };
+    const out = { reveals: [], decisions: [], stage: [], creating: [], requires: [], focus: [], strengths: [], swot: { strengths: [], weaknesses: [], opportunities: [], threats: [] } };
+    const SRC = k => (def.readiness && def.readiness.sources[k] ? Object.assign({ id: k }, def.readiness.sources[k]) : null);
     const matched = [];
     const hit = id => matched.push(id);
     if (!now.length) return { sections: out, matched, objective: objectiveText };
@@ -278,7 +279,7 @@
       out.creating.push('When several functions route through one person, decisions in each can wait on that person’s time, and priorities can compete with each other.');
     } else {
       hit('distributed');
-      out.reveals.push(`Ownership is spread across your business: you directly own ${selfNow.length} of ${now.length} functions, and the rest sit with ${joinList([...new Set(others.map(f => PLURAL[f.current.owner] || 'others'))])}${now.some(f => f.current.owner === 'shared') ? ' or shared owners' : ''}.`);
+      out.reveals.push(`Ownership is spread across your business: ${selfNow.length ? `you directly own ${selfNow.length} of ${now.length} functions, and the rest sit with` : `you don’t directly own any of your ${now.length} functions. They sit with`} ${joinList([...new Set(others.map(f => PLURAL[f.current.owner] || 'others'))])}${now.some(f => f.current.owner === 'shared') ? ' or shared owners' : ''}.`);
     }
     if (unassignedNow.length) {
       hit('unassigned');
@@ -294,6 +295,31 @@
       hit('concentrated_person');
       out.reveals.push(`${heavy.person} is accountable for ${heavy.fns.length} functions: ${joinList(heavy.fns)}.`);
       out.creating.push(`If ${heavy.person} is stretched or unavailable, several parts of the business may slow at once, and it may be hard to give each function full attention.`);
+    }
+
+    // ---- How decisions flow in this structure, and what the chosen goals ask of it
+    const shape = solo ? 'solo' : selfNow.length * 2 > now.length ? 'owner' : 'distributed';
+    const DEC = {
+      solo: 'Every decision comes back to you. That keeps things fast and consistent while volume is low. As it grows, decisions start waiting in line for your time, and the business can only move as fast as you can decide.',
+      owner: 'Most decisions route through you, because you own most functions. When the people around you have to check before they act, work can pause at each decision point. Each important decision works best with one clear decider, and that decider doesn’t have to be you every time.',
+      distributed: 'Decisions are spread across several owners. That can make the business faster, as long as each owner knows what they can decide on their own and when to bring it to you, and owners coordinate where their functions meet, like sales handing a new client to delivery.',
+    };
+    out.decisions.push({ text: DEC[shape], source: shape === 'solo' ? SRC('emyth') : SRC('bain') });
+    if (partnerFns.length) out.decisions.push({ text: 'With a business partner, decisions usually follow who owns which function. Where the two of you overlap, agree in advance who makes the final call.', source: SRC('bain') });
+    const unnamed = now.filter(f => ['team_member', 'contractor', 'provider'].includes(f.current.owner) && !f.current.person);
+    if (unnamed.length >= 2) out.decisions.push({ text: `${joinList(names(unnamed))} ${verb(unnamed.length, 'is', 'are')} owned by a role with no named person. Naming who it is makes it clear who decides.`, source: null });
+    const STAGE = {
+      grow: { solo: 'To grow revenue and capacity, the functions that grow with each client, usually sales and delivery, will need more capacity than one person can give. Decide who takes on part of them before the demand arrives.', owner: 'To grow revenue and capacity, look first at the functions that grow with each client. While they sit with you, more revenue mostly means more work for you. Decide which one gets support or a new owner first.', distributed: 'To grow revenue and capacity, check that the owners of your sales and delivery functions have room to take on more, and that the hand-offs between them are written down, so extra volume doesn’t turn into mix-ups.' },
+      expand: { solo: 'Preparing for expansion means the business has to run in places you aren’t. Start by writing down how the functions you own get done, so they can be repeated.', owner: 'Preparing for expansion means the business has to run in places you aren’t. The functions you own are the ones to document first, so someone else can run them the same way.', distributed: 'Preparing for expansion means copying how each function runs. Ask each owner to write down how their function works, and agree on a few shared numbers you’ll all review together.' },
+      build_team: { solo: 'Building a team works best when the seats are defined before the people. Decide which whole function a new person will own, not just which tasks they’ll help with.', owner: 'Building a team works best when the seats are defined before the people. Choose which of your functions should become someone else’s seat first.', distributed: 'You already have owners in place. Building the team further means deciding which function needs a dedicated owner or a second person next.' },
+      reduce_dependence: { solo: 'To rely less on you, move ownership, not just tasks. Pick a function that doesn’t need your judgment every time and give it an owner with clear limits.', owner: 'To rely less on you, move ownership, not just tasks. Start with a function that doesn’t need your judgment every time, and agree on what its new owner can decide alone.', distributed: 'Most functions are already off your plate. The next step is making sure their owners can decide without checking with you, and that you see results through a regular review instead of daily questions.' },
+      stabilize: { solo: 'Stability in an owner-run business comes from routines: a regular time to review each function, and written steps for the work you repeat.', owner: 'Stability comes from clear owners and steady routines. Give the functions you hold a regular review time, and write down the steps others will need when they help.', distributed: 'Stability comes from clear owners, clear hand-offs and a regular review where each owner reports on their function.' },
+      other: { solo: 'Look at which functions your goal will put the most pressure on, and whether you can carry that alone.', owner: 'Look at which functions your goal will put the most pressure on. If they sit with you, plan their support first.', distributed: 'Look at which functions your goal will put the most pressure on, and check that each owner has the room and authority to respond.' },
+    };
+    const STAGE_SRC = { build_team: 'eos', reduce_dependence: 'emyth', stabilize: 'gallup', expand: 'eos' };
+    for (const id of a.objective.ids) {
+      const label = objLabels[a.objective.ids.indexOf(id)];
+      out.stage.push({ title: `For “${label}”`, text: STAGE[id][shape], source: SRC(STAGE_SRC[id]) });
     }
 
     // ---- What your next stage requires
@@ -337,20 +363,21 @@
 
     // ---- Recommended focus: one to three small, practical moves
     const focus = [];
-    const add = (id, text, fnId) => { if (focus.length < 3 && !focus.some(f => f.id === id)) focus.push({ id, text, function_id: fnId || null }); };
-    if (matched.includes('delegation_without_infrastructure')) add('document_before_transfer', `Before handing over ${transfers[0].name}, document one repeatable process for it, and write down who owns it and what they can decide.`, transfers[0].id);
+    // Each focus item carries a ready-made "My next move is to…" for the Next Move step.
+    const add = (id, text, fnId, move) => { if (focus.length < 3 && !focus.some(f => f.id === id)) focus.push({ id, text, function_id: fnId || null, move: move || '' }); };
+    const lc = s2 => s2.charAt(0).toLowerCase() + s2.slice(1);
+    if (matched.includes('delegation_without_infrastructure')) add('document_before_transfer', `Before handing over ${transfers[0].name}, document one repeatable process for it, and write down who owns it and what they can decide.`, transfers[0].id, `document how ${lc(transfers[0].name)} gets done and who decides what`);
     if (matched.includes('misaligned_reduce') || matched.includes('misaligned_team')) {
       const cand = selfNow.find(f => !['strategy', 'revenue'].includes(kind(f.id))) || selfNow.find(f => kind(f.id) !== 'strategy') || selfNow[0];
-      if (cand) add('first_function_off_plate', `Pick one function to move off your plate first. ${cand.name} could be a good place to start.`, cand.id);
+      if (cand) add('first_function_off_plate', `Pick one function to move off your plate first. ${cand.name} could be a good place to start.`, cand.id, `choose who will own ${lc(cand.name)} and what they can decide`);
     }
-    if (unassignedNow.length) add('assign_owner', `Name an owner for ${unassignedNow[0].name}, even if it’s you for now, so it stops being handled reactively.`, unassignedNow[0].id);
-    if (sharedNoPrimary.length) add('name_primary', `Name one primary accountable person for ${sharedNoPrimary[0].name}.`, sharedNoPrimary[0].id);
-    if (matched.includes('hiring_dependency')) add('sequence_hires', `Sequence your hires: start with ${hires[0].name}, and decide what will cover it until then.`, hires[0].id);
-    if (heavy) add('person_load', `Talk with ${heavy.person} about which of their ${heavy.fns.length} functions matters most right now, and what support would help.`);
-    if (matched.includes('growth_without_change')) add('stress_test', 'Imagine demand doubled next quarter. Pick the function that would strain first and decide how it would get support.');
-    if (matched.includes('owner_revenue_delivery') && !transfers.some(f => kind(f.id) === 'delivery')) add('delivery_piece', `Choose one part of ${deliverySelf[0].name} that someone else could own, and define what “done well” looks like for it.`, deliverySelf[0].id);
-    if (transfers.length && !focus.length) add('first_transfer', `Start with ${transfers[0].name}: agree on what the new owner can decide on their own and when it comes back to you.`, transfers[0].id);
-    if (!focus.length) add('clarify_one', 'Choose the function you’re least sure about, and write down who owns it, what they can decide, and when it comes back to you.');
+    if (unassignedNow.length) add('assign_owner', `Name an owner for ${unassignedNow[0].name}, even if it’s you for now, so it stops being handled reactively.`, unassignedNow[0].id, `name an owner for ${lc(unassignedNow[0].name)}`);
+    if (sharedNoPrimary.length) add('name_primary', `Name one primary accountable person for ${sharedNoPrimary[0].name}.`, sharedNoPrimary[0].id, `name one person who makes the final call on ${lc(sharedNoPrimary[0].name)}`);
+    if (matched.includes('hiring_dependency')) add('sequence_hires', `Sequence your hires: start with ${hires[0].name}, and decide what will cover it until then.`, hires[0].id, `plan the first hire for ${lc(hires[0].name)} and what covers it until then`);
+    if (heavy) add('person_load', `Talk with ${heavy.person} about which of their ${heavy.fns.length} functions matters most right now, and what support would help.`, null, `talk with ${heavy.person} about which of their functions matters most and what support would help`);
+    if (matched.includes('growth_without_change')) add('stress_test', 'Imagine demand doubled next quarter. Pick the function that would strain first and decide how it would get support.', null, 'decide how the function that would strain first gets support if demand doubles');
+    if (matched.includes('owner_revenue_delivery') && !transfers.some(f => kind(f.id) === 'delivery')) add('delivery_piece', `Choose one part of ${deliverySelf[0].name} that someone else could own, and define what “done well” looks like for it.`, deliverySelf[0].id, `hand one part of ${lc(deliverySelf[0].name)} to someone else, with a clear picture of “done well”`);
+    if (transfers.length && !focus.length) add('first_transfer', `Start with ${transfers[0].name}: agree on what the new owner can decide on their own and when it comes back to you.`, transfers[0].id, `agree with the new owner of ${lc(transfers[0].name)} what they can decide on their own`);
     out.focus = focus;
 
     // ---- Strengths
@@ -367,6 +394,65 @@
       hit('stable_clear');
       out.strengths.push('Your current structure already has clear owners and needs few changes for your next stage.');
     }
+
+    // ---- SWOT of the team structure: functions mapped to who covers them today.
+    // Strengths, weaknesses and threats come from today's map; opportunities also use the chosen goals.
+    const W = out.swot;
+    const push = (q, text, fnIds, extra) => { if (W[q].length < 4) W[q].push(Object.assign({ text, function_ids: fnIds || [] }, extra || {})); };
+    const byKind = k => now.filter(f => kind(f.id) === k);
+    const ownedByOthers = now.filter(f => !isSelf(f.current) && !['unassigned', 'shared'].includes(f.current.owner));
+    const specialistIds = ['finance', 'legal', 'technology'];
+    const specialistsOut = now.filter(f => specialistIds.includes(f.id) && ['provider', 'contractor'].includes(f.current.owner));
+    const specialistsSelf = selfNow.filter(f => specialistIds.includes(f.id));
+    const teamOwned = now.filter(f => f.current.owner === 'team_member');
+    const execSelf = selfNow.filter(f => ['execution', 'delivery'].includes(kind(f.id)));
+    const owners = new Set(now.map(f => isSelf(f.current) ? 'me' : f.current.person ? `p:${f.current.person.toLowerCase()}` : f.current.owner));
+    const coreOutside = now.filter(f => ['revenue', 'delivery'].includes(kind(f.id)) && ['contractor', 'provider'].includes(f.current.owner));
+    const essentialUnassigned = unassignedNow.filter(f => ['core', 'revenue', 'delivery', 'strategy'].includes(kind(f.id)));
+    const revenue = byKind('revenue');
+    // Strengths
+    if (!unassignedNow.length && !sharedNoPrimary.length) push('strengths', 'Every function has a named owner, so nothing waits for someone to notice it.');
+    if (solo) push('strengths', 'With one owner for everything, decisions are fast and consistent right now.');
+    if (ownedByOthers.length) push('strengths', `${ownedByOthers.length === now.length ? `All ${now.length}` : `${ownedByOthers.length} of your ${now.length}`} functions are owned by someone other than you${ownedByOthers.length <= 3 ? ` (${joinList(names(ownedByOthers))})` : ''}, so they can keep moving without you.`, ownedByOthers.map(f => f.id));
+    if (revenue.length && revenue.every(f => !isSelf(f.current) && f.current.owner !== 'unassigned')) push('strengths', `${joinList(names(revenue))} ${verb(revenue.length, 'doesn’t', 'don’t')} depend on your time.`, revenue.map(f => f.id));
+    if (specialistsOut.length) push('strengths', `You use outside specialists for ${joinList(names(specialistsOut))}, which brings expertise without a full-time hire.`, specialistsOut.map(f => f.id));
+    if (partnerFns.length) push('strengths', 'Ownership is divided between you and your business partner, so the load is shared at the top.', partnerFns.map(f => f.id));
+    if (!solo && !heavy && selfNow.length * 2 <= now.length) push('strengths', 'No one person is carrying most of the functions.');
+    if (!W.strengths.length) push('strengths', 'You’ve mapped every function and who owns it, which is the starting point for every structural decision.');
+    // Weaknesses
+    if (unassignedNow.length) push('weaknesses', `${joinList(names(unassignedNow))} ${verb(unassignedNow.length, 'has', 'have')} no owner.`, unassignedNow.map(f => f.id));
+    if (sharedNoPrimary.length) push('weaknesses', `${joinList(names(sharedNoPrimary))} ${verb(sharedNoPrimary.length, 'is', 'are')} shared with no one making the final call.`, sharedNoPrimary.map(f => f.id));
+    if (revenueSelf.length && deliverySelf.length) push('weaknesses', 'You own both bringing in the work and delivering it, so those two compete for the same hours.', revenueSelf.concat(deliverySelf).map(f => f.id));
+    else if (selfNow.length * 2 > now.length && !solo) push('weaknesses', `You own ${selfNow.length} of ${now.length} functions, so your time sets the limit on how much each one can do.`, selfNow.map(f => f.id));
+    if (solo && now.length > 1) push('weaknesses', 'Every function shares the same person’s hours, so there’s little room for any one of them to grow.');
+    if (heavy) push('weaknesses', `${heavy.person} owns ${heavy.fns.length} functions, which can stretch their attention.`);
+    if (unnamed.length) push('weaknesses', `${joinList(names(unnamed))} ${verb(unnamed.length, 'has', 'have')} an owner type but no named person, which can blur who decides.`, unnamed.map(f => f.id));
+    if (!W.weaknesses.length) push('weaknesses', 'No structural weak spots stood out. Check the map against how a busy week actually goes.');
+    // Opportunities
+    if (unassignedNow.length) push('opportunities', `Assigning ${unassignedNow[0].name} is a quick win that needs no new hire.`, [unassignedNow[0].id], { move: `name an owner for ${lc(unassignedNow[0].name)}`, function_id: unassignedNow[0].id });
+    if (specialistsSelf.length) push('opportunities', `${specialistsSelf[0].name} could go to an outside provider or contractor, adding expertise without adding staff.`, [specialistsSelf[0].id], { move: `find an outside provider for ${lc(specialistsSelf[0].name)}`, function_id: specialistsSelf[0].id });
+    if (teamOwned.length && execSelf.length) push('opportunities', `Your team already owns ${joinList(names(teamOwned.slice(0, 2)))}${teamOwned.length > 2 ? ' and more' : ''}. If they have room, ${execSelf[0].name} could be next.`, [execSelf[0].id], { move: `see whether a team member could own ${lc(execSelf[0].name)}`, function_id: execSelf[0].id });
+    if (owners.size > 1 && !now.some(f => f.current.owner === 'shared')) {
+      const critical = now.find(f => ['delivery', 'revenue'].includes(kind(f.id)) && !isSelf(f.current)) || now.find(f => ['delivery', 'revenue'].includes(kind(f.id)));
+      if (critical) push('opportunities', `No one shares or backs up any function. Training a second person on ${critical.name} would add cover if its owner is out.`, [critical.id], { move: `train a backup for ${lc(critical.name)}`, function_id: critical.id });
+    }
+    if (has('build_team') && solo) { const first = execSelf[0] || selfNow.find(f => kind(f.id) !== 'strategy'); if (first) push('opportunities', `Your first hire can own a whole function, not just tasks. ${first.name} is a natural first seat.`, [first.id], { move: `define ${lc(first.name)} as the first seat to hire for`, function_id: first.id }); }
+    if ((has('grow') || has('expand')) && (revenueSelf[0] || deliverySelf[0])) { const f = deliverySelf[0] || revenueSelf[0]; push('opportunities', `Adding capacity to ${f.name}, through another person, a contractor or better systems, directly supports your growth goal.`, [f.id], { move: `decide how ${lc(f.name)} gets more capacity`, function_id: f.id }); }
+    if (has('reduce_dependence') && execSelf.length) push('opportunities', `${execSelf[execSelf.length - 1].name} may not need your judgment every time, which makes it a good one to move first.`, [execSelf[execSelf.length - 1].id], { move: `move ${lc(execSelf[execSelf.length - 1].name)} to a new owner with clear limits`, function_id: execSelf[execSelf.length - 1].id });
+    if (!W.opportunities.length) push('opportunities', 'Your structure is in good shape for your goals. The opportunity is to write down how each owner runs their function, so it holds as you grow.', [], { move: 'ask each function owner to write down how their function runs' });
+    // Threats
+    if (revenueSelf.length && deliverySelf.length) push('threats', 'If you’re out for a few weeks, both bringing in work and delivering it could slow at the same time.', revenueSelf.concat(deliverySelf).map(f => f.id));
+    else if (selfNow.length * 2 > now.length) push('threats', `Your availability is the single point of failure for ${selfNow.length} functions.`, selfNow.map(f => f.id));
+    if (heavy) push('threats', `If ${heavy.person} leaves or is out, ${heavy.fns.length} functions lose their owner at once.`);
+    if (coreOutside.length) push('threats', `${joinList(names(coreOutside))} ${verb(coreOutside.length, 'depends', 'depend')} on someone outside the business. If that relationship changes, ${verb(coreOutside.length, 'it would', 'they would')} need a new owner quickly.`, coreOutside.map(f => f.id));
+    if (essentialUnassigned.length) push('threats', `With no one owning ${joinList(names(essentialUnassigned))}, problems there can surface late.`, essentialUnassigned.map(f => f.id));
+    if ((has('grow') || has('expand')) && (selfNow.length * 2 > now.length || heavy)) push('threats', 'Growth will add the most pressure to functions that already sit with one person.');
+    if (!W.threats.length) push('threats', 'No major structural risks stood out. The common one for any business is someone being out unexpectedly, so know who would cover each function.');
+
+    // Recommended focus, informed by the SWOT: fill up to three from its opportunities.
+    for (const o of W.opportunities) if (o.move) add(`swot_${o.function_id || 'general'}`, o.text, o.function_id, o.move);
+    if (!focus.length) add('clarify_one', 'Choose the function you’re least sure about, and write down who owns it, what they can decide, and when it comes back to you.', null, 'write down who owns my least clear function and what they can decide');
+    out.focus = focus;
     return { sections: out, matched, objective: objectiveText };
   }
 

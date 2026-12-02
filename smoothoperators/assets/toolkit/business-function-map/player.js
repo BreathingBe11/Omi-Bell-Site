@@ -316,89 +316,174 @@ ${r.considerations.length ? `<h4>Consider this for your next stage</h4><ul class
     // ------------------------------------------------------------ step 4
     // The visual map: owner cards fill with their functions, then the functions
     // move to their next-stage owners. Today / Next stage replays the shift.
-    function boardHtml(side, { stagger = false } = {}) {
-      const groups = E.mapGroups(def, st.a, side);
-      let i = 0;
-      return groups.map(g => `<section class="bfm-group bfm-group-${esc(g.type)}" data-group="${esc(g.key)}" aria-label="${esc(g.label)}${g.sub ? `, ${esc(g.sub)}` : ''}: ${g.functions.length} function${g.functions.length === 1 ? '' : 's'}">
-<header><span class="bfm-avatar" aria-hidden="true">${esc(g.type === 'unassigned' ? '?' : g.type === 'future_hire' ? '+' : g.label.charAt(0).toUpperCase())}</span><div><p class="bfm-group-name">${esc(g.label)}</p><p class="bfm-group-sub">${esc([g.sub, `${g.functions.length} function${g.functions.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '))}</p></div></header>
-<ul class="bfm-chips">${g.functions.map(f => `<li class="bfm-chip bfm-kind-${esc(f.kind)}${f.moved ? ' is-moved' : ''}${f.next_move ? ' is-next' : ''}" data-chip="${esc(f.id)}" style="--i:${stagger ? i++ : 0}">${esc(f.name)}${f.shared ? `<small> with ${esc(f.shared)}</small>` : ''}${f.moved ? '<span class="bfm-sr"> (new owner)</span>' : ''}${f.next_move ? '<span class="bfm-tag">Next move</span>' : ''}</li>`).join('')}</ul></section>`).join('');
+    // ---- Mind map: "Your business" in the middle, owners branch off as circles,
+    // their functions sit at the ends of the branches. On phones it becomes a vertical tree.
+    const PILL_H = 34, PILL_GAP = 8;
+    function layoutMind(groups, W) {
+      const wide = W >= 720;
+      const hubR = g => (wide ? 28 : 22) + Math.min(g.functions.length, 8) * (wide ? 3 : 2);
+      const blockH = g => Math.max(hubR(g) * 2 + 30, g.functions.length * PILL_H + (g.functions.length - 1) * PILL_GAP) + 26;
+      const hubs = [], pills = [], lines = [];
+      if (wide) {
+        const sides = { left: [], right: [] }, tot = { left: 0, right: 0 };
+        groups.forEach((g, i) => { const sd = i === 0 ? 'left' : tot.left <= tot.right ? 'left' : 'right'; sides[sd].push(g); tot[sd] += blockH(g); });
+        const H = Math.max(tot.left, tot.right, 380) + 40;
+        const cx = W / 2, cy = H / 2, off = Math.min(270, W * 0.23);
+        for (const sd of ['left', 'right']) {
+          let y = (H - tot[sd]) / 2;
+          for (const g of sides[sd]) {
+            const r = hubR(g), bh = blockH(g), hy = y + bh / 2, hx = sd === 'left' ? cx - off : cx + off;
+            hubs.push({ g, x: hx, y: hy, r, side: sd });
+            lines.push({ x1: cx, y1: cy, x2: hx, y2: hy, w: 2 });
+            const n = g.functions.length, top = hy - (n * PILL_H + (n - 1) * PILL_GAP) / 2 + PILL_H / 2;
+            const ax = sd === 'left' ? hx - r - 26 : hx + r + 26;
+            const max = sd === 'left' ? ax - 12 : W - ax - 12;
+            g.functions.forEach((f, i) => { const py = top + i * (PILL_H + PILL_GAP); pills.push({ f, x: ax, y: py, align: sd, max }); lines.push({ x1: hx, y1: hy, x2: ax, y2: py, w: 1 }); });
+            y += bh;
+          }
+        }
+        return { W, H, wide, center: { x: cx, y: cy, r: 58 }, hubs, pills, lines };
+      }
+      const cx = 46, cr = 38;
+      let y = cr * 2 + 34;
+      for (const g of groups) {
+        const r = hubR(g), bh = blockH(g), hy = y + bh / 2;
+        hubs.push({ g, x: cx, y: hy, r, side: 'right' });
+        const n = g.functions.length, top = hy - (n * PILL_H + (n - 1) * PILL_GAP) / 2 + PILL_H / 2;
+        const ax = cx + r + 18;
+        g.functions.forEach((f, i) => { const py = top + i * (PILL_H + PILL_GAP); pills.push({ f, x: ax, y: py, align: 'right', max: W - ax - 4 }); lines.push({ x1: cx, y1: hy, x2: ax, y2: py, w: 1 }); });
+        y += bh;
+      }
+      const H = y + 10;
+      if (hubs.length) lines.unshift({ x1: cx, y1: cr + 18, x2: cx, y2: hubs[hubs.length - 1].y, w: 2, straight: true });
+      return { W, H, wide, center: { x: cx, y: cr + 16, r: cr }, hubs, pills, lines };
     }
-    // FLIP: remember where each function was, redraw, then glide it to its new card.
-    function shiftBoard(board, side) {
-      const before = new Map([...board.querySelectorAll('[data-chip]')].map(c => [c.dataset.chip, c.getBoundingClientRect()]));
-      board.innerHTML = boardHtml(side);
-      if (reduceMotion()) return;
-      board.querySelectorAll('[data-chip]').forEach(c => {
-        const b = before.get(c.dataset.chip);
-        if (!b) { c.classList.add('is-arriving'); return; }
-        const a = c.getBoundingClientRect();
-        const dx = b.left - a.left, dy = b.top - a.top;
-        if (!dx && !dy) return;
-        c.style.transition = 'none';
-        c.style.transform = `translate(${dx}px, ${dy}px)`;
-        c.getBoundingClientRect();
-        c.style.transition = '';
-        c.classList.add('is-gliding');
-        requestAnimationFrame(() => { c.style.transform = ''; });
+    const curve = l => l.straight ? `M${l.x1},${l.y1} L${l.x2},${l.y2}` : `M${l.x1},${l.y1} C${(l.x1 + l.x2) / 2},${l.y1} ${(l.x1 + l.x2) / 2},${l.y2} ${l.x2},${l.y2}`;
+    const pillTransform = p => `translate(${p.x}px, ${p.y}px) translate(${p.align === 'left' ? '-100%' : '0'}, -50%)`;
+    const hubInitial = g => g.type === 'unassigned' ? '?' : g.type === 'future_hire' ? '+' : g.label.charAt(0).toUpperCase();
+    function drawMind(stage, side, { animate = false, build = false } = {}) {
+      const W = Math.max(280, stage.clientWidth);
+      const L = layoutMind(E.mapGroups(def, st.a, side), W);
+      stage.style.height = `${L.H}px`;
+      const svg = stage.querySelector('svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${L.H}`);
+      svg.innerHTML = L.lines.map(l => `<path d="${curve(l)}" class="bfm-line bfm-line-${l.w}"/>`).join('');
+      if (animate && !reduceMotion()) { svg.classList.remove('is-in'); void svg.getBoundingClientRect(); svg.classList.add('is-in'); }
+      const c = stage.querySelector('.bfm-hub-center');
+      c.style.transform = `translate(${L.center.x - L.center.r}px, ${L.center.y - L.center.r}px)`;
+      c.style.width = c.style.height = `${L.center.r * 2}px`;
+      // Owners: keep existing circles (they glide), add new ones, fade out the rest.
+      const seenHubs = new Set();
+      for (const h of L.hubs) {
+        seenHubs.add(h.g.key);
+        let node = stage.querySelector(`[data-hub="${CSS.escape(h.g.key)}"]`);
+        const fresh = !node;
+        if (fresh) { node = document.createElement('div'); node.dataset.hub = h.g.key; stage.appendChild(node); }
+        node.className = `bfm-hub bfm-hub-${h.g.type}${fresh && (animate || build) && !reduceMotion() ? ' is-arriving' : ''}`;
+        node.innerHTML = `<span class="bfm-hub-dot" style="width:${h.r * 2}px;height:${h.r * 2}px">${esc(hubInitial(h.g))}</span><span class="bfm-hub-label ${L.wide ? '' : 'is-narrow'}">${esc(h.g.label)}<small>${esc([h.g.sub, `${h.g.functions.length}`].filter(Boolean).join(' · '))}</small></span>`;
+        node.style.transform = `translate(${h.x - h.r}px, ${h.y - h.r}px)`;
+      }
+      stage.querySelectorAll('[data-hub]').forEach(n => { if (!seenHubs.has(n.dataset.hub)) { n.classList.add('is-leaving'); setTimeout(() => n.remove(), reduceMotion() ? 0 : 500); } });
+      // Functions: each bubble moves to its owner's branch.
+      L.pills.forEach((p, i) => {
+        let node = stage.querySelector(`[data-pill="${CSS.escape(p.f.id)}"]`);
+        if (!node) { node = document.createElement('div'); node.dataset.pill = p.f.id; stage.appendChild(node); }
+        node.className = `bfm-pill bfm-kind-${p.f.kind}${p.f.moved ? ' is-moved' : ''}${p.f.next_move ? ' is-next' : ''}`;
+        node.style.maxWidth = `${Math.max(120, p.max)}px`;
+        node.innerHTML = `${esc(p.f.name)}${p.f.next_move ? '<span class="bfm-tag">Next move</span>' : ''}`;
+        node.title = p.f.name;
+        if (build && !reduceMotion()) {
+          node.style.transition = 'none';
+          node.style.opacity = '0';
+          node.style.transform = `translate(${L.center.x}px, ${L.center.y}px) translate(-50%, -50%) scale(.4)`;
+          node.getBoundingClientRect();
+          node.style.transition = '';
+          node.style.transitionDelay = `${150 + i * 60}ms`;
+          requestAnimationFrame(() => { node.style.opacity = ''; node.style.transform = pillTransform(p); });
+          setTimeout(() => { node.style.transitionDelay = ''; }, 1200 + i * 60);
+        } else node.style.transform = pillTransform(p);
       });
-      board.querySelectorAll('.bfm-group').forEach(g => { if (![...g.querySelectorAll('[data-chip]')].some(c => before.has(c.dataset.chip))) g.classList.add('is-arriving'); });
+      const live = new Set(L.pills.map(p => p.f.id));
+      stage.querySelectorAll('[data-pill]').forEach(n => { if (!live.has(n.dataset.pill)) n.remove(); });
+      // Text version for screen readers.
+      stage.parentElement.querySelector('[data-mind-text]').innerHTML = `<ul>${L.hubs.map(h => `<li>${esc(h.g.label)}${h.g.sub ? ` (${esc(h.g.sub)})` : ''}: ${esc(h.g.functions.map(f => f.name + (f.next_move ? ' (next move)' : '')).join(', '))}</li>`).join('')}</ul>`;
+      return L;
     }
     function mapToolbar(side) {
       return `<div class="bfm-maptools" role="group" aria-label="Show your map"><button type="button" data-side="current" aria-pressed="${side === 'current'}">Today</button><button type="button" data-side="next" aria-pressed="${side === 'next'}">Next stage</button>
 <button type="button" class="bfm-link" data-replay>Replay the shift</button><button type="button" class="bfm-link" data-download>Download my map</button></div>`;
     }
+    function mindHtml() {
+      return `<div class="bfm-mindwrap"><div class="bfm-mind" data-board aria-hidden="true"><svg class="bfm-lines" xmlns="http://www.w3.org/2000/svg"></svg><div class="bfm-hub-center"><span>Your<br>business</span></div></div><div class="bfm-sr" data-mind-text></div></div>`;
+    }
     function wireMap(scope, startSide, auto) {
-      const board = scope.querySelector('[data-board]');
+      const stage = scope.querySelector('[data-board]');
       const cap = scope.querySelector('[data-caption]');
-      const moved = st.a.functions.filter(f => f.next.owner && f.current.owner && (f.current.owner !== f.next.owner || f.current.person.toLowerCase() !== f.next.person.toLowerCase())).length;
+      const moved = st.a.functions.filter(f => f.next.owner && f.current.owner && f.current.owner !== 'not_applicable' && (f.current.owner !== f.next.owner || f.current.person.toLowerCase() !== f.next.person.toLowerCase())).length;
       let side = startSide;
-      const set = (s2, animate) => {
+      const set = (s2, opts2) => {
         side = s2;
         scope.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.side === side)));
-        if (animate) shiftBoard(board, side); else board.innerHTML = boardHtml(side);
+        drawMind(stage, side, opts2 || {});
         cap.textContent = side === 'current' ? 'Today: who owns each function now.' : moved ? `Next stage: ${moved} function${moved === 1 ? '' : 's'} change${moved === 1 ? 's' : ''} owner.` : 'Next stage: the same owners as today.';
       };
-      scope.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { if (b.dataset.side !== side) set(b.dataset.side, true); }));
-      scope.querySelector('[data-replay]').addEventListener('click', () => { set('current', false); setTimeout(() => set('next', true), reduceMotion() ? 0 : 600); });
+      scope.querySelectorAll('[data-side]').forEach(b => b.addEventListener('click', () => { if (b.dataset.side !== side) set(b.dataset.side, { animate: true }); }));
+      scope.querySelector('[data-replay]').addEventListener('click', () => { set('current', { animate: true }); setTimeout(() => set('next', { animate: true }), reduceMotion() ? 0 : 1100); });
       scope.querySelector('[data-download]').addEventListener('click', () => downloadMap(side));
-      set(side, false);
-      if (auto && moved && side === 'current') setTimeout(() => { if (!destroyed && board.isConnected) set('next', true); }, reduceMotion() ? 0 : 1500 + Math.min(20, st.a.functions.length) * 70);
+      let rt = null;
+      const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (stage.isConnected) drawMind(stage, side); else root.removeEventListener('resize', onResize); }, 150); };
+      root.addEventListener('resize', onResize);
+      set(side, { build: auto });
+      if (auto && moved && side === 'current') setTimeout(() => { if (!destroyed && stage.isConnected) set('next', { animate: true }); }, reduceMotion() ? 0 : 1800 + Math.min(20, st.a.functions.length) * 60);
     }
-    // A picture of the map they can keep: drawn as SVG, saved as PNG.
+    // A picture of the mind map they can keep: drawn as SVG, saved as PNG.
     function downloadMap(side) {
-      const groups = E.mapGroups(def, st.a, side);
-      const W = 1200, pad = 40, cols = 3, gap = 20, cw = (W - pad * 2 - gap * (cols - 1)) / cols, chipH = 34;
+      const L = layoutMind(E.mapGroups(def, st.a, side), 1200);
       const x = s2 => String(s2).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      let y = 150, row = [], out = '', maxH = 0;
-      const flush = () => { y += maxH + gap; row = []; maxH = 0; };
-      groups.forEach((g, gi) => {
-        const col = gi % cols; if (col === 0 && gi) flush();
-        const h = 70 + g.functions.length * (chipH + 8) + 10; maxH = Math.max(maxH, h);
-        const gx = pad + col * (cw + gap);
-        out += `<rect x="${gx}" y="${y}" width="${cw}" height="${h}" rx="10" fill="#FFFEFB" stroke="${g.type === 'unassigned' ? '#A23838' : '#E8E0D4'}" ${g.type === 'future_hire' || g.type === 'unassigned' ? 'stroke-dasharray="6 5"' : ''}/>`;
-        out += `<text x="${gx + 18}" y="${y + 32}" font-family="Georgia, serif" font-size="22" fill="#0E2B3A">${x(g.label)}</text><text x="${gx + 18}" y="${y + 54}" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#5A6872">${x([g.sub, `${g.functions.length} function${g.functions.length === 1 ? '' : 's'}`].filter(Boolean).join(' · '))}</text>`;
-        g.functions.forEach((f, fi) => {
-          const cy = y + 68 + fi * (chipH + 8);
-          out += `<rect x="${gx + 16}" y="${cy}" width="${cw - 32}" height="${chipH}" rx="17" fill="${f.next_move ? '#FBF1DD' : f.moved ? '#E5F2F4' : '#F9F7F4'}" stroke="${f.next_move ? '#D9A13B' : f.moved ? '#007B8F' : '#E8E0D4'}"/><text x="${gx + 32}" y="${cy + 22}" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#24323B">${x(f.name)}${f.next_move ? ' ★ Next move' : ''}</text>`;
-        });
-      });
-      const H = y + maxH + pad + 40;
+      const top = 120, H = L.H + top + 70;
       const goals = (st.a.objective.ids || []).map(id => id === 'other' ? st.a.objective.other : (def.objectives.find(o => o.id === id) || {}).label).filter(Boolean).join(' · ');
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#F9F7F4"/>
-<text x="${pad}" y="70" font-family="Georgia, serif" font-size="40" fill="#0E2B3A">Business Function Map</text>
-<text x="${pad}" y="104" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#00606F">${x(side === 'next' ? 'Next stage' : 'Today')}${goals ? ` · Designing for: ${x(goals)}` : ''}</text>${out}
-${st.a.commitment.statement ? `<text x="${pad}" y="${H - 30}" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#0E2B3A">${x(st.a.commitment.statement.slice(0, 130))}</text>` : ''}</svg>`;
+      let g = L.lines.map(l => `<path d="${curve(l)}" fill="none" stroke="#C9BDB0" stroke-width="${l.w * 1.5}"/>`).join('');
+      g += `<circle cx="${L.center.x}" cy="${L.center.y}" r="${L.center.r}" fill="#0E2B3A"/><text x="${L.center.x}" y="${L.center.y - 4}" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#fff">Your</text><text x="${L.center.x}" y="${L.center.y + 16}" text-anchor="middle" font-family="Georgia, serif" font-size="17" fill="#fff">business</text>`;
+      for (const h of L.hubs) {
+        const fill = h.g.type === 'me' ? '#0E2B3A' : h.g.type === 'unassigned' ? '#F8E5E3' : '#E5F2F4';
+        g += `<circle cx="${h.x}" cy="${h.y}" r="${h.r}" fill="${fill}" stroke="${h.g.type === 'unassigned' ? '#A23838' : '#007B8F'}" ${['future_hire', 'unassigned'].includes(h.g.type) ? 'stroke-dasharray="5 4"' : ''}/><text x="${h.x}" y="${h.y + 7}" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="${h.g.type === 'me' ? '#fff' : '#0E2B3A'}">${x(hubInitial(h.g))}</text>`;
+        g += `<text x="${h.x}" y="${h.y + h.r + 18}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0E2B3A">${x(h.g.label)}</text>`;
+      }
+      for (const p of L.pills) {
+        const label = p.f.name + (p.f.next_move ? '  ★ Next move' : '');
+        const w = Math.min(p.max, label.length * 7.4 + 28), px = p.align === 'left' ? p.x - w : p.x;
+        g += `<rect x="${px}" y="${p.y - PILL_H / 2}" width="${w}" height="${PILL_H}" rx="17" fill="${p.f.next_move ? '#FBF1DD' : p.f.moved ? '#E5F2F4' : '#FFFEFB'}" stroke="${p.f.next_move ? '#D9A13B' : p.f.moved ? '#007B8F' : '#E8E0D4'}"/><text x="${px + 14}" y="${p.y + 5}" font-family="Helvetica, Arial, sans-serif" font-size="13.5" fill="#24323B">${x(label)}</text>`;
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${H}" viewBox="0 0 1200 ${H}"><rect width="100%" height="100%" fill="#F9F7F4"/>
+<text x="40" y="62" font-family="Georgia, serif" font-size="38" fill="#0E2B3A">Business Function Map</text>
+<text x="40" y="94" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#00606F">${x(side === 'next' ? 'Next stage' : 'Today')}${goals ? ` · Designing for: ${x(goals)}` : ''}</text>
+<g transform="translate(0 ${top})">${g}</g>
+${st.a.commitment.statement ? `<text x="40" y="${H - 30}" font-family="Georgia, serif" font-style="italic" font-size="18" fill="#0E2B3A">${x(st.a.commitment.statement.slice(0, 130))}</text>` : ''}</svg>`;
       const img = new Image();
       img.onload = () => {
-        const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2;
-        const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
-        c.toBlob(blob => {
+        const cv = document.createElement('canvas'); cv.width = 2400; cv.height = H * 2;
+        const ctx = cv.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+        cv.toBlob(blob => {
           if (!blob) return;
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `business-function-map-${side === 'next' ? 'next-stage' : 'today'}.png`;
-          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+          const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = `business-function-map-${side === 'next' ? 'next-stage' : 'today'}.png`;
+          document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(a2.href), 2000);
         });
       };
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    // What Your Structure Reveals (observations, how decisions flow, what the next stage asks),
+    // then the SWOT of the team structure, then the recommended focus it points to.
+    function intelHtml(an) {
+      const src = x => x ? ` <a class="bfm-src" href="${esc(x.url)}" target="_blank" rel="noopener">Source: ${esc(x.name)}<span class="bfm-sr"> (opens in a new tab)</span></a>` : '';
+      const reqs = an.requires.filter(t => !/^You’re designing for/.test(t));
+      const quad = (key, title, hint) => `<div class="bfm-swot-q bfm-swot-${key}"><h4>${title}</h4><p class="bfm-swot-hint">${hint}</p><ul>${an.swot[key].map(i => `<li>${esc(i.text)}</li>`).join('')}</ul></div>`;
+      return `<h3>What Your Structure Reveals</h3>${an.reveals.map(t => `<p>${esc(t)}</p>`).join('')}
+${an.decisions.length ? `<h4 class="bfm-subh">How decisions flow</h4>${an.decisions.map(d => `<p>${esc(d.text)}${src(d.source)}</p>`).join('')}` : ''}
+${an.stage.length || reqs.length ? `<h4 class="bfm-subh">For your next stage</h4>${an.stage.map(x => `<p><strong>${esc(x.title)}:</strong> ${esc(x.text)}${src(x.source)}</p>`).join('')}${reqs.map(t => `<p>${esc(t)}</p>`).join('')}` : ''}
+<h3>SWOT: Your Team Structure</h3><p class="bfm-muted">Based only on your functions and who covers them today. Opportunities also use the goals you chose.</p>
+<div class="bfm-swot">${quad('strengths', 'Strengths', 'What’s covered well')}${quad('weaknesses', 'Weaknesses', 'Gaps inside the structure')}${quad('opportunities', 'Opportunities', 'Moves within reach')}${quad('threats', 'Threats', 'What could slow you down')}</div>
+${an.focus.length ? `<h3>Your Recommended Focus</h3><ol class="bfm-focus">${an.focus.map(f => `<li>${esc(f.text)}</li>`).join('')}</ol>` : ''}`;
     }
 
     function renderCreate() {
@@ -416,21 +501,17 @@ ${st.a.commitment.statement ? `<text x="${pad}" y="${H - 30}" font-family="Georg
       const first = !st.seenMap;
       st.seenMap = true;
       el.innerHTML = frame(`<div class="bfm-map">${mapToolbar('current')}<p class="bfm-caption" data-caption aria-live="polite"></p>
-<div class="bfm-board${first ? ' is-building' : ''}" data-board></div></div>
+${mindHtml()}</div>
 <div class="bfm-meters">${bar(m.owner_now_pct, 'Functions you own today')}${bar(m.owner_next_pct, 'Functions you plan to own next')}</div>
 <div class="bfm-stats">${stat(m.total, 'Applicable functions')}${stat(`${m.unassigned_now}${m.unassigned_next !== m.unassigned_now ? ` → ${m.unassigned_next}` : ''}`, 'Unassigned (today → next)')}${stat(`${m.shared_now}${m.shared_next !== m.shared_now ? ` → ${m.shared_next}` : ''}`, 'Shared ownership')}${stat(m.changes, 'Functions changing')}${stat(m.future_hires, 'Needing a future hire')}${stat(m.more_support, 'Needing more support')}</div>
 <p class="bfm-note-text">${esc(s.note)}</p>
 <details class="bfm-tablewrap"><summary>See it as a table</summary><div class="bfm-compare-wrap"><table class="bfm-compare"><caption class="bfm-sr">Today and next-stage owners</caption><thead><tr><th scope="col">Business function</th><th scope="col">Today</th><th scope="col">Next stage</th></tr></thead><tbody>${rows}</tbody></table></div></details>
 <section class="bfm-intel" aria-labelledby="${pid}-intel"><h3 id="${pid}-intel" class="bfm-sr">Operational analysis</h3>
-${an.reveals.length ? `<h3>What Your Structure Reveals</h3>${list(an.reveals)}` : ''}
-${an.creating.length ? `<h3>What This Could Be Creating</h3>${list(an.creating)}` : ''}
-${an.requires.length ? `<h3>What Your Next Stage Requires</h3>${list(an.requires)}` : ''}
-${an.focus.length ? `<h3>Your Recommended Focus</h3><ol class="bfm-focus">${an.focus.map(f => `<li>${esc(f.text)}</li>`).join('')}</ol>` : ''}
-${an.strengths.length ? `<h3>Your Strengths</h3>${list(an.strengths)}` : ''}
+${intelHtml(an)}
 ${related && Array.isArray(related.audit_gaps) ? '<p class="bfm-muted bfm-small">This analysis also uses your Day 1 Operations Audit.</p>' : ''}</section>`,
       `<button type="button" class="bfm-btn bfm-btn-secondary" data-go="next">Back to Design Next</button><button type="button" class="bfm-btn bfm-btn-primary" data-go="commit">Pick My Next Move</button>`);
       wireFrame();
-      wireMap(el, 'current', true);
+      wireMap(el, 'current', first);
     }
 
     // ------------------------------------------------------------ step 5
@@ -440,10 +521,10 @@ ${related && Array.isArray(related.audit_gaps) ? '<p class="bfm-muted bfm-small"
       const fns = st.a.functions.filter(f => f.current.owner && f.current.owner !== 'not_applicable');
       const focus = E.analysis(def, st.a, opts.context, related).sections.focus;
       const savedMap = st.saved ? `<section class="bfm-final" aria-labelledby="${pid}-final"><h3 id="${pid}-final">Your Business Function Map</h3>
-<div class="bfm-map">${mapToolbar('next')}<p class="bfm-caption" data-caption aria-live="polite"></p><div class="bfm-board" data-board></div></div>
+<div class="bfm-map">${mapToolbar('next')}<p class="bfm-caption" data-caption aria-live="polite"></p>${mindHtml()}</div>
 ${c.statement ? `<blockquote class="bfm-commitment">${esc(c.statement)}</blockquote>` : ''}${opts.next ? nextHtml(opts.next) : ''}</section><h3 class="bfm-edit-h">Update your next move</h3>` : '';
       el.innerHTML = frame(`${savedMap}<p class="bfm-q">${esc(s.question)}</p>
-${focus.length ? `<p class="bfm-muted">Your recommended focus: ${esc(focus[0].text)}</p>` : ''}
+${focus.length ? `<div class="bfm-starts"><p class="bfm-point-t">Start from your recommended focus</p><ul class="bfm-cons">${focus.map((f, i) => `<li><div>${esc(f.text)}</div>${f.move ? `<button type="button" class="bfm-btn bfm-btn-quiet" data-start="${i}">Use this<span class="bfm-sr">: ${esc(f.text)}</span></button>` : ''}</li>`).join('')}</ul></div>` : ''}
 <div class="bfm-field"><label for="${pid}-cf">Which business function will you address first?</label><select id="${pid}-cf" data-key="commit_function"><option value="">Choose a function…</option>${fns.map(f => `<option value="${esc(f.id)}"${c.function_id === f.id ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
 <div class="bfm-field"><label for="${pid}-cm">My next move is to…</label><textarea id="${pid}-cm" data-key="commit_move" rows="2" maxlength="${def.limits.text}">${esc(c.move)}</textarea></div>
 <div class="bfm-field"><label for="${pid}-cs">So that…</label><textarea id="${pid}-cs" data-key="commit_so_that" rows="2" maxlength="${def.limits.text}">${esc(c.so_that)}</textarea></div>
@@ -462,6 +543,15 @@ ${focus.length ? `<p class="bfm-muted">Your recommended focus: ${esc(focus[0].te
       const rg = el.querySelector('[data-regen]');
       if (rg) rg.addEventListener('click', () => { st.a.commitment.statement_edited = false; regen(); changed(); renderCommit(); });
       el.querySelector('[data-submit]').addEventListener('click', submit);
+      el.querySelectorAll('[data-start]').forEach(b => b.addEventListener('click', () => {
+        const f = focus[Number(b.dataset.start)];
+        if (f.function_id && fns.some(x => x.id === f.function_id)) st.a.commitment.function_id = f.function_id;
+        st.a.commitment.move = f.move;
+        if (!st.a.commitment.statement_edited) st.a.commitment.statement = E.statementFor(st.a.commitment);
+        changed();
+        renderCommit();
+        const t = el.querySelector(`#${pid}-cs`); if (t) t.focus();
+      }));
     }
     function nextHtml(n) {
       return `<section class="bfm-next"><h3>${esc(n.heading || 'What’s next')}</h3>${n.body ? `<p>${esc(n.body)}</p>` : ''}
