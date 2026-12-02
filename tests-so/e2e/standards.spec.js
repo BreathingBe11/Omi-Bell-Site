@@ -1,5 +1,5 @@
 'use strict';
-// Day 6 Working Standards Builder: frustrations → adopt and write standards → results and document → Complete Day 6.
+// Day 6 Standards Builder: frustrations → adopt and write standards → results and document → Complete Day 6.
 const { test, expect } = require('@playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const postgres = require('postgres');

@@ -1,4 +1,4 @@
-/* Omi Toolkit · Working Standards Builder engine (schema version 1).
+/* Omi Toolkit · Standards Builder engine (schema version 1).
    Pure functions shared by the browser player and the server.
 
    Core Value (what matters) → Observable Behavior (how it shows up) → Working Standard

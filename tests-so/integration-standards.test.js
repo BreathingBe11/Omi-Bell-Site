@@ -1,5 +1,5 @@
 'use strict';
-// Working Standards Builder on Day 6: reads Day 1, 3, 4 and 5; one saved standard completes the daily action;
+// Standards Builder on Day 6: reads Day 1, 3, 4 and 5; one saved standard completes the daily action;
 // stays editable; AI suggestions only with a key; the Blueprint interface exposes structured standards.
 const test = require('node:test');
 const assert = require('node:assert/strict');
