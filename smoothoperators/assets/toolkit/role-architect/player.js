@@ -472,13 +472,13 @@ ${x.growth.length ? `<h4 class="ra-h4">Why This Matters for Growth</h4><ul class
       shell(`<p class="ra-back"><button type="button" class="ra-link" data-home>← All roles</button></p>
 <p class="ra-kicker">Role Blueprint · ${esc(roleTitle(r))}</p>${stepper(r)}
 <h2 class="ra-title" tabindex="-1">${done ? 'Your Role Blueprint' : 'Review your Role Blueprint'}</h2>
-${st.justSaved ? '<p class="ra-saved-note" role="status">Your Role Blueprint is saved. You can come back and update it anytime.</p>' : ''}
+${st.justSaved ? '<p class="ra-saved-note" role="status">Your Role Blueprint is saved. You can come back and update it anytime, or add another role below.</p>' : ''}
 ${!v.complete ? `<div class="ra-missing" role="alert"><p><strong>Before you save, finish:</strong></p><ul>${v.missing.map(m => `<li><button type="button" class="ra-link" data-step-fix="${esc(m.step)}">${esc(m.label)}</button></li>`).join('')}</ul></div>` : ''}
 ${analysis}
 <section class="ra-docwrap" aria-labelledby="${pid}-doc"><h3 id="${pid}-doc">${done ? 'The Role Blueprint to share' : 'Preview'}</h3><p class="ra-muted ra-measure">This is the document you can share with the person in the role, a contractor or a future hire. Your private assessment isn’t included.</p>
 <div class="ra-doctools"><button type="button" class="ra-btn ra-btn-quiet" data-print>Print or save as PDF</button><button type="button" class="ra-btn ra-btn-quiet" data-copy>Copy to clipboard</button><button type="button" class="ra-btn ra-btn-quiet" data-dup-this>Duplicate for another role</button><span class="ra-muted" data-copy-msg aria-live="polite"></span></div>
 <div class="ra-doc" data-doc>${docHtml(doc)}</div></section>
-<div class="ra-actions"><button type="button" class="ra-btn ra-btn-secondary" data-step-fix="identify">Edit this blueprint</button>${done ? '' : `<button type="button" class="ra-btn ra-btn-primary" data-finish>Save Role Blueprint</button>`}</div>
+<div class="ra-actions"><button type="button" class="ra-btn ra-btn-secondary" data-step-fix="identify">Edit this blueprint</button>${done ? `<button type="button" class="ra-btn ra-btn-primary" data-another>Add another role</button>` : `<button type="button" class="ra-btn ra-btn-primary" data-finish>Save Role Blueprint</button>`}</div>
 <p class="ra-error" data-error role="alert" hidden></p>
 ${done && st.submitted && opts.next ? nextHtml(opts.next) : ''}`);
       el.querySelector('[data-home]').addEventListener('click', () => { st.view = 'dashboard'; st.tab = 'blueprints'; render(); focusTitle(); });
@@ -492,6 +492,8 @@ ${done && st.submitted && opts.next ? nextHtml(opts.next) : ''}`);
         try { await navigator.clipboard.writeText(E.documentText(doc)); msg.textContent = 'Copied.'; } catch { msg.textContent = 'Copy didn’t work here. Select the document text and copy it.'; }
       });
       el.querySelector('[data-dup-this]').addEventListener('click', () => { if (st.a.roles.length >= def.limits.roles) return; const c = E.duplicateRole(def, r); st.a.roles.push(c); changed({ r: c }); openRole(c.id); });
+      const another = el.querySelector('[data-another]');
+      if (another) another.addEventListener('click', () => newRole(E.blankRole(def)));
       const fin = el.querySelector('[data-finish]');
       if (fin) fin.addEventListener('click', () => finish(r));
       wireComplete();
