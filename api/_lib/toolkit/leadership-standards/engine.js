@@ -127,7 +127,7 @@
     return [p1, p2, p3, p4].filter(Boolean).join('\n\n');
   }
 
-  // Suggested definition and behavioral standards for a value; variant rotates the wording.
+  // Suggested definition and Values in Action (looks like / doesn’t look like / commitment) for a value; variant rotates the wording.
   function suggestion(def, value, variant = 0) {
     const b = def.values_bank.find(x => x.id === value.id);
     const fill = t => t.replace(/\{value\}/g, value.name || 'This value').replace(/\{lower\}/g, (value.name || 'this value').toLowerCase());
@@ -163,8 +163,8 @@
     } else if (section === 'standards') {
       for (const v of a.values) {
         const s = v.standards;
-        if (s.looks.filter(Boolean).length < 2 || s.not.filter(Boolean).length < 1 || !s.commitment) missing.push({ id: `${v.id}.standards`, label: `Complete the standards for ${v.name}` });
-        else if (!s.approved) missing.push({ id: `${v.id}.standards_approve`, label: `Approve the standards for ${v.name}` });
+        if (s.looks.filter(Boolean).length < 2 || s.not.filter(Boolean).length < 1 || !s.commitment) missing.push({ id: `${v.id}.standards`, label: `Complete ${v.name} in action` });
+        else if (!s.approved) missing.push({ id: `${v.id}.standards_approve`, label: `Approve ${v.name} in action` });
       }
       if (!a.values.length) missing.push({ id: 'values', label: 'Choose your core values first' });
     } else throw new Error(`Unknown section: ${section}`);

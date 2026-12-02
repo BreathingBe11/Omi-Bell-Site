@@ -55,8 +55,8 @@ test('member builds their Leadership & Culture Standards and completes Day 3', a
   for (const v of ['Accountability', 'Trust', 'Respect']) await page.getByRole('button', { name: v, exact: true }).click();
   for (const box of await page.getByLabel('This definition fits').all()) await box.check();
   expect(await axe(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Continue to Behavioral Standards' }).click();
-  for (const box of await page.getByLabel('These standards fit').all()) await box.check();
+  await page.getByRole('button', { name: 'Continue to Values in Action' }).click();
+  for (const box of await page.getByLabel('This fits').all()) await box.check();
   await page.getByRole('button', { name: 'See my results' }).click();
   await expect(page.getByRole('heading', { name: 'Your Leadership Analysis' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Work may still route back to you' })).toBeVisible();

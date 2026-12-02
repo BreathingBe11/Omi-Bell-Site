@@ -1,0 +1,619 @@
+{
+ "id": "working-standards",
+ "schema_version": 1,
+ "version": 1,
+ "title": "Working Standards Builder",
+ "subtitle": "Company Working Standards",
+ "summary": "Turn your values and expectations into clear, observable working standards.",
+ "intro": "A working standard turns something that matters to you into something people can actually do, the same way, without checking with you first.",
+ "framework": [
+  {
+   "id": "value",
+   "label": "Core Value",
+   "help": "What matters to the organization.",
+   "example": "Accountability"
+  },
+  {
+   "id": "behavior",
+   "label": "Observable Behavior",
+   "help": "How that value is demonstrated.",
+   "example": "We communicate proactively."
+  },
+  {
+   "id": "standard",
+   "label": "Working Standard",
+   "help": "What the organization consistently expects.",
+   "example": "Communicate anticipated delays before the deadline and provide a revised delivery date."
+  }
+ ],
+ "friction": [
+  {
+   "id": "follow_up",
+   "label": "I constantly have to follow up for updates.",
+   "categories": [
+    "communication",
+    "execution"
+   ]
+  },
+  {
+   "id": "missed_deadlines",
+   "label": "People miss deadlines without communicating.",
+   "categories": [
+    "communication",
+    "execution"
+   ]
+  },
+  {
+   "id": "not_ready",
+   "label": "Work is submitted before it is ready.",
+   "categories": [
+    "quality",
+    "execution"
+   ]
+  },
+  {
+   "id": "problems_no_solutions",
+   "label": "People bring me problems without proposed solutions.",
+   "categories": [
+    "accountability"
+   ]
+  },
+  {
+   "id": "repeat_instructions",
+   "label": "I have to repeat the same instructions.",
+   "categories": [
+    "communication",
+    "collaboration"
+   ]
+  },
+  {
+   "id": "interpretation",
+   "label": "People interpret expectations differently.",
+   "categories": [
+    "quality",
+    "communication"
+   ]
+  },
+  {
+   "id": "customer_inconsistency",
+   "label": "Customers receive inconsistent experiences.",
+   "categories": [
+    "customer_experience",
+    "quality"
+   ]
+  },
+  {
+   "id": "avoid_conversations",
+   "label": "Team members avoid difficult conversations.",
+   "categories": [
+    "collaboration",
+    "accountability"
+   ]
+  },
+  {
+   "id": "decisions_outside",
+   "label": "People make decisions outside their authority.",
+   "categories": [
+    "accountability"
+   ]
+  },
+  {
+   "id": "preparing_to_hire",
+   "label": "I am preparing to hire and want to establish expectations early.",
+   "categories": [
+    "execution",
+    "communication",
+    "accountability"
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "id": "communication",
+   "label": "Communication",
+   "focus": "Response times, channels, updates and information sharing"
+  },
+  {
+   "id": "execution",
+   "label": "Execution",
+   "focus": "Deadlines, commitments and completion"
+  },
+  {
+   "id": "quality",
+   "label": "Quality",
+   "focus": "Accuracy, review and acceptance criteria"
+  },
+  {
+   "id": "accountability",
+   "label": "Accountability",
+   "focus": "Ownership, mistakes and problem resolution"
+  },
+  {
+   "id": "collaboration",
+   "label": "Collaboration",
+   "focus": "Feedback, disagreements and working relationships"
+  },
+  {
+   "id": "customer_experience",
+   "label": "Customer Experience",
+   "focus": "Service consistency and customer expectations"
+  }
+ ],
+ "audit_categories": {
+  "checklist.written_sops": [
+   "quality",
+   "execution"
+  ],
+  "checklist.sop_access": [
+   "execution"
+  ],
+  "checklist.core_values": [
+   "accountability",
+   "collaboration"
+  ],
+  "checklist.current_role_descriptions": [
+   "accountability"
+  ],
+  "checklist.onboarding": [
+   "communication",
+   "execution"
+  ],
+  "checklist.review_cadence": [
+   "communication"
+  ],
+  "clarity.behavior": [
+   "accountability",
+   "collaboration"
+  ],
+  "clarity.ownership": [
+   "accountability",
+   "execution"
+  ],
+  "clarity.priorities": [
+   "execution"
+  ]
+ },
+ "statuses": [
+  {
+   "id": "needs_definition",
+   "label": "Needs Definition"
+  },
+  {
+   "id": "developing",
+   "label": "Developing"
+  },
+  {
+   "id": "well_defined",
+   "label": "Well Defined"
+  }
+ ],
+ "criteria": [
+  {
+   "id": "clarity",
+   "label": "Clarity",
+   "question": "Is the expectation specific and understandable?"
+  },
+  {
+   "id": "observability",
+   "label": "Observability",
+   "question": "Can someone determine whether it has been met?"
+  },
+  {
+   "id": "ownership",
+   "label": "Ownership",
+   "question": "Is responsibility clearly assigned?"
+  },
+  {
+   "id": "consistency",
+   "label": "Consistency",
+   "question": "Can it be applied repeatedly under defined conditions?"
+  },
+  {
+   "id": "independence",
+   "label": "Independence",
+   "question": "Can someone follow it without unnecessary business owner intervention?"
+  }
+ ],
+ "fields": {
+  "name": {
+   "label": "Standard name",
+   "help": "A short, descriptive title.",
+   "example": "Delays communicated early"
+  },
+  "value": {
+   "label": "Associated core value",
+   "help": "Optional. What matters behind this standard."
+  },
+  "behavior": {
+   "label": "Observable behavior",
+   "help": "What does someone demonstrating this value actually do?",
+   "example": "We communicate proactively."
+  },
+  "standard": {
+   "label": "Working standard",
+   "help": "What is the specific expectation? Write it so two different people would do the same thing.",
+   "example": "Communicate anticipated delays before the deadline and provide a revised delivery date."
+  },
+  "roles": {
+   "label": "Responsible role",
+   "help": "Who is expected to follow or uphold this standard?"
+  },
+  "trigger": {
+   "label": "Trigger or frequency",
+   "help": "When does this standard apply?",
+   "example": "As soon as a deadline is at risk, and always before it passes."
+  },
+  "success": {
+   "label": "Success criteria",
+   "help": "How will someone know the standard has been met?",
+   "example": "No deadline passes without notice."
+  },
+  "exception": {
+   "label": "Exception or escalation",
+   "help": "What happens when the standard can’t be met?",
+   "example": "Escalate to the client relationship owner the same day."
+  }
+ },
+ "library": [
+  {
+   "key": "com_updates",
+   "category": "communication",
+   "name": "Proactive updates",
+   "value": "Accountability",
+   "behavior": "We keep people informed without being asked.",
+   "standard": "Assignment owners post a status update on each active assignment at the agreed interval, including progress, next step and any risks.",
+   "trigger": "Every [weekday by 4 p.m. / Friday] while an assignment is active.",
+   "success": "An update is posted on every active assignment by the agreed time, without anyone having to ask.",
+   "exception": "If an update can’t be posted on time, send a one-line note with when it will be posted.",
+   "friction": [
+    "follow_up",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "com_channels",
+   "category": "communication",
+   "name": "The right channel",
+   "value": "Respect",
+   "behavior": "We use the agreed channel so information is easy to find.",
+   "standard": "Use the designated channel for each type of information: [chat] for quick questions, [email] for client-facing messages, [project tool] for assignment updates and decisions.",
+   "trigger": "Whenever information is shared about work.",
+   "success": "Information about an assignment can be found in the designated channel without searching elsewhere.",
+   "exception": "When unsure which channel to use, use [project tool] and tag the assignment owner.",
+   "friction": [
+    "repeat_instructions",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "com_delays",
+   "category": "communication",
+   "name": "Delays communicated early",
+   "value": "Accountability",
+   "behavior": "We communicate proactively.",
+   "standard": "Assignment owners communicate anticipated delays before the agreed deadline, including the reason for the delay, its impact and a revised delivery date.",
+   "trigger": "As soon as a deadline is at risk, and always before it passes.",
+   "success": "No deadline passes without notice; every delay notice includes a reason, impact and revised date.",
+   "exception": "If the revised date affects a client commitment, escalate to [the role that owns the client relationship] the same day.",
+   "friction": [
+    "missed_deadlines",
+    "follow_up"
+   ]
+  },
+  {
+   "key": "com_decisions",
+   "category": "communication",
+   "name": "Decisions documented",
+   "value": "Transparency",
+   "behavior": "We write down decisions that affect others.",
+   "standard": "Record decisions that affect other people or business functions in [the shared decision log], with what was decided, by whom and why.",
+   "trigger": "Within one business day of a decision that affects another person or function.",
+   "success": "Decisions affecting others can be found in the decision log within one business day.",
+   "exception": "If it’s unclear whether a decision affects others, record it anyway.",
+   "friction": [
+    "interpretation",
+    "decisions_outside"
+   ]
+  },
+  {
+   "key": "exe_confirm",
+   "category": "execution",
+   "name": "Ownership confirmed",
+   "value": "Ownership",
+   "behavior": "We confirm what we’ve taken on.",
+   "standard": "When accepting an assignment, confirm the owner, the deliverable and the deadline in writing.",
+   "trigger": "Every time a new assignment is accepted.",
+   "success": "Every active assignment has a named owner and a confirmed deadline in writing.",
+   "exception": "If the deadline can’t be met, say so when accepting and propose an alternative date.",
+   "friction": [
+    "missed_deadlines",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "exe_blockers",
+   "category": "execution",
+   "name": "Blockers raised early",
+   "value": "Accountability",
+   "behavior": "We raise problems while there’s still time to fix them.",
+   "standard": "Communicate blockers as soon as they’re identified, with what’s blocked, what’s needed to unblock it and a proposed next step.",
+   "trigger": "Within [four working hours] of identifying a blocker.",
+   "success": "Blockers are raised within the agreed window and include a proposed next step.",
+   "exception": "If the blocker needs a decision outside your authority, escalate it following your decision rights.",
+   "friction": [
+    "follow_up",
+    "problems_no_solutions"
+   ]
+  },
+  {
+   "key": "exe_acceptance",
+   "category": "execution",
+   "name": "Done means done",
+   "value": "Excellence",
+   "behavior": "We finish work to the agreed standard.",
+   "standard": "Complete deliverables against the agreed acceptance criteria before marking them done.",
+   "trigger": "Before marking any deliverable complete.",
+   "success": "Deliverables marked complete meet every listed acceptance criterion.",
+   "exception": "If a criterion can’t be met, flag it before marking the work done.",
+   "friction": [
+    "not_ready",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "exe_tracking",
+   "category": "execution",
+   "name": "Tracker kept current",
+   "value": "Transparency",
+   "behavior": "We keep the status of work visible.",
+   "standard": "Update [the tracking system] when work starts, changes status or is completed.",
+   "trigger": "At each status change.",
+   "success": "The tracking system reflects the real status of work at the end of each day.",
+   "exception": "If you can’t update the tracker, send the update to the assignment owner the same day.",
+   "friction": [
+    "follow_up"
+   ]
+  },
+  {
+   "key": "qua_review",
+   "category": "quality",
+   "name": "Self-review before submitting",
+   "value": "Excellence",
+   "behavior": "We check our own work first.",
+   "standard": "Review deliverables against [the checklist] before submitting them for review or delivery.",
+   "trigger": "Before every submission.",
+   "success": "Submitted work passes the checklist on first review.",
+   "exception": "If you’re unsure whether work meets the standard, say so when you submit it.",
+   "friction": [
+    "not_ready"
+   ]
+  },
+  {
+   "key": "qua_accuracy",
+   "category": "quality",
+   "name": "Accuracy before it goes out",
+   "value": "Integrity",
+   "behavior": "We verify before we share.",
+   "standard": "Verify names, numbers, dates and links before information is sent outside the business.",
+   "trigger": "Before any external communication or deliverable.",
+   "success": "External communications go out without factual errors.",
+   "exception": "If something can’t be verified, hold it and ask [the responsible role] before sending.",
+   "friction": [
+    "not_ready",
+    "customer_inconsistency"
+   ]
+  },
+  {
+   "key": "qua_guidelines",
+   "category": "quality",
+   "name": "Brand and quality guidelines",
+   "value": "Excellence",
+   "behavior": "We deliver a consistent standard.",
+   "standard": "Follow the approved [brand and quality guidelines] for every client-facing deliverable.",
+   "trigger": "Every client-facing deliverable.",
+   "success": "Client-facing work matches the guidelines on review.",
+   "exception": "Where the guidelines don’t cover a situation, ask [the responsible role] and add the answer to the guidelines.",
+   "friction": [
+    "customer_inconsistency",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "qua_corrections",
+   "category": "quality",
+   "name": "Errors corrected and closed",
+   "value": "Integrity",
+   "behavior": "We own our mistakes and close the loop.",
+   "standard": "Correct identified errors and tell the people affected what was fixed and how it will be prevented.",
+   "trigger": "Within [one business day] of an error being identified.",
+   "success": "Every identified error has a correction and a note to those affected.",
+   "exception": "If the error affects a client, escalate to [the client relationship owner] immediately.",
+   "friction": [
+    "customer_inconsistency"
+   ]
+  },
+  {
+   "key": "acc_ownership",
+   "category": "accountability",
+   "name": "Ownership of outcomes",
+   "value": "Accountability",
+   "behavior": "We own results, not just tasks.",
+   "standard": "Take ownership of assigned outcomes: track them, raise risks early and see them through to completion.",
+   "trigger": "For every assigned outcome.",
+   "success": "Assigned outcomes are delivered or renegotiated before they’re missed.",
+   "exception": "If an outcome can’t be delivered, renegotiate it before the deadline.",
+   "friction": [
+    "follow_up",
+    "missed_deadlines"
+   ]
+  },
+  {
+   "key": "acc_solutions",
+   "category": "accountability",
+   "name": "Problems come with proposals",
+   "value": "Ownership",
+   "behavior": "We bring solutions, not just problems.",
+   "standard": "When raising an issue, include what happened, its impact and at least one proposed resolution.",
+   "trigger": "Whenever an issue is raised.",
+   "success": "Issues raised include impact and a proposed resolution.",
+   "exception": "If you don’t have a solution, say what you’ve tried and what you need.",
+   "friction": [
+    "problems_no_solutions"
+   ]
+  },
+  {
+   "key": "acc_corrective",
+   "category": "accountability",
+   "name": "Follow-through on corrective actions",
+   "value": "Integrity",
+   "behavior": "We do what we said we’d do.",
+   "standard": "Complete agreed corrective actions by the agreed date and confirm when they’re done.",
+   "trigger": "After any agreed corrective action.",
+   "success": "Corrective actions are completed and confirmed by the agreed date.",
+   "exception": "If a corrective action can’t be completed, say so before the date and propose a new one.",
+   "friction": [
+    "missed_deadlines"
+   ]
+  },
+  {
+   "key": "acc_escalate",
+   "category": "accountability",
+   "name": "Escalate outside your authority",
+   "value": "Accountability",
+   "behavior": "We act within our authority.",
+   "standard": "Escalate decisions that fall outside your assigned authority to the role named in your decision rights before acting.",
+   "trigger": "Whenever a decision falls outside your documented decision rights.",
+   "success": "Decisions outside a role’s authority are escalated before action is taken.",
+   "exception": "If the right person isn’t available and the matter is urgent, escalate to [backup role].",
+   "friction": [
+    "decisions_outside"
+   ]
+  },
+  {
+   "key": "col_disagree",
+   "category": "collaboration",
+   "name": "Disagreements addressed directly",
+   "value": "Respect",
+   "behavior": "We disagree openly and respectfully.",
+   "standard": "Raise disagreements directly with the person involved, privately and respectfully, before involving others.",
+   "trigger": "When a disagreement affects work.",
+   "success": "Disagreements are raised with the person involved first.",
+   "exception": "If it can’t be resolved between the two people, bring it to [the shared manager role] together.",
+   "friction": [
+    "avoid_conversations"
+   ]
+  },
+  {
+   "key": "col_changes",
+   "category": "collaboration",
+   "name": "Changes communicated",
+   "value": "Respect",
+   "behavior": "We consider how our work affects others.",
+   "standard": "Communicate changes that affect another person’s work before making them, with what’s changing and when.",
+   "trigger": "Before any change that affects someone else’s work.",
+   "success": "No one learns about a change that affects their work after it has happened.",
+   "exception": "If the change is urgent, communicate it as it happens and follow up in writing.",
+   "friction": [
+    "interpretation",
+    "repeat_instructions"
+   ]
+  },
+  {
+   "key": "col_feedback",
+   "category": "collaboration",
+   "name": "Specific, actionable feedback",
+   "value": "Growth",
+   "behavior": "We help each other improve.",
+   "standard": "Give feedback that names the specific situation, its impact and what to do differently.",
+   "trigger": "Whenever feedback is given.",
+   "success": "Feedback includes a situation, an impact and a next step.",
+   "exception": "If feedback is about a pattern, schedule a conversation rather than writing it.",
+   "friction": [
+    "avoid_conversations",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "col_handoffs",
+   "category": "collaboration",
+   "name": "Documented handoffs",
+   "value": "Clarity",
+   "behavior": "We hand off work so nothing is lost.",
+   "standard": "Document handoffs between roles with status, open items, deadlines and where to find files.",
+   "trigger": "Every time work moves from one role to another.",
+   "success": "The person receiving work can continue without asking for missing information.",
+   "exception": "If a handoff is urgent, hand off verbally and send the written note the same day.",
+   "friction": [
+    "repeat_instructions",
+    "interpretation"
+   ]
+  },
+  {
+   "key": "cx_response",
+   "category": "customer_experience",
+   "name": "Customer response window",
+   "value": "Service",
+   "behavior": "We respond promptly to customers.",
+   "standard": "Acknowledge every customer inquiry within [one business day], with a next step and when they’ll hear back.",
+   "trigger": "Every customer inquiry.",
+   "success": "Every inquiry is acknowledged within the response window.",
+   "exception": "If an inquiry can’t be acknowledged in time, a backup role responds.",
+   "friction": [
+    "customer_inconsistency"
+   ]
+  },
+  {
+   "key": "cx_changes",
+   "category": "customer_experience",
+   "name": "Commitment changes communicated",
+   "value": "Integrity",
+   "behavior": "We keep customers informed.",
+   "standard": "Communicate changes to customer commitments before the original date, with the reason and the new plan.",
+   "trigger": "Whenever a customer commitment will change.",
+   "success": "Customers hear about changes before the original date.",
+   "exception": "If the change affects price or scope, it follows the decision rights for that decision.",
+   "friction": [
+    "customer_inconsistency",
+    "missed_deadlines"
+   ]
+  },
+  {
+   "key": "cx_concerns",
+   "category": "customer_experience",
+   "name": "Concerns documented and escalated",
+   "value": "Service",
+   "behavior": "We don’t let customer concerns slip.",
+   "standard": "Document unresolved customer concerns in [the customer record] and escalate them to [the responsible role].",
+   "trigger": "When a concern isn’t resolved in the first conversation.",
+   "success": "Unresolved concerns are documented and escalated the same day.",
+   "exception": "If a concern involves a refund or exception, follow the decision rights for that decision.",
+   "friction": [
+    "customer_inconsistency"
+   ]
+  },
+  {
+   "key": "cx_delivery",
+   "category": "customer_experience",
+   "name": "Service delivery expectations",
+   "value": "Excellence",
+   "behavior": "Every customer gets the same experience.",
+   "standard": "Follow the established service delivery steps for every customer, including [onboarding, check-ins and wrap-up].",
+   "trigger": "Every customer engagement.",
+   "success": "Each customer receives every step of the service delivery process.",
+   "exception": "If a step can’t be delivered, tell the customer and the responsible role.",
+   "friction": [
+    "customer_inconsistency",
+    "preparing_to_hire"
+   ]
+  }
+ ],
+ "limits": {
+  "standards": 60,
+  "text": 400,
+  "name": 120,
+  "other": 300
+ },
+ "document": {
+  "title": "Company Working Standards"
+ }
+}

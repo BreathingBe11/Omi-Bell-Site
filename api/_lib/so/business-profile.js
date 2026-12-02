@@ -1,0 +1,109 @@
+'use strict';
+// Architecture (Smooth Operators):
+//   Data collection: Operations Audit · Business Function Map · Leadership Philosophy · Role Architect
+//                    · Decision Rights · Working Standards
+//     ↓
+//   Business Profile: persistent, connected, cumulative; the single source of truth for each business
+//     ↓
+//   Generated deliverables: Week 1 Business Architecture Blueprint · Week 2 Systems Plan
+//                           · Week 3 Business Scorecards → the Business Operating Playbook
+//
+// The Business Profile: one structured record per member and cohort that brings together every
+// foundational choice they make in the Reset, so Day 7's Business Architecture Blueprint (and Week 2
+// systems, Week 3 scorecards) can read a single source instead of each tool separately.
+//
+// It is assembled live from each tool's saved work (the sources of truth), so it never goes stale or
+// disagrees with what the member entered, and nothing is copied or re-entered. Every record keeps the
+// stable IDs its tool gave it (functions, roles, outcomes, decisions, standards).
+//
+// `shareable` holds what can go into a team-facing document; `private` holds the member's own analyses.
+
+const C = require('./core');
+const H = require('./http');
+const toolkit = require('../toolkit');
+const { requireUser, requireAdmin } = require('./identity');
+const BP = require('./blueprint');
+
+const PROFILE_VERSION = 1;
+
+async function latest(sql, userId, cohortId, toolId) {
+  return (await sql`select a.*, d.day_number from so_tool_assignments a left join so_days d on d.id = a.day_id
+                    where a.user_id = ${userId} and a.cohort_id = ${cohortId} and a.tool_id = ${toolId}
+                    order by (a.submitted_at is not null) desc, a.updated_at desc limit 1`)[0] || null;
+}
+const meta = r => (r ? { status: r.status, completed_at: r.submitted_at || null, updated_at: r.updated_at } : { status: 'not_started', completed_at: null, updated_at: null });
+
+async function operationsAudit(sql, userId, cohortId) {
+  const tool = toolkit.get('operations-audit');
+  const r = tool && await latest(sql, userId, cohortId, 'operations-audit');
+  if (!r || !r.submitted_at) return { ...meta(r), profile: null, gaps: [] };
+  const def = toolkit.definition('operations-audit', r.tool_version);
+  return { ...meta(r), profile: r.results && r.results.profile ? r.results.profile.name : null,
+    gaps: tool.engine.gaps(def, r.answers).map(g => ({ ref: g.ref, label: g.label, area: g.area, severity: g.severity })) };
+}
+
+async function businessProfile(sql, userId, cohortId) {
+  const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
+                            order by created_at desc limit 1`.catch(() => []))[0] || null;
+  const [audit, structure, leadership, roles, standards] = await Promise.all([
+    operationsAudit(sql, userId, cohortId),
+    BP.businessStructure(sql, userId, cohortId),
+    BP.leadershipStandards(sql, userId, cohortId),
+    BP.roleBlueprints(sql, userId, cohortId),
+    BP.workingStandards(sql, userId, cohortId),
+  ]);
+  const ra = roles || null;
+  const dr = ra && ra.decision_rights ? ra.decision_rights : null;
+  const days = {
+    1: { title: 'Operations Audit', status: audit.status, completed_at: audit.completed_at },
+    2: { title: 'Business Function Map', status: structure ? structure.status : 'not_started', completed_at: structure ? structure.completed_at : null },
+    3: { title: 'Leadership & Culture Standards', status: leadership ? leadership.status : 'not_started', completed_at: leadership ? leadership.completed_at : null },
+    4: { title: 'Role Blueprints', status: ra && ra.roles.some(r => r.completed) ? 'completed' : ra && ra.roles.length ? 'in_progress' : 'not_started', completed_at: ra ? ra.completed_at : null },
+    5: { title: 'Decision Rights & RACI', status: dr && dr.completed_at ? 'completed' : dr && (dr.decisions.length || (ra.raci && ra.raci.activities.length)) ? 'in_progress' : 'not_started', completed_at: dr ? dr.completed_at : null },
+    6: { title: 'Company Working Standards', status: standards ? standards.status : 'not_started', completed_at: standards ? standards.completed_at : null },
+  };
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  return {
+    profile_version: PROFILE_VERSION,
+    business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null },
+    updated_at: stamps.length ? new Date(Math.max(...stamps)).toISOString() : null,
+    days,
+    shareable: {
+      business_structure: structure ? { objective: structure.objective, objectives: structure.objectives, functions: structure.functions, commitment: structure.commitment } : null,
+      leadership: leadership ? { title: leadership.title, philosophy: leadership.philosophy, commitments: leadership.commitments, expectations: leadership.expectations,
+        values: leadership.values, decision_principles: leadership.decision_principles, comm_principles: leadership.comm_principles } : null,
+      roles: ra ? ra.roles.map(r => ({ id: r.id, title: r.title, archived: r.archived, completed: r.completed, status: r.status, arrangement: r.arrangement, owner_name: r.owner_name,
+        reports_to_role_id: r.reports_to_role_id, functions: r.functions, purpose: r.purpose, outcomes: r.outcomes, responsibilities: r.responsibilities, standards: r.standards, relations: r.relations })) : [],
+      decision_rights: dr ? { decisions: dr.decisions.filter(d => d.complete && d.approved).map(d => ({ id: d.id, name: d.name, function_id: d.function_id, role_id: d.role_id, level: d.level,
+        approver: d.approver, boundary: d.boundary, threshold_amount: d.threshold_amount, escalate_when: d.escalate_when, escalate_to: d.escalate_to, state: d.state, standard: d.standard })),
+        raci: ra.raci } : null,
+      working_standards: standards ? { standards: standards.standards.map(({ criteria, definition_status, ...x }) => x), priorities: standards.priorities } : null,
+    },
+    private: {
+      operations_audit: audit,
+      business_structure_analysis: structure ? { metrics: structure.metrics, analysis: structure.analysis, recommendations: structure.recommendations } : null,
+      role_clarity: ra ? ra.roles.map(r => ({ id: r.id, clarity: r.clarity })) : [],
+      decision_analysis: ra ? ra.private_analysis : null,
+      decision_improvement: dr ? dr.improvement : null,
+      working_standards_analysis: standards ? { findings: standards.findings, next_actions: standards.next_actions, friction: standards.friction,
+        standards: standards.standards.map(x => ({ id: x.id, definition_status: x.definition_status, criteria: x.criteria })) } : null,
+    },
+  };
+}
+
+const routes = {};
+routes['GET business-profile'] = async ({ sql, req, now }) => {
+  const user = await requireUser(req);
+  const ctx = await C.memberContext(sql, user, now);
+  return { business_profile: req.soPreview ? null : await businessProfile(sql, user.id, ctx.cohort.id) };
+};
+// Admins can read a member's profile (read-only), like their tool answers.
+routes['GET admin/members/:id/business-profile'] = async ({ sql, req, query, params }) => {
+  await requireAdmin(req, sql, 'view');
+  const userId = H.uuid(params.id, 'member');
+  const cohort = query.cohort && /^[0-9a-f-]{36}$/i.test(query.cohort)
+    ? (await sql`select * from so_cohorts where id = ${query.cohort}`)[0] || await C.loadCohort(sql) : await C.loadCohort(sql);
+  return { business_profile: await businessProfile(sql, userId, cohort.id) };
+};
+
+module.exports = { routes, businessProfile, PROFILE_VERSION };

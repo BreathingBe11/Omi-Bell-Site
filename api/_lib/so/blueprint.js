@@ -60,7 +60,27 @@ async function roleBlueprints(sql, userId, cohortId) {
   });
 }
 
+// Day 6: Company Working Standards, each with a stable ID and structured fields, for the Day 7
+// Blueprint, Week 2 systems and Week 3 scorecards.
+async function workingStandards(sql, userId, cohortId) {
+  const tool = toolkit.get('working-standards');
+  if (!tool) return null;
+  const r = (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohortId}
+                       and tool_id = 'working-standards' order by (submitted_at is not null) desc, updated_at desc limit 1`)[0];
+  if (!r) return null;
+  const def = toolkit.definition(tool.id, r.tool_version);
+  const rb = await roleBlueprints(sql, userId, cohortId);
+  const i = (await sql`select business_name from so_intakes where user_id = ${userId} and cohort_id = ${cohortId} order by created_at desc limit 1`.catch(() => []))[0];
+  const related = { business_name: i ? i.business_name : null, roles: rb ? rb.roles.filter(x => !x.archived).map(x => ({ id: x.id, title: x.title, arrangement: x.arrangement, status: x.status })) : [] };
+  return Object.assign(tool.engine.blueprintSection(def, r.answers, r.results, related), { status: r.status, completed_at: r.submitted_at, updated_at: r.updated_at });
+}
+
 const routes = {};
+routes['GET blueprint/working-standards'] = async ({ sql, req, now }) => {
+  const user = await requireUser(req);
+  const ctx = await C.memberContext(sql, user, now);
+  return { working_standards: req.soPreview ? null : await workingStandards(sql, user.id, ctx.cohort.id) };
+};
 // Day 5: the Decision Rights Matrix, written decision standards, RACI Matrix, the member's
 // own analysis and chosen improvement (the same saved Role Architect, by stable IDs).
 routes['GET blueprint/decision-rights'] = async ({ sql, req, now }) => {
@@ -85,4 +105,4 @@ routes['GET blueprint/business-structure'] = async ({ sql, req, now }) => {
   return { business_structure: req.soPreview ? null : await businessStructure(sql, user.id, ctx.cohort.id) };
 };
 
-module.exports = { routes, businessStructure, businessFunctions, leadershipStandards, roleBlueprints };
+module.exports = { routes, businessStructure, businessFunctions, leadershipStandards, roleBlueprints, workingStandards };

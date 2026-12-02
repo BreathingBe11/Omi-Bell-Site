@@ -294,3 +294,6 @@
   .ra-print .ra-doc-two { display: block; }
   .ra-print h5 { break-after: avoid; }
 }
+
+/* Numbers in the sans face: the serif's old-style figures read as letters (1 → I, 0 → O). */
+.ra-stat-n, .ra-metric-v { font-family: inherit !important; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }

@@ -11,11 +11,15 @@
     },
     "leadership-standards": {
       "current_version": 1,
-      "toolkit_commit": "56b52b4"
+      "toolkit_commit": "dbf8a10"
     },
     "role-architect": {
       "current_version": 1,
-      "toolkit_commit": "a40b081"
+      "toolkit_commit": "1ba1161"
+    },
+    "working-standards": {
+      "current_version": 1,
+      "toolkit_commit": "ffdab94"
     }
   }
 }

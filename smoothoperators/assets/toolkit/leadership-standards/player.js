@@ -1,7 +1,7 @@
 /* Omi Toolkit · Leadership Standards Builder player (schema version 1).
    Leadership Philosophy (10 questions, then a draft to edit and approve) →
    Core Values (bank, custom, paste existing; define and approve) →
-   Behavioral Standards (per value; edit, regenerate, approve) →
+   Values in Action (per value: what it looks like, what it doesn’t, the leader’s commitment; edit, regenerate, approve) →
    Your Results (private analysis + the team-facing Leadership & Culture Standards).
    Autosaves, resumes, and stays editable after saving. Requires engine.js first.
 
@@ -219,7 +219,7 @@ ${related && related.audit_has_values ? '<p class="lsb-note">Your Day 1 Operatio
 <fieldset class="lsb-group" data-key="values"><legend>Values bank <span class="lsb-count">${n} of ${L.values_max} chosen</span></legend><div class="lsb-bank">${def.values_bank.map(v => { const on = st.a.values.some(x => x.id === v.id); return `<button type="button" class="lsb-bankchip" aria-pressed="${on}" data-bank="${esc(v.id)}"${!on && n >= L.values_max ? ' disabled' : ''}>${esc(v.name)}</button>`; }).join('')}</div>
 <div class="lsb-add"><label for="${pid}-custom">Add your own value</label><div class="lsb-row"><input id="${pid}-custom" type="text" maxlength="40"${n >= L.values_max ? ' disabled' : ''}><button type="button" class="lsb-btn lsb-btn-quiet" data-custom${n >= L.values_max ? ' disabled' : ''}>Add</button></div></div></fieldset>
 <div class="lsb-cards">${st.a.values.map(card).join('')}</div>`,
-      `<button type="button" class="lsb-btn lsb-btn-secondary" data-go="philosophy">Back</button><button type="button" class="lsb-btn lsb-btn-primary" data-next>Continue to Behavioral Standards</button>`);
+      `<button type="button" class="lsb-btn lsb-btn-secondary" data-go="philosophy">Back</button><button type="button" class="lsb-btn lsb-btn-primary" data-next>Continue to Values in Action</button>`);
       wireFrame();
       el.querySelectorAll('[data-bank]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.bank;
@@ -259,8 +259,8 @@ ${v.standards[key].length < L.lines ? `<button type="button" class="lsb-link" da
 ${list(v, 'looks', 'What this looks like')}${list(v, 'not', 'What this does not look like')}
 <div class="lsb-field"><label for="${pid}-${v.id}-commit">Leadership commitment</label><input id="${pid}-${v.id}-commit" type="text" maxlength="${L.text}" value="${esc(v.standards.commitment)}" data-commit="${esc(v.id)}"></div>
 <div class="lsb-row"><button type="button" class="lsb-btn lsb-btn-quiet" data-sregen="${esc(v.id)}">Suggest new wording</button>
-<label class="lsb-check" data-key="${esc(v.id)}.standards_approve"><input type="checkbox" data-sok="${esc(v.id)}"${v.standards.approved ? ' checked' : ''}> These standards fit</label></div></div>`;
-      el.innerHTML = frame('Your behavioral standards', 'Behavioral Standards', `<p class="lsb-muted lsb-measure">For each value, here’s what it looks like in daily work, what it doesn’t look like, and what leadership commits to. Keep each behavior specific enough that someone could see it happen.</p>
+<label class="lsb-check" data-key="${esc(v.id)}.standards_approve"><input type="checkbox" data-sok="${esc(v.id)}"${v.standards.approved ? ' checked' : ''}> This fits</label></div></div>`;
+      el.innerHTML = frame('Your values in action', 'Values in Action', `<p class="lsb-muted lsb-measure">For each value, here’s what it looks like in daily work, what it doesn’t look like, and what leadership commits to. Keep each behavior specific enough that someone could see it happen.</p>
 <div class="lsb-cards">${st.a.values.map(card).join('')}</div>`,
       `<button type="button" class="lsb-btn lsb-btn-secondary" data-go="values">Back</button><button type="button" class="lsb-btn lsb-btn-primary" data-next>See my results</button>`);
       wireFrame();
