@@ -105,6 +105,28 @@
     return blankStandard(def, { key: L.key, name: L.name, category: L.category, value, behavior: L.behavior, standard: L.standard,
       roles: r ? [r.id] : ['all'], trigger: L.trigger, success: L.success, exception: L.exception });
   }
+  // Start a working standard from a value and one of its behaviors (Day 3's Values in Action, or one the
+  // member adds). Value and behavior are theirs; the category is a best guess from the closest library standard.
+  function fromBehavior(def, value, behavior, related) {
+    let best = null, bs = 0;
+    for (const L of def.library) { const sc = similarity(`${value} ${behavior}`, `${L.value} ${L.behavior} ${L.name} ${L.standard}`); if (sc > bs) { best = L; bs = sc; } }
+    return blankStandard(def, { value: str(value, def.limits.name), behavior: str(behavior, def.limits.text), category: best && bs >= 0.34 ? best.category : '', roles: ['all'] });
+  }
+  // Day 3 values with their "what this looks like" behaviors, plus values the member used on Day 6 only,
+  // each behavior marked with the standard already started from it.
+  function valuesInAction(def, answers, related) {
+    const a = normalize(def, answers);
+    const detail = (related && related.leadership && related.leadership.values_detail) || [];
+    const names = uniq([...detail.map(v => v.name), ...a.standards.map(s => s.value).filter(Boolean)].map(n => n.trim())).filter(Boolean);
+    const seen = new Set();
+    return names.filter(n => { const k = n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }).map(n => {
+      const d = detail.find(v => v.name.toLowerCase() === n.toLowerCase());
+      const mine = a.standards.filter(s => s.value.toLowerCase() === n.toLowerCase());
+      const behaviors = uniq([...(d ? d.looks || [] : []), ...mine.map(s => s.behavior).filter(Boolean)]);
+      return { name: d ? d.name : n, definition: d ? d.definition || '' : '', from_day3: !!d,
+        behaviors: behaviors.map(b => ({ text: b, from_day3: !!(d && (d.looks || []).includes(b)), standard_id: (mine.find(s => s.behavior === b) || {}).id || null })) };
+    });
+  }
   function recommendations(def, answers, related) {
     const a = normalize(def, answers);
     const score = {}, why = {};
@@ -445,7 +467,7 @@ Use only the findings provided. Never invent problems, people, numbers or facts.
     return p;
   }
 
-  return { TOOL_ID, SCHEMA_VERSION, uid, normalize, blankStandard, fromLibrary, recommendations, evaluate, validateStandard, validateSubmit, hasAnyAnswer, deriveStatus, progress,
+  return { TOOL_ID, SCHEMA_VERSION, uid, normalize, blankStandard, fromLibrary, fromBehavior, valuesInAction, recommendations, evaluate, validateStandard, validateSubmit, hasAnyAnswer, deriveStatus, progress,
     analysis, documentData, documentText, computeResults, resultLabel, blueprintSection, rolesText, roleLabel, roleList, findingsSig,
     assistValid, assistPrompt, cleanAssist, assistLocal, synthesisPrompt, cleanSynthesis, checkDefinition, complete };
 });

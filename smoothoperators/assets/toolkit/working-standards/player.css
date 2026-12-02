@@ -351,6 +351,19 @@
 .wsb-doc-value { break-inside: avoid; }
 @media (max-width: 760px) { .wsb-editor { grid-template-columns: 1fr; } .wsb-eval { position: static; } .wsb-bars li { grid-template-columns: 7.5rem 1fr 1.6rem; } }
 
+/* Values in Action (Day 3) on the Day 6 categories step */
+.wsb-values { max-width: 62rem; margin: 0 0 1.75rem; }
+.wsb-vcards { list-style: none; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+.wsb-vcard { border: 1px solid var(--wsb-line); border-left: 4px solid var(--wsb-gold); border-radius: var(--wsb-radius); background: var(--wsb-card); padding: .85rem 1rem; }
+.wsb-vcard h4 { margin: 0 0 .25rem; font-family: var(--wsb-serif); font-weight: 400; font-size: 1.3rem; color: var(--wsb-ink); }
+.wsb-behs { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .5rem; }
+.wsb-behs li { display: flex; flex-wrap: wrap; gap: .35rem .6rem; align-items: center; justify-content: space-between; padding: .45rem 0; border-top: 1px solid var(--wsb-line); }
+.wsb-behs li > span { flex: 1 1 12rem; }
+.wsb-addbeh { flex-wrap: nowrap; margin-top: .4rem; }
+.wsb-addbeh input { flex: 1; min-width: 0; }
+.wsb-addval { margin-top: .8rem; }
+.wsb-addval > summary { cursor: pointer; color: var(--wsb-accent-deep); font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+
 /* Print: only the document. */
 .wsb-print-root { display: none; }
 @media print {

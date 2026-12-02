@@ -96,8 +96,10 @@ ${kicker ? `<p class="wsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="wsb-title"
     // ------------------------------------------------------------ 1. frustrations
     function renderFriction() {
       const ids = st.a.friction.ids;
+      const fromDay3 = values().length;
       frame('Working Standards Builder', 'Where are you experiencing recurring frustration, inconsistency or unnecessary intervention in your business?', 'Choose all that apply. We’ll use them to recommend standards.',
-        `<details class="wsb-framework"><summary>How a working standard is built</summary><div class="wsb-fw">${def.framework.map(f => `<div class="wsb-fw-step"><p class="wsb-kicker">${esc(f.label)}</p><p class="wsb-small wsb-muted">${esc(f.help)}</p><p class="wsb-fw-ex">${esc(f.example)}</p></div>`).join('<span class="wsb-fw-arrow" aria-hidden="true">→</span>')}</div>
+        `<p class="wsb-note wsb-measure">${fromDay3 ? 'On Day 3 you named your values and what they look like in action. Today you turn them into specific expectations people can follow without checking with you.' : 'Your values say what matters. Working standards turn that into specific expectations people can follow without checking with you.'}</p>
+<details class="wsb-framework"><summary>How a working standard is built</summary><div class="wsb-fw">${def.framework.map(f => `<div class="wsb-fw-step"><p class="wsb-kicker">${esc(f.label)}</p><p class="wsb-small wsb-muted">${esc(f.help)}</p><p class="wsb-fw-ex">${esc(f.example)}</p></div>`).join('<span class="wsb-fw-arrow" aria-hidden="true">→</span>')}</div>
 <p class="wsb-small">The goal is to move from expectations people interpret differently to standards they can follow the same way, without checking with you.</p></details>
 <fieldset class="wsb-group"><legend class="wsb-sr">Frustrations</legend><div class="wsb-choices">${def.friction.map(f => `<label class="wsb-choice"><input type="checkbox" value="${esc(f.id)}" data-fr${ids.includes(f.id) ? ' checked' : ''}><span>${esc(f.label)}</span></label>`).join('')}
 <label class="wsb-choice"><input type="checkbox" value="other" data-fr${ids.includes('other') ? ' checked' : ''}><span>Other</span></label></div>
@@ -115,14 +117,50 @@ ${kicker ? `<p class="wsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="wsb-title"
     function renderCategories() {
       const rec = E.recommendations(def, st.a, related);
       const order = rec.categories.slice().sort((x, y) => Number(y.recommended) - Number(x.recommended));
-      frame('Working Standards Builder', 'Choose a category to work on', 'Recommended categories are based on the frustrations you chose and your Day 1 Operations Audit. Work through them in any order; one standard completes today.',
-        `<ul class="wsb-cats">${order.map(c => `<li class="wsb-cat${c.recommended ? ' is-rec' : ''}"><div class="wsb-cat-head"><h3>${esc(c.label)}</h3>${c.recommended ? '<span class="wsb-tag wsb-tag-rec">Recommended</span>' : ''}</div>
+      frame('Working Standards Builder', 'Choose where to start', 'Start from your values, or from a category. Recommended categories are based on the frustrations you chose and your Day 1 Operations Audit. Work in any order; one standard completes today.',
+        `${valuesSection()}<h3 class="wsb-h3">Start from a category</h3><ul class="wsb-cats">${order.map(c => `<li class="wsb-cat${c.recommended ? ' is-rec' : ''}"><div class="wsb-cat-head"><h3>${esc(c.label)}</h3>${c.recommended ? '<span class="wsb-tag wsb-tag-rec">Recommended</span>' : ''}</div>
 <p class="wsb-small wsb-muted">${esc(c.focus)}</p>${c.reasons.length ? `<p class="wsb-small">Because: ${esc(c.reasons.slice(0, 2).join(' · '))}</p>` : ''}
 <p class="wsb-small">${c.count ? `${c.count} standard${c.count === 1 ? '' : 's'} so far` : 'No standards yet'}</p>
 <button type="button" class="wsb-btn wsb-btn-sm ${c.recommended ? 'wsb-btn-primary' : 'wsb-btn-secondary'}" data-cat="${esc(c.id)}">Open ${esc(c.label)}</button></li>`).join('')}</ul>`,
         `<button type="button" class="wsb-btn wsb-btn-secondary" data-go="friction">Back</button><button type="button" class="wsb-btn wsb-btn-secondary" data-scratch>Write a standard from scratch</button>`);
       el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => go('library', { cat: b.dataset.cat })));
       el.querySelector('[data-scratch]').addEventListener('click', () => newStandard(E.blankStandard(def)));
+      wireValues();
+    }
+    // Values in Action: Day 3 values and their behaviors, shown here to turn into working standards.
+    // Members can add another behavior to a value, or another value, when something else comes to mind.
+    function valuesSection() {
+      const vals = E.valuesInAction(def, st.a, related);
+      const day3 = vals.some(v => v.from_day3);
+      const beh = (v, b, i) => `<li><span>${esc(b.text)}</span>${b.standard_id ? ` <button type="button" class="wsb-link wsb-small" data-edit="${esc(b.standard_id)}">Open its standard<span class="wsb-sr">: ${esc(b.text)}</span></button>`
+        : ` <button type="button" class="wsb-btn wsb-btn-sm wsb-btn-secondary" data-frombeh="${esc(v.name)}" data-beh="${esc(b.text)}">Turn this into a working standard<span class="wsb-sr">: ${esc(b.text)}</span></button>`}</li>`;
+      return `<section class="wsb-values" aria-labelledby="${pid}-vh"><h3 class="wsb-h3" id="${pid}-vh">${day3 ? 'Start from your Day 3 values' : 'Start from a value'}</h3>
+<p class="wsb-small wsb-muted wsb-measure">${day3 ? 'These are the values and “what this looks like” behaviors you wrote on Day 3 (Values in Action). Turn any behavior into a working standard, or add more as they come to you.' : 'Name something that matters in your business and how it shows up. You can turn it into a working standard right away.'}</p>
+${vals.length ? `<ul class="wsb-vcards">${vals.map((v, n) => `<li class="wsb-vcard"><h4>${esc(v.name)}${v.from_day3 ? '' : ' <span class="wsb-small wsb-muted">(added today)</span>'}</h4>${v.definition ? `<p class="wsb-small wsb-muted">${esc(v.definition)}</p>` : ''}
+${v.behaviors.length ? `<ul class="wsb-behs">${v.behaviors.map((b, i) => beh(v, b, i)).join('')}</ul>` : '<p class="wsb-small wsb-muted">No behaviors yet.</p>'}
+<div class="wsb-row wsb-addbeh"><label class="wsb-sr" for="${pid}-ab-${n}">Another behavior for ${esc(v.name)}</label><input id="${pid}-ab-${n}" type="text" maxlength="${def.limits.text}" placeholder="Add another behavior for ${esc(v.name)}" data-newbeh="${esc(v.name)}"><button type="button" class="wsb-btn wsb-btn-sm wsb-btn-secondary" data-addbeh="${esc(v.name)}">Add<span class="wsb-sr"> behavior for ${esc(v.name)}</span></button></div></li>`).join('')}</ul>` : ''}
+<details class="wsb-addval"${vals.length ? '' : ' open'}><summary>${vals.length ? 'Add another value' : 'Add a value'}</summary><div class="wsb-two">
+<div class="wsb-field"><label for="${pid}-nv">Value</label><input id="${pid}-nv" type="text" maxlength="${def.limits.name}" placeholder="e.g. Reliability" data-nv></div>
+<div class="wsb-field"><label for="${pid}-nb">What it looks like in action</label><input id="${pid}-nb" type="text" maxlength="${def.limits.text}" placeholder="e.g. We do what we said we’d do, when we said we’d do it." data-nb></div></div>
+<button type="button" class="wsb-btn wsb-btn-sm wsb-btn-secondary" data-addval>Add and turn into a working standard</button></details></section>`;
+    }
+    function wireValues() {
+      const start = (value, behavior) => newStandard(E.fromBehavior(def, value, behavior, related));
+      el.querySelectorAll('[data-frombeh]').forEach(b => b.addEventListener('click', () => start(b.dataset.frombeh, b.dataset.beh)));
+      el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => go('edit', { editId: b.dataset.edit })));
+      el.querySelectorAll('[data-addbeh]').forEach(b => b.addEventListener('click', () => {
+        const inp = [...el.querySelectorAll('[data-newbeh]')].find(i => i.dataset.newbeh === b.dataset.addbeh);
+        if (!inp.value.trim()) { inp.focus(); return; }
+        start(b.dataset.addbeh, inp.value.trim());
+      }));
+      el.querySelectorAll('[data-newbeh]').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (i.value.trim()) start(i.dataset.newbeh, i.value.trim()); } }));
+      const av = el.querySelector('[data-addval]');
+      if (av) av.addEventListener('click', () => {
+        const v = el.querySelector('[data-nv]'), b = el.querySelector('[data-nb]');
+        if (!v.value.trim()) { v.focus(); return; }
+        if (!b.value.trim()) { b.focus(); return; }
+        start(v.value.trim(), b.value.trim());
+      });
     }
     function renderLibrary() {
       const rec = E.recommendations(def, st.a, related);
@@ -174,7 +212,8 @@ ${rows ? `<textarea id="${pid}-${k}" rows="${rows}" maxlength="${def.limits.text
       const decs = (related && related.decisions) || [];
       const detailsOpen = s.roles.length || s.trigger || s.success || s.exception || s.role_other;
       const confirming = st.confirmDel === s.id;
-      frame(catLabel(s.category) || 'New standard', s.name || 'Build a working standard', 'Start with the value and the behavior, then write the standard so two different people would do the same thing.',
+      const fromValue = s.value && s.behavior && !s.standard && !s.key;
+      frame(catLabel(s.category) || 'New standard', s.name || 'Build a working standard', fromValue ? `You’re starting from ${s.value}: “${s.behavior}”. Now write what exactly is expected, who it applies to, when, and how you’d know.` : 'Start with the value and the behavior, then write the standard so two different people would do the same thing.',
         `<div class="wsb-editor"><div class="wsb-form">
 <div class="wsb-field"><label for="${pid}-name">${esc(F.name.label)} <span class="wsb-req">(required)</span></label><input id="${pid}-name" type="text" maxlength="${def.limits.name}" data-f="name" data-key="name" value="${esc(s.name)}" placeholder="e.g. ${esc(F.name.example)}"></div>
 <div class="wsb-field"><label for="${pid}-cat">Category <span class="wsb-req">(required)</span></label><select id="${pid}-cat" data-cat data-key="category"><option value="">Choose…</option>${def.categories.map(c => `<option value="${esc(c.id)}"${c.id === s.category ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>
