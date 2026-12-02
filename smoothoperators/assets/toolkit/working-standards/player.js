@@ -122,7 +122,7 @@ ${kicker ? `<p class="wsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="wsb-title"
 <p class="wsb-small wsb-muted">${esc(c.focus)}</p>${c.reasons.length ? `<p class="wsb-small">Because: ${esc(c.reasons.slice(0, 2).join(' · '))}</p>` : ''}
 <p class="wsb-small">${c.count ? `${c.count} standard${c.count === 1 ? '' : 's'} so far` : 'No standards yet'}</p>
 <button type="button" class="wsb-btn wsb-btn-sm ${c.recommended ? 'wsb-btn-primary' : 'wsb-btn-secondary'}" data-cat="${esc(c.id)}">Open ${esc(c.label)}</button></li>`).join('')}</ul>`,
-        `<button type="button" class="wsb-btn wsb-btn-secondary" data-go="friction">Back</button><button type="button" class="wsb-btn wsb-btn-secondary" data-scratch>Write a standard from scratch</button>`);
+        `<button type="button" class="wsb-btn wsb-btn-secondary" data-go="friction">Back</button><button type="button" class="wsb-btn wsb-btn-secondary" data-scratch>Write a standard from scratch</button><button type="button" class="wsb-btn wsb-btn-primary" data-go="standards">Next: Your Standards</button>`);
       el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => go('library', { cat: b.dataset.cat })));
       el.querySelector('[data-scratch]').addEventListener('click', () => newStandard(E.blankStandard(def)));
       wireValues();
@@ -173,7 +173,7 @@ ${v.behaviors.length ? `<ul class="wsb-behs">${v.behaviors.map((b, i) => beh(v, 
 <div class="wsb-row"><button type="button" class="wsb-btn wsb-btn-sm wsb-btn-primary" data-adopt="${esc(x.key)}">Adopt<span class="wsb-sr">: ${esc(x.name)}</span></button><button type="button" class="wsb-btn wsb-btn-sm wsb-btn-secondary" data-custom="${esc(x.key)}">Customize<span class="wsb-sr">: ${esc(x.name)}</span></button></div></li>`).join('')}</ul>`
   : '<p class="wsb-muted">You’ve used every suggestion in this category. Write your own below.</p>'}
 <p class="wsb-justsaved" role="status">${st.justSaved ? esc(st.justSaved) : ''}</p>`,
-        `<button type="button" class="wsb-btn wsb-btn-secondary" data-go="categories">All categories</button><button type="button" class="wsb-btn wsb-btn-secondary" data-scratchcat>Write my own ${esc(c.label)} standard</button>`);
+        `<button type="button" class="wsb-btn wsb-btn-secondary" data-go="categories">All categories</button><button type="button" class="wsb-btn wsb-btn-secondary" data-scratchcat>Write my own ${esc(c.label)} standard</button><button type="button" class="wsb-btn wsb-btn-primary" data-go="standards">Next: Your Standards</button>`);
       st.justSaved = null;
       el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => go('edit', { editId: b.dataset.edit })));
       el.querySelectorAll('[data-adopt]').forEach(b => b.addEventListener('click', async () => {
