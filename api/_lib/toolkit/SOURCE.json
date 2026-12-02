@@ -3,11 +3,15 @@
   "tools": {
     "operations-audit": {
       "current_version": 1,
-      "toolkit_commit": "19e0ba2"
+      "toolkit_commit": "3f24410"
     },
     "business-function-map": {
       "current_version": 1,
-      "toolkit_commit": "2cca08a"
+      "toolkit_commit": "3f24410"
+    },
+    "leadership-standards": {
+      "current_version": 1,
+      "toolkit_commit": "3f24410"
     }
   }
 }

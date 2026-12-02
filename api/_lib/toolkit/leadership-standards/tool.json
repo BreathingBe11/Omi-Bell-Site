@@ -1,0 +1,27 @@
+{
+  "id": "leadership-standards",
+  "title": "Leadership Standards Builder",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": {
+    "1": "definition.v1.json"
+  },
+  "contexts": [
+    "reset",
+    "standalone"
+  ],
+  "editable_after_submit": true,
+  "completes_day": false,
+  "day_completion": "button",
+  "uses": [
+    "operations-audit",
+    "business-function-map",
+    "profile"
+  ],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  }
+}

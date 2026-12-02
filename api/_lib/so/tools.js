@@ -20,18 +20,41 @@ const CONTEXT = 'reset'; // Smooth Operators is the Reset: recommendations name 
 const editable = tool => !!(tool.manifest && tool.manifest.editable_after_submit);
 const completesDay = tool => !!(tool.manifest && tool.manifest.completes_day);
 
-// Findings from other tools this one reads (by the other tool's own IDs). Today:
-// flagged gaps from the member's latest submitted Operations Audit in this cohort.
+// Findings from other tools this one reads, by those tools' own IDs (never copies):
+// - operations-audit: flagged gaps, the Operator Profile, whether values are written down
+// - business-function-map: ownership metrics from the latest map
+// - profile: the business name from the member's application
+// Missing tools simply leave their part out.
 async function relatedFor(sql, a) {
   const uses = (a.tool.manifest && a.tool.manifest.uses) || [];
-  if (!uses.includes('operations-audit')) return null;
-  const audit = toolkit.get('operations-audit');
-  if (!audit || !audit.engine.gaps) return null;
-  const r = (await sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
-                       and tool_id = 'operations-audit' and submitted_at is not null order by submitted_at desc limit 1`)[0];
-  if (!r) return null;
-  const def = toolkit.definition('operations-audit', r.tool_version);
-  return def ? { audit_gaps: audit.engine.gaps(def, r.answers).map(g => g.ref), audit_submitted_at: r.submitted_at } : null;
+  const out = {};
+  if (uses.includes('operations-audit')) {
+    const audit = toolkit.get('operations-audit');
+    const r = audit && audit.engine.gaps ? (await sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+                         and tool_id = 'operations-audit' and submitted_at is not null order by submitted_at desc limit 1`)[0] : null;
+    const def = r && toolkit.definition('operations-audit', r.tool_version);
+    if (def) {
+      out.audit_gaps = audit.engine.gaps(def, r.answers).map(g => g.ref);
+      out.audit_submitted_at = r.submitted_at;
+      if (r.results && r.results.profile) out.audit_profile = r.results.profile.name;
+      out.audit_has_values = !!(r.answers && r.answers.checklist && r.answers.checklist.core_values === 'yes');
+    }
+  }
+  if (uses.includes('business-function-map')) {
+    const map = toolkit.get('business-function-map');
+    const r = map ? (await sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+                     and tool_id = 'business-function-map' order by (submitted_at is not null) desc, updated_at desc limit 1`)[0] : null;
+    const def = r && toolkit.definition('business-function-map', r.tool_version);
+    if (def && map.engine.validateStep(def, r.answers, 'today').complete) {
+      const m = map.engine.metrics(def, r.answers);
+      out.map = { owner_now_pct: m.owner_now_pct, owner_next_pct: m.owner_next_pct, unassigned_now: m.unassigned_now, total: m.total };
+    }
+  }
+  if (uses.includes('profile')) {
+    const i = (await sql`select business_name from so_intakes where user_id = ${a.user.id} and cohort_id = ${a.cohort.id} order by created_at desc limit 1`.catch(() => []))[0];
+    if (i && i.business_name) out.business_name = i.business_name;
+  }
+  return Object.keys(out).length ? out : null;
 }
 function resultsFor(tool, def, answers, context, related, now) {
   const E = tool.engine;
