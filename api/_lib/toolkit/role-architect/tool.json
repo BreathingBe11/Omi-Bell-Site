@@ -26,5 +26,14 @@
     "player": "player.js",
     "styles": "player.css",
     "standalone_page": "standalone.html"
+  },
+  "scope": "cohort",
+  "module": "blueprints",
+  "aliases": {
+    "decision-rights": {
+      "title": "Decision Rights & RACI (Role Architect)",
+      "module": "decisions",
+      "summary": "Distribute decision-making: who decides what, within which limits, and who is accountable for the work."
+    }
   }
 }

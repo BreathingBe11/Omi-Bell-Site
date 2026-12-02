@@ -61,6 +61,14 @@ async function roleBlueprints(sql, userId, cohortId) {
 }
 
 const routes = {};
+// Day 5: the Decision Rights Matrix, written decision standards, RACI Matrix, the member's
+// own analysis and chosen improvement (the same saved Role Architect, by stable IDs).
+routes['GET blueprint/decision-rights'] = async ({ sql, req, now }) => {
+  const user = await requireUser(req);
+  const ctx = await C.memberContext(sql, user, now);
+  const rb = req.soPreview ? null : await roleBlueprints(sql, user.id, ctx.cohort.id);
+  return { decision_rights: rb ? { decision_rights: rb.decision_rights, raci: rb.raci, analysis: rb.private_analysis, roles: rb.roles.map(r => ({ id: r.id, title: r.title, archived: r.archived })) } : null };
+};
 routes['GET blueprint/role-blueprints'] = async ({ sql, req, now }) => {
   const user = await requireUser(req);
   const ctx = await C.memberContext(sql, user, now);

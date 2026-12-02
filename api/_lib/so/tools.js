@@ -19,6 +19,11 @@ const CONTEXT = 'reset'; // Smooth Operators is the Reset: recommendations name 
 // Per-tool settings from the toolkit manifest. The Operations Audit is final once
 // submitted; living tools (the Business Function Map) stay editable and re-analyze on change.
 const editable = tool => !!(tool.manifest && tool.manifest.editable_after_submit);
+// A tool saved once per member and cohort (the Role Architect) is shared by every day that opens it,
+// under its own ID; an alias (Day 5's "decision-rights") opens a different module of the same saved work.
+const storageId = tool => tool.storage_id || tool.id;
+const cohortScoped = tool => !!(tool.manifest && tool.manifest.scope === 'cohort');
+const moduleOf = tool => tool.module || undefined;
 const completesDay = tool => !!(tool.manifest && tool.manifest.completes_day);
 
 // Findings from other tools this one reads, by those tools' own IDs (never copies):
@@ -63,7 +68,11 @@ async function relatedFor(sql, a) {
     const def = r && toolkit.definition('leadership-standards', r.tool_version);
     if (def && r.submitted_at) {
       const d = ls.engine.documentData(def, r.answers, null);
-      out.leadership = { philosophy: d.philosophy, values: d.values.map(v => v.name) };
+      const la = ls.engine.normalize(def, r.answers);
+      out.leadership = { philosophy: d.philosophy, values: d.values.map(v => v.name), decision_principles: d.decision_principles,
+        // How they said they want to lead (going forward) and how it works today, by option ID.
+        ideal: { decisions: la.q.decisions.ideal, delegation: la.q.delegation.ideal, pressure: la.q.pressure.ideal },
+        current: { decisions: la.q.decisions.current, delegation: la.q.delegation.current, pressure: la.q.pressure.current } };
     }
   }
   if (uses.includes('profile')) {
@@ -101,7 +110,9 @@ function stateOut(row, tool) {
     return { assignment_id: null, tool_id: tool.id, tool_version: tool.current_version, status: 'not_started',
       answers: blank, section_completed_at: {}, submitted_at: null, results: null, focus_gap: null };
   }
-  return { assignment_id: row.id, tool_id: row.tool_id, tool_version: row.tool_version, status: row.status, answers: row.answers,
+  const E = tool.engine;
+  const status = E && E.moduleStatus ? E.moduleStatus(defFor(tool, row.tool_version), row.answers, moduleOf(tool)) : row.status;
+  return { assignment_id: row.id, tool_id: row.tool_id, tool_version: row.tool_version, status, answers: row.answers,
     section_completed_at: row.section_completed_at || {}, submitted_at: row.submitted_at, results: row.results, focus_gap: row.focus_gap,
     updated_at: row.updated_at };
 }
@@ -109,8 +120,13 @@ function stateOut(row, tool) {
 // Short summary for cards on Today, the day page, the calendar and the Library.
 function cardOut(row, tool, def) {
   const E = tool.engine;
-  const base = { id: tool.id, title: def.title, summary: def.summary || '', status: row ? row.status : 'not_started',
+  const status = row && E.moduleStatus ? E.moduleStatus(def, row.answers, moduleOf(tool)) : row ? row.status : 'not_started';
+  const base = { id: tool.id, title: tool.module === 'decisions' ? tool.title.replace(/ \(Role Architect\)$/, '') : def.title, summary: tool.summary || def.summary || '', status,
     submitted_at: row ? row.submitted_at : null, editable: editable(tool) };
+  if (E.moduleProgress && tool.module && tool.module !== (tool.manifest && tool.manifest.module)) {
+    const p = E.moduleProgress(def, row ? row.answers : {}, tool.module);
+    return Object.assign(base, { answered: p.answered, total: p.total, progress_label: p.label, profile: status === 'completed' ? p.label : null });
+  }
   if (E.progress) {
     const p = E.progress(def, row ? row.answers : {});
     return Object.assign(base, { answered: p.answered, total: p.total, progress_label: p.label,
@@ -124,15 +140,24 @@ function cardOut(row, tool, def) {
 }
 
 async function loadRow(sql, a, { lock = false } = {}) {
-  const q = sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
-                and day_id = ${a.day.id} and tool_id = ${a.tool.id}`;
+  const q = cohortScoped(a.tool)
+    ? sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+          and tool_id = ${storageId(a.tool)} order by updated_at desc limit 1`
+    : sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+          and day_id = ${a.day.id} and tool_id = ${a.tool.id}`;
   return (await (lock ? sql`${q} for update` : q))[0] || null;
 }
 
 // Creates the assignment on first save, pinned to the current definition version.
 async function ensureRow(tx, a) {
+  if (cohortScoped(a.tool)) {
+    // One saved Role Architect per member and cohort, whichever day opens it first.
+    await tx`select pg_advisory_xact_lock(hashtext(${`tool:${a.user.id}:${a.cohort.id}:${storageId(a.tool)}`}))`;
+    const existing = await loadRow(tx, a, { lock: true });
+    if (existing) return existing;
+  }
   await tx`insert into so_tool_assignments (user_id, cohort_id, day_id, tool_id, tool_version, context)
-           values (${a.user.id}, ${a.cohort.id}, ${a.day.id}, ${a.tool.id}, ${a.tool.current_version}, ${CONTEXT})
+           values (${a.user.id}, ${a.cohort.id}, ${a.day.id}, ${storageId(a.tool)}, ${a.tool.current_version}, ${CONTEXT})
            on conflict (user_id, cohort_id, day_id, tool_id) do nothing`;
   return loadRow(tx, a, { lock: true });
 }
@@ -164,7 +189,11 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
   const prog = req.soPreview ? null : (await sql`select completed_at from so_day_progress where user_id = ${a.user.id} and cohort_id = ${a.cohort.id} and day_id = ${a.day.id}`)[0];
   // The day's own Small Doable Action, so a tool can show the same words as the day page.
   const day_action = a.day.action_body ? { title: a.day.action_title && a.day.action_title !== 'Today’s action' ? a.day.action_title : null, body: a.day.action_body } : null;
+  // Parts of a shared tool that are open now (the Role Architect's Decision Rights unlock with Day 5).
+  const modules = a.tool.module ? [...new Set([a.tool.module, ...days.filter(d => d.tool_id && C.dayState(a.cohort, d, now) === 'available')
+    .map(d => toolkit.get(d.tool_id)).filter(t => t && storageId(t) === storageId(a.tool) && t.module).map(t => t.module)])] : null;
   return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, day_action, editable: editable(a.tool),
+    module: a.tool.module || null, modules, title: a.tool.module === 'decisions' ? 'Decision Rights & RACI' : def.title,
     day_completion: (a.tool.manifest && a.tool.manifest.day_completion) || null, day_completed: !!(prog && prog.completed_at), state: stateOut(row, a.tool) };
 };
 
@@ -180,7 +209,7 @@ routes['PUT day/:n/tool'] = async ({ sql, req, now, params }) => {
     if (r.submitted_at && editable(a.tool)) {
       const def = defFor(a.tool, r.tool_version);
       const answers = E.normalize(def, raw);
-      const ok = E.validateSubmit(def, answers).complete;
+      const ok = E.validateSubmit(def, answers, moduleOf(a.tool)).complete;
       const results = ok ? resultsFor(a.tool, def, answers, r.context, await relatedFor(tx, a), now) : r.results;
       return (await tx`update so_tool_assignments set answers = ${tx.json(answers)}, status = ${ok ? 'completed' : 'in_progress'},
                        results = ${results ? tx.json(results) : null}, updated_at = now() where id = ${r.id} returning *`)[0];
@@ -224,12 +253,14 @@ routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
     if (E.validateSubmit) {
       if (r.submitted_at && !editable(a.tool)) return r;
       const def = defFor(a.tool, r.tool_version);
-      const answers = E.normalize(def, raw);
+      let answers = E.normalize(def, raw);
       await tx`update so_tool_assignments set answers = ${tx.json(answers)}, updated_at = now() where id = ${r.id}`;
-      const v = E.validateSubmit(def, answers);
+      const v = E.validateSubmit(def, answers, moduleOf(a.tool));
       if (!v.complete) throw new HttpError(400, 'incomplete', 'Some answers are still needed.', { missing: v.missing });
+      // Modules record their own completion inside the saved answers (Day 5's Decision Rights).
+      if (E.markComplete) answers = E.markComplete(def, answers, moduleOf(a.tool), now.toISOString());
       const results = resultsFor(a.tool, def, answers, r.context, await relatedFor(tx, a), now);
-      const out = (await tx`update so_tool_assignments set submitted_at = coalesce(submitted_at, ${now}), status = 'completed',
+      const out = (await tx`update so_tool_assignments set answers = ${tx.json(answers)}, submitted_at = coalesce(submitted_at, ${now}), status = 'completed',
                             results = ${tx.json(results)}, updated_at = now() where id = ${r.id} returning *`)[0];
       if (completesDay(a.tool)) await markDayComplete(tx, a);
       return out;
@@ -283,6 +314,27 @@ routes['POST day/:n/tool/assist'] = async ({ sql, req, now, params }) => {
   return E.assistLocal(def, answers, ask, related);
 };
 
+// AI write-up of a tool's deterministic findings (Day 5 Decision Rights analysis). Returns the
+// cleaned text for the member's saved findings; the tool stores it with their answers. Without a key
+// (or if AI fails) it answers 409 and the tool shows its own written analysis.
+routes['POST day/:n/tool/synthesize'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const E = a.tool.engine;
+  if (!E.synthesisPrompt) throw new HttpError(404, 'not_found', 'This tool doesn’t offer an AI summary.');
+  if (!ai.available() || req.soPreview) throw new HttpError(409, 'ai_unavailable', 'AI summaries aren’t turned on.');
+  const row = await loadRow(sql, a);
+  if (!row) throw new HttpError(400, 'invalid_input', 'Save your work first.');
+  const def = defFor(a.tool, row.tool_version);
+  const related = await relatedFor(sql, a);
+  const prompt = E.synthesisPrompt(def, row.answers, related);
+  if (!prompt) throw new HttpError(400, 'invalid_input', 'There’s nothing to summarize yet.');
+  try { await H.rateLimit(sql, `assist:${a.user.id}`, 60, 3600); } catch (e) { if (e.code === 'rate_limited') throw new HttpError(409, 'ai_unavailable', 'AI summaries are paused for a bit.'); throw e; }
+  const reply = await ai.structured(prompt);
+  const out = reply && E.cleanSynthesis(def, row.answers, related, reply);
+  if (!out) throw new HttpError(409, 'ai_unavailable', 'The AI summary didn’t come through. Your written analysis is below.');
+  return out;
+};
+
 // Optional focus gap, chosen from the member's flagged items after submission.
 routes['PUT day/:n/tool/focus'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
@@ -309,7 +361,8 @@ routes['GET tools'] = async ({ sql, req, now }) => {
     if (C.dayState(ctx.cohort, d, now) !== 'available') continue;
     const tool = toolkit.get(d.tool_id);
     if (!tool) continue;
-    const row = rows.find(r => r.day_id === d.id && r.tool_id === tool.id) || null;
+    const row = (cohortScoped(tool) ? rows.filter(r => r.tool_id === storageId(tool)).sort((x, y) => y.updated_at - x.updated_at)[0]
+      : rows.find(r => r.day_id === d.id && r.tool_id === tool.id)) || null;
     out.push({ day_number: d.day_number, day_title: d.title, ...cardOut(row, tool, defFor(tool, row ? row.tool_version : tool.current_version)) });
   }
   return { tools: out };
@@ -319,8 +372,9 @@ routes['GET tools'] = async ({ sql, req, now }) => {
 async function dayToolCard(sql, cohort, day, userId) {
   const tool = day.tool_id ? toolkit.get(day.tool_id) : null;
   if (!tool) return null;
-  const row = userId ? (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohort.id}
-                                  and day_id = ${day.id} and tool_id = ${tool.id}`)[0] || null : null;
+  const row = !userId ? null : cohortScoped(tool)
+    ? (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohort.id} and tool_id = ${storageId(tool)} order by updated_at desc limit 1`)[0] || null
+    : (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohort.id} and day_id = ${day.id} and tool_id = ${tool.id}`)[0] || null;
   return cardOut(row, tool, defFor(tool, row ? row.tool_version : tool.current_version));
 }
 

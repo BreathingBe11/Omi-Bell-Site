@@ -5,7 +5,8 @@
    Autosaves, resumes, stays editable. Requires engine.js first.
 
    OmiToolkit.tools['role-architect'].mount(el, { definition, context, adapter, related, next, onComplete })
-   adapter: load() · save(answers) · submit(answers) · assist(request)?   (assist may reject with code 'ai_unavailable') */
+   adapter: load() · save(answers) · submit(answers) · assist(request)? · synthesize()?
+   opts.module: 'blueprints' (Day 4) | 'decisions' (Day 5: Decision Rights & RACI); opts.modules: unlocked parts. */
 (function (root) {
   'use strict';
   const T = (root.OmiToolkit = root.OmiToolkit || {});
@@ -27,7 +28,10 @@
     const related = opts.related || null;
     const pid = `ra${++seq}`;
     const STEPS = def.steps;
-    const st = { view: 'dashboard', tab: 'blueprints', roleId: null, step: 'identify', a: E.normalize(def, {}), server: null, readOnly: false, submitted: false,
+    // Which part of the Role Architect this day opens (Day 4: blueprints, Day 5: decisions), and which parts are unlocked.
+    const module = opts.module === 'decisions' ? 'decisions' : 'blueprints';
+    const modules = opts.modules || ['blueprints', 'decisions'];
+    const st = { view: 'dashboard', tab: 'blueprints', dstep: 'discover', raciView: null, roleId: null, step: 'identify', a: E.normalize(def, {}), server: null, readOnly: false, submitted: false,
       assist: null, assistBusy: false, confirm: null, justSaved: false, showArchived: false };
     const save = { inflight: null, dirty: false, attempt: 0, timer: null, debounce: null, status: 'idle' };
     let destroyed = false;
@@ -73,13 +77,20 @@
 
     // ------------------------------------------------------------ shell
     function tabs() {
-      return `<nav class="ra-tabs" aria-label="Role Architect sections"><ul>${def.sections.map(s => s.active
-        ? `<li><button type="button" data-tab="${esc(s.id)}"${st.view === 'dashboard' && st.tab === s.id ? ' aria-current="page"' : ''}>${esc(s.label)}</button></li>`
+      const cur = s => (s.module === 'decisions' ? st.view === 'decisions' && (s.id === 'raci' ? st.dstep === 'raci' : st.dstep !== 'raci') : st.view === 'dashboard' && st.tab === s.id);
+      return `<nav class="ra-tabs" aria-label="Role Architect sections"><ul>${def.sections.map(s => s.active || (s.module === 'decisions' && decisionsUnlocked())
+        ? `<li><button type="button" data-tab="${esc(s.id)}"${cur(s) ? ' aria-current="page"' : ''}>${esc(s.label)}</button></li>`
         : `<li><span class="ra-tab-soon" aria-disabled="true">${esc(s.label)} <small>${esc(s.note || 'Coming soon')}</small></span></li>`).join('')}</ul></nav>`;
     }
     function shell(body) {
       el.innerHTML = `${tabs()}${body}<p class="ra-save" data-save role="status" aria-live="polite"></p>`;
-      el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { st.view = 'dashboard'; st.tab = b.dataset.tab; st.assist = null; render(); focusTitle(); }));
+      el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+        st.assist = null;
+        if (b.dataset.tab === 'decision_rights') { st.view = 'decisions'; st.dstep = ['raci', 'analysis', 'improve'].includes(DR().step) ? 'discover' : DR().step; }
+        else if (b.dataset.tab === 'raci') { st.view = 'decisions'; st.dstep = 'raci'; }
+        else { st.view = 'dashboard'; st.tab = b.dataset.tab; }
+        render(); focusTitle();
+      }));
       setSave(st.readOnly ? 'readonly' : save.status === 'error' ? 'error' : save.status === 'saved' ? 'saved' : 'idle');
     }
     function focusTitle() { const h = el.querySelector('.ra-title'); if (h) { h.focus(); h.scrollIntoView({ block: 'start' }); } }
@@ -536,8 +547,311 @@ ${(n.actions || []).map((a2, i) => `<a class="ra-btn ${i || c ? 'ra-btn-secondar
       });
     }
 
+    // ================================================================ Day 5: Decision Rights & RACI
+    const DSTEPS = def.decision_steps || [];
+    const DR = () => st.a.decision_rights;
+    const RC = () => st.a.raci;
+    const decisionsUnlocked = () => modules.includes('decisions');
+    function dchanged(wait) { changed({ r: null, wait: wait || 0 }); }
+    function partyOptions(cur, { blank = 'Choose…', exclude = null } = {}) {
+      return `<option value="">${esc(blank)}</option>${E.parties(def, st.a).filter(p => p.id !== exclude).map(p => `<option value="${esc(p.id)}"${p.id === cur ? ' selected' : ''}>${esc(p.label)}</option>`).join('')}`;
+    }
+    function dStepper() {
+      const i = DSTEPS.findIndex(s => s.id === st.dstep);
+      return `<nav class="ra-steps" aria-label="Decision Rights steps"><ol>${DSTEPS.map((s, n) => `<li><button type="button" data-dstep="${esc(s.id)}"${s.id === st.dstep ? ' aria-current="step"' : ''}><span class="ra-step-n" aria-hidden="true">${n + 1}</span>${esc(s.label)}</button></li>`).join('')}</ol>
+<div class="ra-bar" aria-hidden="true"><span style="width:${Math.round(((i + 1) / DSTEPS.length) * 100)}%"></span></div></nav>`;
+    }
+    function dFrame(body, actions) {
+      const S = DSTEPS.find(s => s.id === st.dstep);
+      shell(`<p class="ra-kicker">Decision Rights · Day 5</p>${dStepper()}
+${DR().completed_at ? '<p class="ra-saved-note" role="status">Your Decision Rights are saved. You can keep refining them anytime.</p>' : ''}
+<h2 class="ra-title" tabindex="-1">${esc(S.title)}</h2><p class="ra-guide ra-measure">${esc(S.guidance)}</p>
+<p class="ra-small ra-muted" role="status" data-min>${minText()}</p>
+<div class="ra-missing" data-missing role="alert" hidden></div>${body}<div class="ra-actions">${actions}</div><p class="ra-error" data-error role="alert" hidden></p>`);
+      el.querySelectorAll('[data-dstep]').forEach(b => b.addEventListener('click', () => goD(b.dataset.dstep)));
+      el.querySelectorAll('[data-dnext]').forEach(b => b.addEventListener('click', () => goD(DSTEPS[DSTEPS.findIndex(s => s.id === st.dstep) + 1].id)));
+      el.querySelectorAll('[data-dprev]').forEach(b => b.addEventListener('click', () => goD(DSTEPS[Math.max(0, DSTEPS.findIndex(s => s.id === st.dstep) - 1)].id)));
+    }
+    function minText() {
+      const v = E.validateDecisions(def, st.a);
+      return `Today’s minimum: ${v.missing.length ? `${4 - v.missing.length} of 4 done.` : 'all done.'} ${v.missing.length ? esc(v.missing.map(m => m.label).join(' ')) : ''}`;
+    }
+    function updateMin() { const m = el.querySelector('[data-min]'); if (m) m.innerHTML = minText(); }
+    function goD(step) { st.view = 'decisions'; st.dstep = step; DR().step = step; dchanged(300); render(); focusTitle(); }
+    const dNav = (label, first) => `${first ? '' : '<button type="button" class="ra-btn ra-btn-secondary" data-dprev>Back</button>'}<button type="button" class="ra-btn ra-btn-primary" data-dnext>${esc(label || 'Continue')}</button>`;
+    const fnOptions = cur => `<option value="">No specific function</option>${allFunctions().map(f => `<option value="${esc(f.id)}"${f.id === cur ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}`;
+
+    // Quick role (for owners who skipped Day 4, or to add a future hire / unassigned role)
+    function quickRoleHtml() {
+      return `<details class="ra-quickrole"${active().length ? '' : ' open'}><summary>Add a role${active().length ? '' : ' (you haven’t defined any yet)'}</summary>
+<p class="ra-small ra-muted">Roles are shared with your Role Blueprints. You can fill in the full blueprint later.</p>
+<div class="ra-two"><div class="ra-field"><label for="${pid}-qt">Role title</label><input id="${pid}-qt" type="text" maxlength="${def.limits.title}" data-qr-title placeholder="e.g. Office Manager"></div>
+<div class="ra-field"><label for="${pid}-qf">Business function</label><select id="${pid}-qf" data-qr-fn>${fnOptions('')}</select></div>
+<div class="ra-field"><label for="${pid}-qa">Who holds it</label><select id="${pid}-qa" data-qr-arr>${def.arrangements.map(x => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}</select></div>
+<div class="ra-field"><label for="${pid}-qs">Status</label><select id="${pid}-qs" data-qr-status><option value="current">Current role</option><option value="future">Future role (not filled yet)</option></select></div></div>
+<button type="button" class="ra-btn ra-btn-secondary" data-qr-add>Add role</button></details>`;
+    }
+    function wireQuickRole() {
+      const b = el.querySelector('[data-qr-add]');
+      if (!b) return;
+      b.addEventListener('click', () => {
+        const t = el.querySelector('[data-qr-title]').value.trim();
+        if (!t) { el.querySelector('[data-qr-title]').focus(); return; }
+        if (st.a.roles.length >= def.limits.roles) return;
+        const arrv = el.querySelector('[data-qr-arr]').value, fn = el.querySelector('[data-qr-fn]').value;
+        st.a.roles.push(E.blankRole(def, { title: t, function_ids: fn ? [fn] : [], arrangement: arrv, owner_name: arrv === 'owner' ? 'Me' : '', status: el.querySelector('[data-qr-status]').value }));
+        dchanged(); render(); const q = el.querySelector('[data-qr-title]'); if (q) q.focus();
+      });
+    }
+    const active = () => st.a.roles.filter(r => !r.archived);
+
+    function renderDiscover() {
+      const sug = E.suggestDecisions(def, st.a, related);
+      const groups = {};
+      for (const s of sug) (groups[s.function_id || 'other'] = groups[s.function_id || 'other'] || []).push(s);
+      const D = DR().decisions;
+      dFrame(`${D.length ? `<h3 class="ra-h3">Your decisions (${D.length})</h3><ul class="ra-chosen">${D.map(d => `<li><span>${esc(d.name)}</span>${d.function_id ? ` <span class="ra-muted ra-small">${esc(fnNames.get(d.function_id) || d.function_id)}</span>` : ''} <button type="button" class="ra-link" data-drem="${esc(d.id)}">Remove<span class="ra-sr"> ${esc(d.name)}</span></button></li>`).join('')}</ul>` : '<p class="ra-note">Choose three to five decisions to start. This is a quick start; you can add the rest of your business over time.</p>'}
+<h3 class="ra-h3">Suggested decisions</h3>${sug.length ? Object.entries(groups).map(([fid, list]) => `<section class="ra-sgroup" aria-label="${esc(fnNames.get(fid) || 'Other')}"><h4 class="ra-h4">${esc(fnNames.get(fid) || 'Other')}</h4><ul class="ra-sugs">${list.map(s => `<li class="ra-sug"><p>${esc(s.name)}${s.from === 'responsibility' ? ` <span class="ra-muted ra-small">(from your ${esc(s.from_role)} responsibilities)</span>` : ''}</p>
+<div class="ra-row"><button type="button" class="ra-btn ra-btn-sm ra-btn-primary" data-dadd="${esc(s.key)}">Add<span class="ra-sr">: ${esc(s.name)}</span></button><button type="button" class="ra-link" data-ddismiss="${esc(s.key)}">Not relevant<span class="ra-sr">: ${esc(s.name)}</span></button></div></li>`).join('')}</ul></section>`).join('')
+  : '<p class="ra-muted">No more suggestions from your functions and roles. Add your own below.</p>'}
+<div class="ra-add-item"><label for="${pid}-dn">Add your own decision</label><div class="ra-row"><input id="${pid}-dn" type="text" maxlength="${def.limits.text}" data-dnew placeholder="e.g. Approve a client payment plan"><select aria-label="Business function for this decision" data-dnewfn>${fnOptions('')}</select><button type="button" class="ra-btn ra-btn-secondary" data-dnewadd>Add</button></div></div>
+${quickRoleHtml()}`, dNav('Assign authority', true));
+      el.querySelectorAll('[data-dadd]').forEach(b => b.addEventListener('click', () => {
+        const s = sug.find(x => x.key === b.dataset.dadd);
+        if (!s || D.length >= def.limits.decisions) return;
+        D.push(E.newDecision(def, s)); dchanged(); render();
+        const nb = el.querySelector('[data-dadd]') || el.querySelector('[data-dnext]'); if (nb) nb.focus();
+      }));
+      el.querySelectorAll('[data-ddismiss]').forEach(b => b.addEventListener('click', () => { DR().dismissed.push(b.dataset.ddismiss); dchanged(); render(); const nb = el.querySelector('[data-dadd]') || el.querySelector('[data-dnew]'); if (nb) nb.focus(); }));
+      el.querySelectorAll('[data-drem]').forEach(b => b.addEventListener('click', () => { DR().decisions = D.filter(d => d.id !== b.dataset.drem); dchanged(); render(); focusTitle(); }));
+      const addOwn = () => {
+        const inp = el.querySelector('[data-dnew]'), v = inp.value.trim();
+        if (!v) { inp.focus(); return; }
+        const fid = el.querySelector('[data-dnewfn]').value || null;
+        const rs = active().filter(r => fid && r.function_ids.includes(fid));
+        D.push(E.newDecision(def, { name: v, function_id: fid, role_id: rs.length ? rs[0].id : null })); dchanged(); render(); el.querySelector('[data-dnew]').focus();
+      };
+      el.querySelector('[data-dnewadd]').addEventListener('click', addOwn);
+      el.querySelector('[data-dnew]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
+      wireQuickRole();
+    }
+
+    function chips(d, field, label, required) {
+      const all = E.parties(def, st.a).filter(p => p.id !== d.role_id);
+      return `<fieldset class="ra-links" data-key="${field}-${esc(d.id)}" tabindex="-1"><legend class="ra-small">${esc(label)} ${required ? '<span class="ra-req">(required)</span>' : '<span class="ra-opt">(optional)</span>'}</legend>
+${all.length ? all.map(p => `<label class="ra-mini"><input type="checkbox" id="${pid}-${field}-${esc(d.id)}-${esc(p.id)}" data-dchip="${field}" data-did="${esc(d.id)}" value="${esc(p.id)}"${d[field].includes(p.id) ? ' checked' : ''}><span>${esc(p.label)}</span></label>`).join('') : '<span class="ra-muted ra-small">Add another role to choose from.</span>'}</fieldset>`;
+    }
+    function decisionCard(d, i) {
+      const miss = E.decisionMissing(d);
+      const gen = E.generatedStandard(def, st.a, d);
+      const lib = Object.values(def.decision_library).flat().find(x => x.key === d.key) || {};
+      const lv = def.decision_levels;
+      const p = `${pid}-${d.id}`;
+      return `<li class="ra-dcard${miss.length ? '' : ' is-ready'}${d.approved && !miss.length ? ' is-approved' : ''}" data-dcard="${esc(d.id)}"><fieldset><legend>${i + 1}. ${esc(d.name)} ${d.approved && !miss.length ? '<span class="ra-tag ra-tag-clearly_defined">Approved</span>' : ''}</legend>
+<div class="ra-two"><div class="ra-field"><label for="${p}-n">Decision</label><input id="${p}-n" type="text" maxlength="${def.limits.text}" value="${esc(d.name)}" data-dname="${esc(d.id)}"></div>
+<div class="ra-field"><label for="${p}-f">Business function</label><select id="${p}-f" data-dfn="${esc(d.id)}">${fnOptions(d.function_id)}</select></div></div>
+<div class="ra-two"><div class="ra-field"><label for="${p}-r">Who handles this decision? <span class="ra-req">(required)</span></label><select id="${p}-r" data-drole="${esc(d.id)}" data-key="role-${esc(d.id)}">${partyOptions(d.role_id)}</select></div>
+<fieldset class="ra-field ra-inline-radio"><legend>Is this how it works…</legend><label class="ra-mini"><input type="radio" id="${p}-s-c" name="${p}-s" value="current" data-dstate="${esc(d.id)}"${d.state === 'current' ? ' checked' : ''}><span>Today</span></label><label class="ra-mini"><input type="radio" id="${p}-s-f" name="${p}-s" value="future" data-dstate="${esc(d.id)}"${d.state === 'future' ? ' checked' : ''}><span>Next stage</span></label></fieldset></div>
+<fieldset class="ra-levels" data-key="level-${esc(d.id)}" tabindex="-1"><legend>Level of authority <span class="ra-req">(required)</span></legend>${lv.map((l, n) => `<label class="ra-choice"><input type="radio" id="${p}-l-${esc(l.id)}" name="${p}-l" value="${esc(l.id)}" data-dlevel="${esc(d.id)}"${d.level === l.id ? ' checked' : ''}><span><strong>${n + 1}. ${esc(l.label)}</strong><span class="ra-small ra-muted"> ${esc(l.help)}</span></span></label>`).join('')}</fieldset>
+${d.level === 'approval' ? `<div class="ra-field"><label for="${p}-ap">Who gives final approval? <span class="ra-req">(required)</span></label><select id="${p}-ap" data-dapprover="${esc(d.id)}" data-key="approver-${esc(d.id)}">${partyOptions(d.approver, { exclude: d.role_id })}</select>
+<p class="ra-small ra-muted">${esc(d.role_id ? E.partyLabel(def, st.a, d.role_id) : 'The handling role')} handles and prepares the decision; ${esc(d.approver ? E.partyLabel(def, st.a, d.approver) : 'the approver')} has final authority.</p></div>` : ''}
+${d.level === 'consult' ? chips(d, 'consult', 'Who is consulted before deciding?', true) : ''}
+${d.level ? chips(d, 'inform', d.level === 'inform' ? 'Who is informed afterward?' : 'Who else is kept informed?', d.level === 'inform') : ''}
+${d.level && d.level !== 'consult' ? `<details class="ra-more"${d.consult.length ? ' open' : ''}><summary>Also consult someone</summary>${chips(d, 'consult', 'Consulted', false)}</details>` : ''}
+${d.level ? `<div class="ra-two"><div class="ra-field"><label for="${p}-b">Boundaries <span class="ra-opt">(in plain language)</span></label><input id="${p}-b" type="text" maxlength="${def.limits.text}" value="${esc(d.boundary)}" data-dbound="${esc(d.id)}" placeholder="${esc(lib.boundary_hint ? `e.g. ${lib.boundary_hint}` : 'e.g. within company policy')}"></div>
+<div class="ra-field"><label for="${p}-a">Dollar limit <span class="ra-opt">(optional)</span></label><div class="ra-money"><span aria-hidden="true">$</span><input id="${p}-a" type="number" min="0" step="1" inputmode="decimal" value="${d.threshold_amount == null ? '' : esc(d.threshold_amount)}" data-damt="${esc(d.id)}"></div></div></div>
+<div class="ra-field"><label for="${p}-o">Other threshold <span class="ra-opt">(optional)</span></label><input id="${p}-o" type="text" maxlength="${def.limits.text}" value="${esc(d.threshold_other)}" data-dother="${esc(d.id)}" placeholder="e.g. up to two days of schedule change"></div>
+<div class="ra-two"><div class="ra-field"><label for="${p}-ew">Escalate when <span class="ra-opt">(optional)</span></label><input id="${p}-ew" type="text" maxlength="${def.limits.text}" value="${esc(d.escalate_when)}" data-dwhen="${esc(d.id)}" placeholder="e.g. outside company policy"></div>
+<div class="ra-field"><label for="${p}-et">Escalate to <span class="ra-opt">(optional)</span></label><select id="${p}-et" data-dto="${esc(d.id)}">${partyOptions(d.escalate_to, { blank: 'Not set', exclude: d.role_id })}</select></div></div>` : ''}
+${miss.length ? `<p class="ra-note ra-small">To finish: ${esc(miss.join(' '))}</p>` : `<div class="ra-standard"><p class="ra-kicker">Written standard</p>
+<label class="ra-sr" for="${p}-st">Written standard for ${esc(d.name)}</label><textarea id="${p}-st" rows="3" maxlength="600" data-dstd="${esc(d.id)}">${esc(d.standard_edited && d.standard_text ? d.standard_text : gen)}</textarea>
+${d.standard_edited ? `<button type="button" class="ra-link ra-small" data-dstdreset="${esc(d.id)}">Use the suggested wording</button>` : ''}
+<label class="ra-check"><input type="checkbox" data-dapprove="${esc(d.id)}"${d.approved ? ' checked' : ''}> This standard is right</label></div>`}
+<button type="button" class="ra-link" data-dremove="${esc(d.id)}">Remove this decision</button></fieldset></li>`;
+    }
+    function renderAuthority() {
+      const D = DR().decisions;
+      dFrame(D.length ? `<ol class="ra-dcards">${D.map(decisionCard).join('')}</ol>` : '<p class="ra-note">Add a few decisions first.</p><button type="button" class="ra-btn ra-btn-secondary" data-dstep="discover">Choose decisions</button>',
+        dNav('Review RACI'));
+      const Dx = id => D.find(d => d.id === id);
+      // Any change to a decision re-opens approval of its generated wording.
+      const touchD = (d, rerender) => { if (!d.standard_edited) d.approved = false; dchanged(rerender ? 0 : 700); if (rerender) { const f = document.activeElement && document.activeElement.id; render(); if (f) { const n = document.getElementById(f); if (n) n.focus(); } } };
+      el.querySelectorAll('[data-dname]').forEach(i => i.addEventListener('input', () => { Dx(i.dataset.dname).name = i.value; touchD(Dx(i.dataset.dname)); }));
+      el.querySelectorAll('[data-dfn]').forEach(s => s.addEventListener('change', () => { Dx(s.dataset.dfn).function_id = s.value || null; touchD(Dx(s.dataset.dfn), true); }));
+      el.querySelectorAll('[data-drole]').forEach(s => s.addEventListener('change', () => { const d = Dx(s.dataset.drole); d.role_id = s.value || null; d.inform = d.inform.filter(x => x !== d.role_id); d.consult = d.consult.filter(x => x !== d.role_id); if (d.approver === d.role_id) d.approver = null; touchD(d, true); }));
+      el.querySelectorAll('[data-dstate]').forEach(s => s.addEventListener('change', () => { Dx(s.dataset.dstate).state = s.value; touchD(Dx(s.dataset.dstate), true); }));
+      el.querySelectorAll('[data-dlevel]').forEach(s => s.addEventListener('change', () => { Dx(s.dataset.dlevel).level = s.value; touchD(Dx(s.dataset.dlevel), true); }));
+      el.querySelectorAll('[data-dapprover]').forEach(s => s.addEventListener('change', () => { Dx(s.dataset.dapprover).approver = s.value || null; touchD(Dx(s.dataset.dapprover), true); }));
+      el.querySelectorAll('[data-dchip]').forEach(c => c.addEventListener('change', () => { const d = Dx(c.dataset.did); const f = c.dataset.dchip; d[f] = [...el.querySelectorAll(`[data-dchip="${f}"][data-did="${d.id}"]:checked`)].map(x => x.value); touchD(d, true); }));
+      el.querySelectorAll('[data-dbound]').forEach(i => i.addEventListener('input', () => { Dx(i.dataset.dbound).boundary = i.value; touchD(Dx(i.dataset.dbound)); }));
+      el.querySelectorAll('[data-damt]').forEach(i => i.addEventListener('input', () => { const n = parseFloat(i.value); Dx(i.dataset.damt).threshold_amount = Number.isFinite(n) && n > 0 ? n : null; touchD(Dx(i.dataset.damt)); }));
+      el.querySelectorAll('[data-dother]').forEach(i => i.addEventListener('input', () => { Dx(i.dataset.dother).threshold_other = i.value; touchD(Dx(i.dataset.dother)); }));
+      el.querySelectorAll('[data-dwhen]').forEach(i => i.addEventListener('input', () => { Dx(i.dataset.dwhen).escalate_when = i.value; touchD(Dx(i.dataset.dwhen)); }));
+      el.querySelectorAll('[data-dto]').forEach(s => s.addEventListener('change', () => { Dx(s.dataset.dto).escalate_to = s.value || null; touchD(Dx(s.dataset.dto), true); }));
+      // Typing updates the written standard in place (no redraw, so keyboard focus stays put).
+      const live = id => {
+        const d = Dx(id), t = el.querySelector(`[data-dstd="${id}"]`), c = el.querySelector(`[data-dapprove="${id}"]`);
+        if (t && !d.standard_edited) t.value = E.generatedStandard(def, st.a, d);
+        if (c && !d.standard_edited) c.checked = false;
+      };
+      [['dname'], ['dbound'], ['damt'], ['dother'], ['dwhen']].forEach(([k]) => el.querySelectorAll(`[data-${k}]`).forEach(i => i.addEventListener('input', () => live(i.dataset[k]))));
+      el.querySelectorAll('[data-dstd]').forEach(t => t.addEventListener('input', () => { const d = Dx(t.dataset.dstd); d.standard_text = t.value; d.standard_edited = true; dchanged(700); }));
+      el.querySelectorAll('[data-dstdreset]').forEach(b => b.addEventListener('click', () => { const d = Dx(b.dataset.dstdreset); d.standard_text = ''; d.standard_edited = false; d.approved = false; dchanged(); render(); }));
+      // Approving updates the card in place (no redraw, so focus and clicks stay where they are).
+      el.querySelectorAll('[data-dapprove]').forEach(c => c.addEventListener('change', () => {
+        const d = Dx(c.dataset.dapprove); d.approved = c.checked;
+        if (c.checked && !d.standard_edited) d.standard_text = E.generatedStandard(def, st.a, d);
+        dchanged();
+        const card = el.querySelector(`[data-dcard="${d.id}"]`);
+        card.classList.toggle('is-approved', c.checked);
+        const lg = card.querySelector('legend');
+        const tag = lg.querySelector('.ra-tag');
+        if (c.checked && !tag) lg.insertAdjacentHTML('beforeend', ' <span class="ra-tag ra-tag-clearly_defined">Approved</span>'); else if (!c.checked && tag) tag.remove();
+        updateMin();
+      }));
+      el.querySelectorAll('[data-dremove]').forEach(b => b.addEventListener('click', () => { DR().decisions = D.filter(d => d.id !== b.dataset.dremove); dchanged(); render(); focusTitle(); }));
+    }
+
+    function raciSelect(x, p) {
+      const v = x.cells[p.id] || '';
+      return `<select aria-label="${esc(x.name)}: ${esc(p.label)}" data-cell="${esc(x.id)}" data-party="${esc(p.id)}" class="ra-cell ra-cell-${esc(v || 'none')}"><option value="">–</option>${def.raci_values.map(o => `<option value="${esc(o.id)}"${o.id === v ? ' selected' : ''}>${esc(o.id === 'AR' ? 'A/R' : o.id)} · ${esc(o.label)}</option>`).join('')}</select>`;
+    }
+    function renderRaci() {
+      if (!RC().activities.length && !RC().seeded) { RC().activities = E.suggestRaci(def, st.a, related).map(E.newActivity); RC().seeded = true; dchanged(); }
+      const acts = RC().activities;
+      const cols = E.parties(def, st.a);
+      const chk = E.raciChecks(def, st.a);
+      const W = id => (chk.activities.find(c => c.id === id) || { warnings: [] }).warnings;
+      const reviewed = acts.filter(x => x.reviewed).length;
+      if (!st.raciView) st.raciView = (typeof window !== 'undefined' && window.innerWidth < 760) ? 'cards' : 'matrix';
+      const legend = `<p class="ra-small ra-muted">${def.raci_values.map(o => `<strong>${esc(o.id === 'AR' ? 'A/R' : o.id)}</strong> ${esc(o.label)} (${esc(o.help.toLowerCase())})`).join(' · ')} · <strong>–</strong> no involvement</p>`;
+      const warnList = x => { const w = W(x.id); return w.length ? `<ul class="ra-warn">${w.map(z => `<li><span>${esc(z.text)}</span> <label class="ra-mini"><input type="checkbox" data-ack="${esc(x.id)}" value="${esc(z.code)}"${x.acknowledged.includes(z.code) ? ' checked' : ''}><span>Keep as is</span></label></li>`).join('')}</ul>` : ''; };
+      const reviewBox = x => `<label class="ra-check"><input type="checkbox" data-rev="${esc(x.id)}"${x.reviewed ? ' checked' : ''}> Reviewed<span class="ra-sr">: ${esc(x.name)}</span></label>`;
+      const matrix = `<div class="ra-tablewrap" tabindex="0" role="region" aria-label="RACI matrix"><table class="ra-table ra-raci"><thead><tr><th scope="col">Activity</th>${cols.map(p => `<th scope="col">${esc(p.label)}</th>`).join('')}<th scope="col">Reviewed</th></tr></thead><tbody>
+${acts.map(x => `<tr class="${W(x.id).filter(z => !x.acknowledged.includes(z.code)).length ? 'is-gap' : ''}"><th scope="row"><span>${esc(x.name)}</span>${warnList(x)}<button type="button" class="ra-link ra-small" data-arem="${esc(x.id)}">Remove<span class="ra-sr"> ${esc(x.name)}</span></button></th>${cols.map(p => `<td>${raciSelect(x, p)}</td>`).join('')}<td>${reviewBox(x)}</td></tr>`).join('')}</tbody></table></div>`;
+      const cards = `<ol class="ra-acards">${acts.map(x => `<li class="ra-acard"><fieldset><legend>${esc(x.name)}</legend>${cols.map(p => `<div class="ra-field ra-field-inline"><label class="ra-small" for="${pid}-c-${x.id}-${p.id}">${esc(p.label)}</label>${raciSelect(x, p).replace('<select ', `<select id="${pid}-c-${x.id}-${p.id}" `)}</div>`).join('')}
+${warnList(x)}${reviewBox(x)}<button type="button" class="ra-link" data-arem="${esc(x.id)}">Remove<span class="ra-sr"> ${esc(x.name)}</span></button></fieldset></li>`).join('')}</ol>`;
+      const more = E.suggestRaci(def, st.a, related);
+      dFrame(`<p class="ra-small" role="status"><strong data-revcount>${reviewed} of ${acts.length}</strong> activities reviewed. Review at least three.</p>
+${chk.concentrated.length ? `<p class="ra-note ra-small">${chk.concentrated.map(c => `${esc(E.partyLabel(def, st.a, c.party))} is responsible for ${c.count} of ${acts.length} activities.`).join(' ')}</p>` : ''}
+<div class="ra-row ra-viewtoggle" role="group" aria-label="View"><button type="button" class="ra-chipbtn" data-rview="matrix" aria-pressed="${st.raciView === 'matrix'}">Matrix view</button><button type="button" class="ra-chipbtn" data-rview="cards" aria-pressed="${st.raciView === 'cards'}">Card view</button></div>
+${legend}${acts.length ? (st.raciView === 'matrix' ? matrix : cards) : '<p class="ra-muted">No activities yet. Add one below.</p>'}
+<div class="ra-add-item"><label for="${pid}-an">Add an activity or outcome</label><div class="ra-row"><input id="${pid}-an" type="text" maxlength="${def.limits.text}" data-anew placeholder="e.g. Client invoices are sent on time"><select aria-label="Business function for this activity" data-anewfn>${fnOptions('')}</select><button type="button" class="ra-btn ra-btn-secondary" data-aadd>Add</button></div></div>
+${more.length ? `<p><button type="button" class="ra-link" data-amore>Add ${more.length} more suggested activit${more.length === 1 ? 'y' : 'ies'} from your Role Blueprints</button></p>` : ''}${quickRoleHtml()}`, dNav('See my analysis'));
+      const Ax = id => acts.find(x => x.id === id);
+      el.querySelectorAll('[data-rview]').forEach(b => b.addEventListener('click', () => { st.raciView = b.dataset.rview; render(); const n = el.querySelector(`[data-rview="${st.raciView}"]`); if (n) n.focus(); }));
+      el.querySelectorAll('[data-cell]').forEach(s => s.addEventListener('change', () => { const x = Ax(s.dataset.cell); if (s.value) x.cells[s.dataset.party] = s.value; else delete x.cells[s.dataset.party]; dchanged(); const id = s.id || null, k = `[data-cell="${s.dataset.cell}"][data-party="${s.dataset.party}"]`; render(); const n = el.querySelector(k); if (n) n.focus(); }));
+      el.querySelectorAll('[data-rev]').forEach(c => c.addEventListener('change', () => {
+        Ax(c.dataset.rev).reviewed = c.checked; dchanged();
+        const n = el.querySelector('[data-revcount]'); if (n) n.textContent = `${acts.filter(x => x.reviewed).length} of ${acts.length}`;
+        updateMin();
+      }));
+      el.querySelectorAll('[data-ack]').forEach(c => c.addEventListener('change', () => { const x = Ax(c.dataset.ack); x.acknowledged = c.checked ? [...new Set([...x.acknowledged, c.value])] : x.acknowledged.filter(k => k !== c.value); dchanged(); }));
+      el.querySelectorAll('[data-arem]').forEach(b => b.addEventListener('click', () => { RC().activities = acts.filter(x => x.id !== b.dataset.arem); dchanged(); render(); focusTitle(); }));
+      const addA = () => { const i = el.querySelector('[data-anew]'); const v = i.value.trim(); if (!v) { i.focus(); return; } if (acts.length >= def.limits.activities) return; acts.push(E.newActivity({ name: v, function_id: el.querySelector('[data-anewfn]').value || null })); dchanged(); render(); el.querySelector('[data-anew]').focus(); };
+      el.querySelector('[data-aadd]').addEventListener('click', addA);
+      el.querySelector('[data-anew]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addA(); } });
+      const am = el.querySelector('[data-amore]');
+      if (am) am.addEventListener('click', () => { for (const s of more) if (acts.length < def.limits.activities) acts.push(E.newActivity(s)); dchanged(); render(); });
+      wireQuickRole();
+    }
+
+    async function synthesize(an) {
+      if (!opts.adapter.synthesize || st.readOnly || st.synthBusy || st.synthTried === an.sig) return;
+      st.synthBusy = true; st.synthTried = an.sig;
+      try {
+        await settle();
+        const out = await opts.adapter.synthesize();
+        if (out && out.sig === an.sig) { DR().ai = out; dchanged(); }
+      } catch (e) { /* the written analysis stands on its own */ }
+      st.synthBusy = false;
+      if (!destroyed && st.view === 'decisions' && st.dstep === 'analysis') render();
+    }
+    function analysisHtml(an, ai) {
+      const metric = m => `<div class="ra-metric"><p class="ra-metric-v">${m.insufficient ? '—' : m.unit === '%' ? `${m.value}%` : esc(m.value)}</p><p class="ra-metric-l">${esc(m.label)}</p>
+<p class="ra-small ra-muted">${m.insufficient ? 'Not enough data yet.' : `${m.numerator} of ${m.denominator}`}</p><details><summary class="ra-small">How this is calculated</summary><p class="ra-small">${esc(m.how)}${m.insufficient ? ' Shown once at least three items are defined.' : ''}</p></details></div>`;
+      const risk = (f, lead) => `<div class="ra-insight${lead ? ' is-lead' : ''}"><h5>${esc(f.title)}</h5><p><strong>What we found:</strong> ${esc(f.what)}</p>
+<p class="ra-small"><strong>Based on:</strong> ${f.evidence.map(e => `<span class="ra-evid">${esc(e.label)}</span>`).join(' ')}</p>
+<p><strong>How this may affect the business:</strong> ${esc((ai && ai.implications[f.id]) || f.effect)}</p><p><strong>Recommended change:</strong> ${esc((ai && ai.recommendations[f.id]) || f.change)}</p></div>`;
+      return `<section class="ra-private" aria-labelledby="${pid}-dan"><p class="ra-private-tag">Private to you · not included in the document you share</p><h3 id="${pid}-dan">Decision-Making and Accountability Analysis</h3>
+<h4 class="ra-h4">Executive Summary</h4><p class="ra-measure">${esc((ai && ai.summary) || an.summary)}</p>${ai ? '<p class="ra-small ra-muted">Summary and explanations written with AI from the findings below. The findings themselves come from fixed rules.</p>' : ''}
+${an.strengths.length ? `<h4 class="ra-h4">Key Strengths</h4><ul class="ra-ul">${an.strengths.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+<h4 class="ra-h4">Measures</h4><div class="ra-metrics">${an.metrics.list.map(metric).join('')}</div>
+${an.metrics.concentration.length ? `<p class="ra-small"><strong>Responsibility by role</strong> (activities where the role is R or A/R): ${an.metrics.concentration.map(c => `${esc(c.label)} ${c.count} of ${c.of}`).join(' · ')}</p>` : ''}
+<p class="ra-small ra-muted">These measures describe what you entered. They aren’t industry benchmarks.</p>
+<h4 class="ra-h4">Most Significant Risks</h4>${an.risks.length ? an.risks.map((f, i) => risk(f, !i)).join('') : '<p>No significant risks stand out in what you’ve entered so far.</p>'}
+${an.findings.length > 3 ? `<details class="ra-dims"><summary>Other patterns (${an.findings.length - 3})</summary>${an.findings.slice(3).map(f => risk(f)).join('')}</details>` : ''}</section>`;
+    }
+    function renderAnalysis() {
+      const an = E.decisionAnalysis(def, st.a, related);
+      const ai = DR().ai && DR().ai.sig === an.sig ? DR().ai : null;
+      if (!ai && an.findings.length) synthesize(an);
+      dFrame(`${st.synthBusy && !ai ? '<p class="ra-muted ra-small" role="status">Writing your summary…</p>' : ''}${analysisHtml(an, ai)}
+<div class="ra-doctools"><button type="button" class="ra-btn ra-btn-quiet" data-aprint>Print my analysis</button></div>`,
+        `<button type="button" class="ra-btn ra-btn-secondary" data-dprev>Back</button><button type="button" class="ra-btn ra-btn-primary" data-reviewed>I’ve reviewed this · Choose my improvement</button>`);
+      el.querySelector('[data-reviewed]').addEventListener('click', () => { DR().analysis_reviewed_at = DR().analysis_reviewed_at || new Date().toISOString(); goD('improve'); });
+      el.querySelector('[data-aprint]').addEventListener('click', () => printHtml(analysisHtml(an, ai)));
+    }
+    function renderImprove() {
+      const an = E.decisionAnalysis(def, st.a, related);
+      const imp = DR().improvement;
+      const opts2 = an.findings.slice(0, 5).map(f => ({ id: f.id, text: f.small }));
+      const isCustom = imp && !opts2.some(o => o.id === imp.finding_id && o.text === imp.text);
+      const doc = E.decisionDocument(def, st.a, related);
+      const done = DR().completed_at && E.validateDecisions(def, st.a).complete;
+      dFrame(`<fieldset class="ra-group" data-key="improvement" tabindex="-1"><legend>Your one improvement</legend><div class="ra-choices">
+${opts2.map(o => `<label class="ra-choice"><input type="radio" name="${pid}-imp" value="${esc(o.id)}" data-imp${imp && imp.finding_id === o.id && !isCustom ? ' checked' : ''}><span>${esc(o.text)}</span></label>`).join('')}
+<label class="ra-choice"><input type="radio" name="${pid}-imp" value="custom" data-imp${isCustom ? ' checked' : ''}><span>Something else</span></label></div>
+<div class="ra-field" ${isCustom ? '' : 'hidden'} data-impbox><label for="${pid}-ic">Describe it</label><input id="${pid}-ic" type="text" maxlength="400" value="${esc(isCustom ? imp.text : '')}" data-impc></div></fieldset>
+<section class="ra-docwrap" aria-labelledby="${pid}-ddoc"><h3 id="${pid}-ddoc">Your Decision Rights & Accountability document</h3><p class="ra-muted ra-measure">Your approved decision standards, the Decision Rights Matrix and the RACI Matrix, ready to share with your team. Your analysis isn’t included.</p>
+<div class="ra-doctools"><button type="button" class="ra-btn ra-btn-quiet" data-dprint>Print or save as PDF</button><button type="button" class="ra-btn ra-btn-quiet" data-dcopy>Copy to clipboard</button><span class="ra-muted" data-copy-msg aria-live="polite"></span></div>
+<div class="ra-doc" data-ddoc>${decisionDocHtml(doc)}</div></section>
+${done && opts.next ? nextHtml(opts.next) : ''}`,
+        `<button type="button" class="ra-btn ra-btn-secondary" data-dprev>Back</button><button type="button" class="ra-btn ra-btn-primary" data-dsave>${done ? 'Save changes' : 'Save my Decision Rights'}</button>`);
+      const setImp = () => {
+        const r = el.querySelector('[data-imp]:checked');
+        if (!r) return;
+        el.querySelector('[data-impbox]').hidden = r.value !== 'custom';
+        if (r.value === 'custom') { const t = el.querySelector('[data-impc]').value.trim(); DR().improvement = t ? { finding_id: 'custom', text: t } : null; }
+        else DR().improvement = { finding_id: r.value, text: opts2.find(o => o.id === r.value).text };
+        dchanged(400);
+      };
+      el.querySelectorAll('[data-imp]').forEach(r => r.addEventListener('change', () => { setImp(); if (r.value === 'custom') el.querySelector('[data-impc]').focus(); }));
+      el.querySelector('[data-impc]').addEventListener('input', setImp);
+      el.querySelector('[data-dprint]').addEventListener('click', () => printHtml(decisionDocHtml(E.decisionDocument(def, st.a, related))));
+      el.querySelector('[data-dcopy]').addEventListener('click', async () => {
+        const msg = el.querySelector('[data-copy-msg]');
+        try { await navigator.clipboard.writeText(E.decisionDocumentText(E.decisionDocument(def, st.a, related))); msg.textContent = 'Copied.'; } catch { msg.textContent = 'Copy didn’t work here. Select the document text and copy it.'; }
+      });
+      el.querySelector('[data-dsave]').addEventListener('click', saveDecisions);
+      wireComplete();
+    }
+    async function saveDecisions() {
+      const v = E.validateDecisions(def, st.a);
+      if (!v.complete) {
+        const first = v.missing[0];
+        if (first.step !== st.dstep) { st.dstep = first.step; render(); focusTitle(); }
+        showMissing(v.missing); return;
+      }
+      const btn = el.querySelector('[data-dsave]'), err = el.querySelector('[data-error]');
+      btn.disabled = true; btn.textContent = 'Saving…'; err.hidden = true;
+      DR().completed_at = DR().completed_at || new Date().toISOString();
+      await settle();
+      try { if (!st.readOnly) st.server = await opts.adapter.submit(clone(E.normalize(def, st.a))); } catch (e) {
+        if (!isReadOnlyError(e)) { btn.disabled = false; btn.textContent = 'Save my Decision Rights'; err.hidden = false; err.innerHTML = `${esc((e && e.message) || 'That didn’t save.')} Your work is still here. <button type="button" class="ra-link" data-again>Try again</button>`; err.querySelector('[data-again]').addEventListener('click', saveDecisions); return; }
+        st.readOnly = true;
+      }
+      setSave(st.readOnly ? 'readonly' : 'saved');
+      render(); focusTitle();
+      if (opts.onComplete) try { opts.onComplete({ answers: clone(st.a), server: st.server }); } catch { /* host error */ }
+    }
+    function renderDecisions() {
+      ({ discover: renderDiscover, authority: renderAuthority, raci: renderRaci, analysis: renderAnalysis, improve: renderImprove }[st.dstep] || renderDiscover)();
+    }
+
     function render() {
       if (destroyed) return;
+      if (st.view === 'decisions' && decisionsUnlocked()) { renderDecisions(); return; }
       if (st.view === 'dashboard' || !role()) { st.view = 'dashboard'; renderDashboard(); return; }
       const r = role();
       if (st.step === 'review') { renderReview(r); return; }
@@ -551,6 +865,7 @@ ${(n.actions || []).map((a2, i) => `<a class="ra-btn ${i || c ? 'ra-btn-secondar
         st.server = s;
         st.a = E.normalize(def, s && s.answers ? s.answers : {});
         st.submitted = !!(s && s.submitted_at);
+        if (module === 'decisions') { st.view = 'decisions'; st.dstep = st.a.decision_rights.completed_at ? 'improve' : st.a.decision_rights.step; }
         render();
       } catch (e) {
         if (isReadOnlyError(e)) { st.readOnly = true; render(); return; }
@@ -586,6 +901,28 @@ ${doc.relations.length ? `<h5>Collaboration and Handoffs</h5>${ul(doc.relations.
     window.print();
   }
 
+  function decisionDocHtml(doc) {
+    if (!doc) return '';
+    return `<header class="ra-doc-head">${doc.business_name ? `<p class="ra-doc-biz">${esc(doc.business_name)}</p>` : ''}<h4 class="ra-doc-title">${esc(doc.title)}</h4></header>
+<h5>Decision-Making Standards</h5>${doc.decisions.length ? `<ul>${doc.decisions.map(d => `<li>${esc(d.standard)}</li>`).join('')}</ul>` : '<p class="ra-doc-empty">No approved standards yet.</p>'}
+${doc.decisions.length ? `<h5>Decision Rights Matrix</h5><div class="ra-tablewrap" tabindex="0" role="region" aria-label="Decision Rights Matrix"><table class="ra-table"><thead><tr><th scope="col">Decision</th><th scope="col">Handled by</th><th scope="col">Authority</th><th scope="col">Boundaries</th><th scope="col">Consulted / informed</th><th scope="col">Escalation</th></tr></thead><tbody>
+${doc.decisions.map(d => `<tr><th scope="row">${esc(d.name)}${d.function ? `<span class="ra-doc-sub">${esc(d.function)}</span>` : ''}${d.state === 'Next stage' ? '<span class="ra-doc-sub">Next stage</span>' : ''}</th><td>${esc(d.handler)}</td><td>${esc(d.level)}${d.approver ? `<span class="ra-doc-sub">Final approval: ${esc(d.approver)}</span>` : ''}</td><td>${esc(d.boundary || '—')}</td><td>${esc([d.consult.length ? `C: ${d.consult.join(', ')}` : '', d.inform.length ? `I: ${d.inform.join(', ')}` : ''].filter(Boolean).join(' · ') || '—')}</td><td>${esc(d.escalation || '—')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+${doc.raci.rows.length ? `<h5>RACI Matrix</h5><div class="ra-tablewrap" tabindex="0" role="region" aria-label="RACI Matrix"><table class="ra-table ra-raci-doc"><thead><tr><th scope="col">Activity</th>${doc.raci.columns.map(c => `<th scope="col">${esc(c.label)}</th>`).join('')}</tr></thead><tbody>
+${doc.raci.rows.map(r => `<tr><th scope="row">${esc(r.name)}</th>${r.cells.map(c => `<td>${esc(c === 'AR' ? 'A/R' : c || '–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="ra-doc-sub">R = Responsible · A = Accountable · A/R = Accountable and Responsible · C = Consulted · I = Informed</p>` : ''}`;
+  }
+  function printHtml(html) {
+    const prev = document.querySelector('.ra-print-root'); if (prev) prev.remove();
+    const holder = document.createElement('div');
+    holder.className = 'ra-print-root ra';
+    holder.innerHTML = `<div class="ra-print ra-doc">${html}</div>`;
+    document.body.appendChild(holder);
+    document.documentElement.classList.add('ra-printing');
+    const done = () => { document.documentElement.classList.remove('ra-printing'); holder.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
   // Admin: read-only summary of a member's roles and blueprints (no editing).
   function mountReadOnly(el, { definition: def, response, related, engine: eng } = {}) {
     const E = eng || engine();
@@ -596,8 +933,9 @@ ${doc.relations.length ? `<h5>Collaboration and Handoffs</h5>${ul(doc.relations.
     el.classList.add('ra', 'ra-readonly');
     el.innerHTML = `<p>${esc(def.title)} · version ${esc(resp.tool_version || def.version)} · <strong>${esc(status)}</strong></p>
 <p>${s.total} roles · ${s.completed} completed Role Blueprints · ${s.owner_roles} held by the owner · ${s.future} future · ${s.needs_clarity} needing more clarity</p>
+${a.decision_rights.decisions.length || a.raci.activities.length ? `<details><summary>Decision Rights & RACI · ${E.moduleStatus(def, a, 'decisions') === 'completed' ? 'saved' : 'in progress'}${a.decision_rights.improvement ? ` · improvement: ${esc(a.decision_rights.improvement.text)}` : ''}</summary><div class="ra-doc">${decisionDocHtml(E.decisionDocument(def, a, related))}</div></details>` : ''}
 ${a.roles.length ? a.roles.map(r => `<details><summary>${esc(r.title || 'Untitled role')}${r.archived ? ' (archived)' : ''} · ${esc(CLASS_LABEL[E.assessRole(def, a, r.id, related).classification])}${E.isComplete(def, r) ? ' · complete' : ''}</summary><div class="ra-doc">${docHtml(E.documentData(def, a, r.id, related))}</div></details>`).join('') : '<p>No roles yet.</p>'}`;
   }
 
-  T.tools['role-architect'] = { id: 'role-architect', schema_version: 1, mount, mountReadOnly, docHtml };
+  T.tools['role-architect'] = { id: 'role-architect', schema_version: 1, mount, mountReadOnly, docHtml, decisionDocHtml };
 })(typeof self !== 'undefined' ? self : this);
