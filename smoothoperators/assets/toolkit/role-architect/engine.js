@@ -108,8 +108,8 @@
       }
       r.relations = r.relations.filter(h => h.role_id || h.role_name);
     }
-    return { roles, decision_rights: a.decision_rights && typeof a.decision_rights === 'object' && !Array.isArray(a.decision_rights) ? a.decision_rights : {},
-      raci: a.raci && typeof a.raci === 'object' && !Array.isArray(a.raci) ? a.raci : {} };
+    const roleIds = new Set(roles.map(r => r.id));
+    return { roles, decision_rights: normDecisionRights(def, a.decision_rights, roleIds), raci: normRaci(def, a.raci, roleIds) };
   }
 
   function blankRole(def, init) {
@@ -150,6 +150,8 @@
   function canDelete(answers, roleId) {
     const r = answers.roles.find(x => x.id === roleId);
     if (!r || r.completed_at) return false;
+    if (answers.decision_rights && answers.decision_rights.decisions.some(d => [d.role_id, d.approver, d.escalate_to, ...d.inform, ...d.consult].includes(roleId))) return false;
+    if (answers.raci && answers.raci.activities.some(x => x.cells[roleId])) return false;
     return !answers.roles.some(o => o.id !== roleId && (o.reports_to.role_id === roleId || o.relations.some(h => h.role_id === roleId || h.output_to_role_id === roleId)));
   }
 
@@ -179,12 +181,13 @@
   }
   const isComplete = (def, role) => !!(role && !role.archived && role.completed_at && roleValidation(def, role).complete);
   const active = a => a.roles.filter(r => !r.archived);
-  function validateSubmit(def, answers) {
+  function validateSubmit(def, answers, module) {
+    if (module === 'decisions') return validateDecisions(def, answers);
     const a = normalize(def, answers);
     const done = active(a).filter(r => isComplete(def, r));
     return done.length ? { complete: true, missing: [] } : { complete: false, missing: [{ id: 'blueprint', label: 'Complete at least one Role Blueprint.', step: 'identify' }] };
   }
-  function hasAnyAnswer(answers) { const a = answers || {}; return !!(a.roles && a.roles.length); }
+  function hasAnyAnswer(answers) { const a = answers || {}; return !!((a.roles && a.roles.length) || (a.decision_rights && a.decision_rights.decisions && a.decision_rights.decisions.length)); }
   function deriveStatus(answers, submittedAt) { return submittedAt ? 'completed' : hasAnyAnswer(answers) ? 'in_progress' : 'not_started'; }
   function progress(def, answers) {
     const a = normalize(def, answers);
@@ -496,8 +499,10 @@
   function computeResults(def, answers, context, related) {
     const a = normalize(def, answers);
     const s = summary(def, a, related);
+    const an = decisionAnalysis(def, a, related);
     return { summary: Object.assign({}, s, { roles: undefined }), roles: s.roles,
-      completed_role_ids: active(a).filter(r => isComplete(def, r)).map(r => r.id) };
+      completed_role_ids: active(a).filter(r => isComplete(def, r)).map(r => r.id),
+      decisions: { defined: an.metrics.decisions_defined, activities: an.metrics.activities, metrics: an.metrics.list, findings: an.findings.map(f => f.id), completed_at: a.decision_rights.completed_at } };
   }
   function resultLabel(results) { const n = results && results.completed_role_ids ? results.completed_role_ids.length : 0; return n ? `${n} Role Blueprint${n === 1 ? '' : 's'}` : null; }
   // For the Business Architecture Blueprint, Decision Rights, RACI, SOPs, scorecards and hiring tools.
@@ -514,7 +519,12 @@
         purpose: r.purpose, outcomes: r.outcomes, responsibilities: r.responsibilities, standards: r.standards, relations: r.relations,
         clarity: assessRole(def, a, r.id, related).classification, updated_at: r.updated_at,
       })),
-      decision_rights: a.decision_rights, raci: a.raci,
+      decision_rights: { decisions: a.decision_rights.decisions.map(d => Object.assign({}, d, { standard: standardOf(def, a, d), complete: decisionComplete(d) })),
+        standards: decisionDocument(def, a, related).decisions.map(d => ({ decision_id: d.id, text: d.standard })), improvement: a.decision_rights.improvement, completed_at: a.decision_rights.completed_at },
+      raci: { activities: a.raci.activities.map(x => ({ id: x.id, name: x.name, function_id: x.function_id, source: x.source, cells: x.cells, reviewed: x.reviewed })) },
+      // The member's own analysis, kept separate from what they share with the team.
+      private_analysis: (() => { const an = decisionAnalysis(def, a, related); return { summary: an.summary, strengths: an.strengths, metrics: an.metrics.list,
+        findings: an.findings.map(f => ({ id: f.id, title: f.title, what: f.what, change: f.change, evidence: f.evidence })), improvement: a.decision_rights.improvement }; })(),
     };
   }
 
@@ -679,7 +689,512 @@ Context (JSON):\n${JSON.stringify(ctx)}`;
     return p;
   }
 
+
+  // ================================================================ Day 5: Decision Rights & RACI
+  // Parties are role IDs from this same Role Architect, or 'owner' (the business owner, for
+  // businesses that haven't defined a role for themselves). Nothing is copied from the roles.
+  const LEVELS = ['independent', 'inform', 'consult', 'approval'];
+  const RACI = ['R', 'A', 'AR', 'C', 'I'];
+  const DID = /^d_[a-z0-9]{3,24}$/, AID = /^a_[a-z0-9]{3,24}$/;
+  const KEY = /^[a-z0-9_]{1,40}$/;
+  function normParty(v, roleIds) { return v === 'owner' || (typeof v === 'string' && roleIds.has(v)) ? v : null; }
+  function normParties(v, roleIds) { return uniq(arr(v).map(x => normParty(x, roleIds)).filter(Boolean)).slice(0, 12); }
+  function normDecisionRights(def, d0, roleIds) {
+    const d = d0 && typeof d0 === 'object' && !Array.isArray(d0) ? d0 : {};
+    const L = def.limits;
+    const seen = new Set();
+    const decisions = arr(d.decisions).slice(0, L.decisions).map((x0, i) => {
+      const x = x0 && typeof x0 === 'object' ? x0 : {};
+      const amt = Number(x.threshold_amount);
+      return {
+        id: fixId(x.id, DID, 'd', i, seen), key: typeof x.key === 'string' && KEY.test(x.key) ? x.key : null,
+        name: str(x.name, L.text), function_id: typeof x.function_id === 'string' && FN_ID.test(x.function_id) ? x.function_id : null,
+        role_id: normParty(x.role_id, roleIds), level: LEVELS.includes(x.level) ? x.level : null,
+        boundary: str(x.boundary, L.text), threshold_amount: Number.isFinite(amt) && amt > 0 ? Math.min(Math.round(amt * 100) / 100, L.amount_max) : null,
+        threshold_other: str(x.threshold_other, L.text),
+        inform: normParties(x.inform, roleIds), consult: normParties(x.consult, roleIds), approver: normParty(x.approver, roleIds),
+        escalate_when: str(x.escalate_when, L.text), escalate_to: normParty(x.escalate_to, roleIds),
+        state: x.state === 'future' ? 'future' : 'current', priority: x.priority !== false,
+        standard_text: str(x.standard_text, 600), standard_edited: x.standard_edited === true, approved: x.approved === true,
+      };
+    }).filter(x => x.name);
+    const ai = d.ai && typeof d.ai === 'object' ? d.ai : null;
+    return {
+      decisions,
+      dismissed: uniq(arr(d.dismissed).filter(k => typeof k === 'string' && KEY.test(k))).slice(0, 200),
+      improvement: d.improvement && typeof d.improvement === 'object' && str(d.improvement.text, 400)
+        ? { finding_id: typeof d.improvement.finding_id === 'string' ? d.improvement.finding_id.slice(0, 40) : 'custom', text: str(d.improvement.text, 400) } : null,
+      analysis_reviewed_at: typeof d.analysis_reviewed_at === 'string' && ISO.test(d.analysis_reviewed_at) ? d.analysis_reviewed_at : null,
+      completed_at: typeof d.completed_at === 'string' && ISO.test(d.completed_at) ? d.completed_at : null,
+      step: ['discover', 'authority', 'raci', 'analysis', 'improve'].includes(d.step) ? d.step : 'discover',
+      ai: ai && typeof ai.sig === 'string' ? { sig: ai.sig.slice(0, 40), summary: para(ai.summary, 1500),
+        implications: Object.fromEntries(Object.entries(ai.implications || {}).slice(0, 12).map(([k, v]) => [String(k).slice(0, 40), para(v, 800)])),
+        recommendations: Object.fromEntries(Object.entries(ai.recommendations || {}).slice(0, 12).map(([k, v]) => [String(k).slice(0, 40), para(v, 800)])),
+        generated_at: typeof ai.generated_at === 'string' && ISO.test(ai.generated_at) ? ai.generated_at : null } : null,
+    };
+  }
+  function normRaci(def, r0, roleIds) {
+    const r = r0 && typeof r0 === 'object' && !Array.isArray(r0) ? r0 : {};
+    const seen = new Set();
+    return {
+      activities: arr(r.activities).slice(0, def.limits.activities).map((x0, i) => {
+        const x = x0 && typeof x0 === 'object' ? x0 : {};
+        const cells = {};
+        for (const [k, v] of Object.entries(x.cells && typeof x.cells === 'object' ? x.cells : {})) if (normParty(k, roleIds) && RACI.includes(v)) cells[k] = v;
+        return { id: fixId(x.id, AID, 'a', i, seen), name: str(x.name, def.limits.text),
+          function_id: typeof x.function_id === 'string' && FN_ID.test(x.function_id) ? x.function_id : null,
+          source: x.source && typeof x.source === 'object' && typeof x.source.role_id === 'string' && roleIds.has(x.source.role_id)
+            ? { role_id: x.source.role_id, outcome_id: typeof x.source.outcome_id === 'string' ? x.source.outcome_id.slice(0, 30) : null } : null,
+          cells, reviewed: x.reviewed === true, acknowledged: uniq(arr(x.acknowledged).filter(k => typeof k === 'string' && KEY.test(k))).slice(0, 10) };
+      }).filter(x => x.name),
+      seeded: r.seeded === true,
+    };
+  }
+
+  // ------------------------------------------------------------ parties
+  function ownerHeld(a, party) { if (party === 'owner') return true; const r = a.roles.find(x => x.id === party); return !!(r && r.arrangement === 'owner'); }
+  function partyLabel(def, a, party, { doc = false } = {}) {
+    if (party === 'owner') return doc ? def.owner_party.doc_label : def.owner_party.label;
+    const r = a.roles.find(x => x.id === party);
+    if (!r) return '';
+    const t = r.title || 'Untitled role';
+    if (doc) return `the ${t}`;
+    return `${t}${r.arrangement === 'owner' ? ' (you)' : r.status === 'future' ? ' (future)' : r.arrangement === 'unassigned' ? ' (unassigned)' : ''}`;
+  }
+  // Who can hold authority: every active role, plus "You (business owner)" when no role is yours yet.
+  function parties(def, a) {
+    const roles = active(a);
+    const list = roles.map(r => ({ id: r.id, label: partyLabel(def, a, r.id), owner: r.arrangement === 'owner', future: r.status === 'future', unfilled: r.status === 'future' || r.arrangement === 'unassigned' }));
+    if (!roles.some(r => r.arrangement === 'owner')) list.unshift({ id: 'owner', label: def.owner_party.label, owner: true, future: false, unfilled: false });
+    return list;
+  }
+  const unfilled = (a, party) => { const r = a.roles.find(x => x.id === party); return !!(r && (r.status === 'future' || r.arrangement === 'unassigned')); };
+
+  // ------------------------------------------------------------ suggestions (deterministic)
+  const DECISION_WORDS = /\b(approv\w*|decid\w*|choos\w*|select\w*|refund\w*|discount\w*|hire|hiring|purchas\w*|buy|pricing|price|sign\w*|accept\w*|reject\w*|negotiat\w*|authori[sz]\w*)\b/i;
+  function suggestDecisions(def, answers, related) {
+    const a = normalize(def, answers);
+    const roles = active(a);
+    const fnIds = uniq([...roles.flatMap(r => r.function_ids), ...((related && related.map_functions) || []).filter(f => f.current && f.current.owner !== 'not_applicable').map(f => f.id)]);
+    const have = new Set(a.decision_rights.decisions.map(d => d.key).filter(Boolean));
+    const dismissed = new Set(a.decision_rights.dismissed);
+    const handler = fid => {
+      const inFn = roles.filter(r => r.function_ids.includes(fid));
+      const r = inFn.find(x => x.arrangement !== 'owner' && x.status === 'current' && x.arrangement !== 'unassigned') || inFn.find(x => x.status === 'current') || inFn[0];
+      return r ? r.id : (roles.find(x => x.arrangement === 'owner') || {}).id || 'owner';
+    };
+    const out = [];
+    for (const fid of fnIds) for (const s of (def.decision_library[fid] || [])) {
+      if (have.has(s.key) || dismissed.has(s.key)) continue;
+      out.push({ key: s.key, name: s.name, function_id: fid, role_id: handler(fid), amount: s.amount, boundary_hint: s.boundary_hint, from: 'library' });
+    }
+    // Decisions hiding in the member's own responsibilities ("Approve…", "Issue refunds…").
+    for (const r of roles) for (const p of r.responsibilities) {
+      const key = `resp_${p.id.replace(/[^a-z0-9]/g, '')}`.slice(0, 40);
+      if (!DECISION_WORDS.test(p.text) || have.has(key) || dismissed.has(key)) continue;
+      out.push({ key, name: p.text.replace(/[.\s]+$/, ''), function_id: r.function_ids[0] || null, role_id: r.id, amount: /\b(refund|discount|purchas|buy|pay|spend|price)/i.test(p.text), boundary_hint: '', from: 'responsibility', from_role: r.title });
+    }
+    return out;
+  }
+  function newDecision(def, s) {
+    return { id: uid('d'), key: s.key || null, name: s.name, function_id: s.function_id || null, role_id: s.role_id || null, level: null, boundary: '', threshold_amount: null, threshold_other: '',
+      inform: [], consult: [], approver: null, escalate_when: '', escalate_to: null, state: 'current', priority: true, standard_text: '', standard_edited: false, approved: false };
+  }
+  // Activities from the member's own Role Blueprints: each outcome becomes an activity owned by that role.
+  function suggestRaci(def, answers, related) {
+    const a = normalize(def, answers);
+    const roles = active(a);
+    const have = new Set(a.raci.activities.map(x => x.source && `${x.source.role_id}:${x.source.outcome_id}`));
+    const out = [];
+    const ordered = roles.slice().sort((x, y) => Number(isComplete(def, y)) - Number(isComplete(def, x)));
+    for (const r of ordered) for (const o of r.outcomes) {
+      if (have.has(`${r.id}:${o.id}`)) continue;
+      const cells = {};
+      const fillA = r.status === 'future' || r.arrangement === 'unassigned' ? (r.reports_to.role_id || (roles.find(x => x.arrangement === 'owner') || {}).id || 'owner') : null;
+      if (fillA) { cells[fillA] = 'A'; cells[r.id] = 'R'; } else cells[r.id] = 'AR';
+      for (const h of r.relations) {
+        if (!h.role_id || cells[h.role_id]) continue;
+        cells[h.role_id] = h.kind === 'hands_off' ? 'I' : 'C';
+      }
+      out.push({ name: o.text, function_id: r.function_ids[0] || null, source: { role_id: r.id, outcome_id: o.id }, cells });
+    }
+    if (!roles.length) {
+      const fns = ((related && related.map_functions) || []).filter(f => f.current && f.current.owner !== 'not_applicable').map(f => f.id);
+      for (const fid of fns.length ? fns : ['delivery', 'sales', 'finance']) {
+        const lib = def.library[fid];
+        if (lib) out.push({ name: lib.outcomes[0].text, function_id: fid, source: null, cells: { owner: 'AR' } });
+      }
+    }
+    return out.slice(0, 15);
+  }
+  function newActivity(s) { return { id: uid('a'), name: s.name, function_id: s.function_id || null, source: s.source || null, cells: Object.assign({}, s.cells || {}), reviewed: false, acknowledged: [] }; }
+
+  // ------------------------------------------------------------ decisions → written standards
+  const money = n => `$${Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+  const lc = t => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+  const VERBISH = /^(set|approve|accept|offer|adjust|spend|choose|change|add|pay|issue|follow|buy|resolve|make|hire|grant|respond|book|order|sign|agree|renew|decide|select|purchase|negotiate|reject|write|send|publish|cancel|extend|schedule|assign|refund|discount|price)\b/i;
+  const listJoin = xs => xs.length <= 1 ? (xs[0] || '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+  function decisionComplete(d) {
+    if (!d.role_id || !d.level) return false;
+    if (d.level === 'inform') return d.inform.length > 0;
+    if (d.level === 'consult') return d.consult.length > 0;
+    if (d.level === 'approval') return !!d.approver;
+    return true;
+  }
+  function decisionMissing(d) {
+    const m = [];
+    if (!d.role_id) m.push('Choose who handles this decision.');
+    if (!d.level) m.push('Choose a level of authority.');
+    if (d.level === 'inform' && !d.inform.length) m.push('Choose who is informed.');
+    if (d.level === 'consult' && !d.consult.length) m.push('Choose who is consulted.');
+    if (d.level === 'approval' && !d.approver) m.push('Choose who gives final approval.');
+    return m;
+  }
+  function generatedStandard(def, answers, d) {
+    const a = answers;
+    if (!decisionComplete(d)) return '';
+    const who = partyLabel(def, a, d.role_id, { doc: true });
+    const Who = who.charAt(0).toUpperCase() + who.slice(1);
+    const act = VERBISH.test(d.name) ? lc(d.name.replace(/[.\s]+$/, '')) : `make decisions about ${lc(d.name.replace(/[.\s]+$/, ''))}`;
+    const amt = d.threshold_amount ? money(d.threshold_amount) : '';
+    const bound = [d.boundary, d.threshold_other].filter(Boolean).join(', ');
+    const dest = d.escalate_to ? partyLabel(def, a, d.escalate_to, { doc: true }) : '';
+    const S = [];
+    if (d.level === 'approval') {
+      const ap = partyLabel(def, a, d.approver, { doc: true });
+      if (amt) S.push(`${Who} may ${act} up to ${amt}${bound ? ` ${bound}` : ''}. Above ${amt}, ${who} prepares the decision and ${ap} gives final approval.`);
+      else S.push(`${Who} prepares decisions to ${act}${bound ? ` ${bound}` : ''}, and ${ap} gives final approval.`);
+    } else if (d.level === 'consult') {
+      S.push(`${Who} consults ${listJoin(d.consult.map(p => partyLabel(def, a, p, { doc: true })))} before deciding to ${act}${amt ? ` (up to ${amt})` : ''}${bound ? ` ${bound}` : ''}, then makes the final decision.`);
+    } else {
+      S.push(`${Who} may ${d.level === 'independent' ? 'independently ' : ''}${act}${amt ? ` up to ${amt}` : ''}${bound ? ` ${bound}` : ''}${d.level === 'inform' ? `, and informs ${listJoin(d.inform.map(p => partyLabel(def, a, p, { doc: true })))} afterward` : ''}.`);
+    }
+    if (d.level !== 'approval' && d.level !== 'consult' && d.level !== 'inform' && d.inform.length) S.push(`${listJoin(d.inform.map(p => partyLabel(def, a, p, { doc: true })))} ${d.inform.length === 1 ? 'is' : 'are'} kept informed.`);
+    if (dest) {
+      const why = [amt && d.level !== 'approval' ? `exceeding ${amt}` : '', d.escalate_when ? `where ${lc(d.escalate_when.replace(/^(when|where|if)\s+/i, ''))}` : ''].filter(Boolean);
+      S.push(why.length ? `Decisions ${why.join(' or ')} require escalation to ${dest}.` : `Exceptions are escalated to ${dest}.`);
+    } else if (d.escalate_when) S.push(`When ${lc(d.escalate_when.replace(/^(when|where|if)\s+/i, ''))}, the decision is escalated.`);
+    const text = S.join(' ').replace(/\s+/g, ' ').replace(/\s+([.,])/g, '$1');
+    return d.state === 'future' ? `Next stage: ${text}` : text;
+  }
+  const standardOf = (def, a, d) => (d.standard_edited && d.standard_text ? d.standard_text : generatedStandard(def, a, d));
+
+  // ------------------------------------------------------------ RACI checks
+  function activityWarnings(def, a, x) {
+    const cells = Object.entries(x.cells);
+    const accountable = cells.filter(([, v]) => v === 'A' || v === 'AR').map(([k]) => k);
+    const responsible = cells.filter(([, v]) => v === 'R' || v === 'AR').map(([k]) => k);
+    const consulted = cells.filter(([, v]) => v === 'C').map(([k]) => k);
+    const W = [];
+    if (!accountable.length) W.push({ code: 'no_accountable', text: 'No role is accountable for this.' });
+    if (accountable.length > 1) W.push({ code: 'multiple_accountable', text: `${accountable.length} roles are accountable. Choose one.` });
+    if (!responsible.length) W.push({ code: 'no_responsible', text: 'No role is responsible for doing this work.' });
+    if (consulted.length >= 3) W.push({ code: 'excess_consult', text: `${consulted.length} roles are consulted, which can slow this down.` });
+    const unf = [...accountable, ...responsible].filter(p => unfilled(a, p));
+    if (unf.length) W.push({ code: 'unfilled', text: `Assigned to a role that isn’t filled yet: ${uniq(unf).map(p => partyLabel(def, a, p)).join(', ')}.` });
+    return W;
+  }
+  function raciChecks(def, answers) {
+    const a = normalize(def, answers);
+    const acts = a.raci.activities;
+    const by = {};
+    for (const x of acts) for (const [k, v] of Object.entries(x.cells)) if (v === 'R' || v === 'AR') by[k] = (by[k] || 0) + 1;
+    const concentrated = acts.length >= 4 ? Object.entries(by).filter(([, n]) => n / acts.length >= 0.6).map(([k, n]) => ({ party: k, count: n })) : [];
+    return { activities: acts.map(x => ({ id: x.id, warnings: activityWarnings(def, a, x) })), concentrated };
+  }
+
+  // ------------------------------------------------------------ metrics & analysis
+  const pct = (n, d) => (d ? Math.round((n / d) * 100) : null);
+  function decisionMetrics(def, answers) {
+    const a = normalize(def, answers);
+    const D = a.decision_rights.decisions.filter(decisionComplete);
+    const acts = a.raci.activities;
+    const final = d => (d.level === 'approval' ? d.approver : d.role_id);
+    const ownerApproval = D.filter(d => d.level === 'approval' && ownerHeld(a, d.approver));
+    const independent = D.filter(d => d.level === 'independent' || d.level === 'inform');
+    const validA = acts.filter(x => Object.values(x.cells).filter(v => v === 'A' || v === 'AR').length === 1);
+    const noBounds = D.filter(d => d.level !== 'approval' && !d.boundary && !d.threshold_amount && !d.threshold_other);
+    const mism = mismatches(def, a);
+    const conc = {};
+    for (const x of acts) for (const [k, v] of Object.entries(x.cells)) if (v === 'R' || v === 'AR') conc[k] = (conc[k] || 0) + 1;
+    const enoughD = D.length >= 3, enoughA = acts.length >= 3;
+    const m = (id, label, num, den, how, enough, unit = '%') => ({ id, label, numerator: num, denominator: den, value: enough ? (unit === '%' ? pct(num, den) : num) : null, unit, how, insufficient: !enough });
+    return {
+      decisions_defined: D.length, activities: acts.length,
+      list: [
+        m('owner_approval', 'Decisions that need your approval', ownerApproval.length, D.length, 'Defined decisions set to “Approval Required” where the approver is you (or a role you hold), out of all defined decisions.', enoughD),
+        m('independent', 'Decisions with independent authority', independent.length, D.length, 'Defined decisions set to “Decide Independently” or “Decide and Inform”, out of all defined decisions.', enoughD),
+        m('valid_accountability', 'Activities with exactly one accountable role', validA.length, acts.length, 'RACI activities with one A (or A/R), out of all activities.', enoughA),
+        m('mismatches', 'Authority–accountability mismatches', mism.length, D.length, 'Defined decisions whose final authority isn’t the accountable role on a RACI activity in the same business function.', enoughD && enoughA, 'count'),
+        m('missing_boundaries', 'Decisions without defined boundaries', noBounds.length, D.length, 'Delegated decisions (any level except Approval Required) with no boundary, dollar limit or other threshold.', enoughD, 'count'),
+      ],
+      concentration: Object.entries(conc).sort((x, y) => y[1] - x[1]).map(([k, n]) => ({ party: k, label: partyLabel(def, a, k), count: n, of: acts.length, value: pct(n, acts.length) })),
+      final_authority: D.map(d => ({ id: d.id, party: final(d) })),
+    };
+  }
+  function mismatches(def, a) {
+    const out = [];
+    for (const d of a.decision_rights.decisions.filter(decisionComplete)) {
+      if (!d.function_id) continue;
+      const fin = d.level === 'approval' ? d.approver : d.role_id;
+      const acts = a.raci.activities.filter(x => x.function_id === d.function_id);
+      const accts = uniq(acts.flatMap(x => Object.entries(x.cells).filter(([, v]) => v === 'A' || v === 'AR').map(([k]) => k)));
+      if (accts.length && !accts.includes(fin) && !(ownerHeld(a, fin) && accts.some(p => ownerHeld(a, p))))
+        out.push({ decision: d, accountable: accts, activity: acts.find(x => Object.values(x.cells).some(v => v === 'A' || v === 'AR')) });
+    }
+    return out;
+  }
+  function decisionsSig(a) {
+    const s = JSON.stringify([a.decision_rights.decisions.map(d => [d.id, d.role_id, d.level, d.approver, d.consult, d.inform, d.boundary, d.threshold_amount, d.escalate_to, d.escalate_when, d.state]), a.raci.activities.map(x => [x.id, x.cells])]);
+    let h = 5381;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+  // Deterministic findings; every one names the decisions/activities/inputs that triggered it.
+  function decisionAnalysis(def, answers, related) {
+    const a = normalize(def, answers);
+    const D = a.decision_rights.decisions.filter(decisionComplete);
+    const acts = a.raci.activities;
+    const M = decisionMetrics(def, a);
+    const roles = active(a);
+    const solo = !roles.some(r => r.arrangement && r.arrangement !== 'owner' && r.arrangement !== 'unassigned') && !roles.some(r => r.status === 'future');
+    const dLabel = d => ({ kind: 'decision', id: d.id, label: d.name });
+    const aLabel = x => ({ kind: 'activity', id: x.id, label: x.name });
+    const who = p => partyLabel(def, a, p);
+    const F = [];
+    const add = (weight, id, x) => F.push(Object.assign({ id, weight }, x));
+    const enough = D.length >= 3;
+    const ownerHandled = D.filter(d => ownerHeld(a, d.role_id) && d.state === 'current');
+    const ownerApproval = D.filter(d => d.level === 'approval' && ownerHeld(a, d.approver));
+    const fnName = id => functionNames(def, related).get(id) || id;
+    const mf = (related && related.map_functions) || [];
+    const handingOff = mf.filter(f => f.current && f.current.owner === 'me' && f.next && f.next.owner && !['me', 'not_applicable'].includes(f.next.owner));
+    const lead = related && related.leadership && related.leadership.ideal;
+
+    if (enough && !solo && ownerHandled.length / D.length >= 0.5) add(95, 'centralized', {
+      title: 'Most decisions sit with you',
+      what: `${ownerHandled.length} of ${D.length} defined decisions are handled by you or a role you hold.`,
+      effect: 'When most decisions route through one person, work waits on that person’s availability, and the team has fewer chances to build judgment.',
+      change: 'Move one recurring decision you handle today to the role closest to the work, with a clear boundary.',
+      small: `Choose one of these, ${listJoin(ownerHandled.slice(0, 3).map(d => `“${d.name}”`))}, and assign it to another role with a dollar limit or rule.`,
+      evidence: ownerHandled.map(dLabel) });
+    if (solo && handingOff.length && ownerHandled.length) {
+      const fs = handingOff.filter(f => ownerHandled.some(d => d.function_id === f.id));
+      if (fs.length) add(90, 'next_stage_handoff', {
+        title: 'Your next stage hands off work your decisions still depend on',
+        what: `Your Business Function Map moves ${listJoin(fs.map(f => f.name))} away from you in the next stage, but the decisions you’ve defined there are handled by you, with no future-state assignment yet.`,
+        effect: 'Running everything yourself isn’t a problem on its own. But when the people who take these functions on arrive, they’ll still need your decisions unless authority is defined in advance.',
+        change: 'Add a future-state version of one of these decisions, assigned to the role that will take the function on.',
+        small: `Mark one decision in ${fs[0].name} as next stage and assign it to the future role.`,
+        evidence: ownerHandled.filter(d => fs.some(f => f.id === d.function_id)).map(dLabel).concat(fs.map(f => ({ kind: 'map', id: f.id, label: `${f.name}: ${f.current.owner_label} → ${f.next.owner_label}` }))) });
+    }
+    if (enough && ownerApproval.length / D.length >= 0.4 && !(solo && ownerApproval.every(d => ownerHeld(a, d.role_id)))) add(92, 'approval_dependency', {
+      title: 'Approvals wait on you',
+      what: `${ownerApproval.length} of ${D.length} defined decisions need your approval.`,
+      effect: 'Approval steps add delay to every decision they touch, and they keep you in day-to-day operations even when the role could decide within limits.',
+      change: 'Replace blanket approval with a boundary: the role decides up to a limit, and only exceptions come to you.',
+      small: `Give “${ownerApproval[0].name}” a dollar limit or rule under which ${who(ownerApproval[0].role_id)} can decide without you.`,
+      evidence: ownerApproval.map(dLabel) });
+    const mm = mismatches(def, a);
+    if (mm.length) add(85, 'mismatch', {
+      title: 'Authority and accountability don’t line up',
+      what: mm.slice(0, 3).map(x => `“${x.decision.name}” is decided by ${who(x.decision.level === 'approval' ? x.decision.approver : x.decision.role_id)}, while ${listJoin(x.accountable.map(who))} ${x.accountable.length === 1 ? 'is' : 'are'} accountable for ${x.activity ? `“${x.activity.name}”` : 'work'} in ${fnName(x.decision.function_id)}.`).join(' '),
+      effect: 'A role held accountable for results it can’t make decisions about tends to escalate everything, or carry responsibility without control.',
+      change: 'Give the accountable role the authority for the decisions that drive its results, or move accountability to the role that decides.',
+      small: `Decide whether ${who(mm[0].accountable[0])} should make “${mm[0].decision.name}”, and update one of the two.`,
+      evidence: mm.flatMap(x => [dLabel(x.decision)].concat(x.activity ? [aLabel(x.activity)] : [])) });
+    const unclearEsc = D.filter(d => (d.escalate_when && !d.escalate_to) || ((d.threshold_amount || d.boundary) && d.level !== 'approval' && !d.escalate_to));
+    if (unclearEsc.length) add(75, 'escalation', {
+      title: 'Escalation paths aren’t clear',
+      what: `${unclearEsc.length} decision${unclearEsc.length === 1 ? ' has' : 's have'} a limit or trigger but no one named to escalate to.`,
+      effect: 'When a decision goes past its limit and it isn’t clear where it goes, it tends to stall or land with whoever is nearest, often you.',
+      change: 'Name an escalation destination for every decision that has a boundary.',
+      small: `Add who “${unclearEsc[0].name}” escalates to when it goes past its limit.`,
+      evidence: unclearEsc.map(dLabel) });
+    const noBounds = D.filter(d => d.level !== 'approval' && !d.boundary && !d.threshold_amount && !d.threshold_other);
+    if (noBounds.length) add(70, 'missing_boundaries', {
+      title: 'Delegated decisions without boundaries',
+      what: `${noBounds.length} delegated decision${noBounds.length === 1 ? '' : 's'} ${noBounds.length === 1 ? 'has' : 'have'} no boundary, dollar limit or rule.`,
+      effect: 'Authority without limits can feel risky to hand over, so it often gets checked anyway, or it gets used more widely than you intended.',
+      change: 'Add a plain-language boundary to each delegated decision.',
+      small: `Write one boundary for “${noBounds[0].name}”, such as a dollar limit or “within company policy”.`,
+      evidence: noBounds.map(dLabel) });
+    const heavyC = D.filter(d => d.consult.length >= 3).map(dLabel).concat(acts.filter(x => Object.values(x.cells).filter(v => v === 'C').length >= 3).map(aLabel));
+    if (heavyC.length) add(65, 'excess_consultation', {
+      title: 'A lot of consultation',
+      what: `${heavyC.length} decision${heavyC.length === 1 ? ' or activity involves' : 's or activities involve'} three or more consulted roles.`,
+      effect: 'Each consulted role adds a step. Broad consultation can turn routine decisions into meetings.',
+      change: 'Keep consultation for the roles whose input changes the decision; move the rest to informed.',
+      small: `Move one consulted role on “${heavyC[0].label}” to informed.`,
+      evidence: heavyC });
+    const chk = raciChecks(def, a);
+    const noA = acts.filter(x => chk.activities.find(c => c.id === x.id).warnings.some(w => w.code === 'no_accountable'));
+    const multiA = acts.filter(x => chk.activities.find(c => c.id === x.id).warnings.some(w => w.code === 'multiple_accountable'));
+    const noRole = a.decision_rights.decisions.filter(d => !d.role_id);
+    if (noA.length || noRole.length) add(88, 'unassigned', {
+      title: 'Work or decisions without an owner',
+      what: [noA.length ? `${noA.length} activit${noA.length === 1 ? 'y has' : 'ies have'} no accountable role` : '', noRole.length ? `${noRole.length} decision${noRole.length === 1 ? ' has' : 's have'} no one assigned` : ''].filter(Boolean).join('; ') + '.',
+      effect: 'Unowned work tends to get done late, done twice, or fall back to the business owner.',
+      change: 'Give every activity one accountable role.',
+      small: noA.length ? `Choose one accountable role for “${noA[0].name}”.` : `Assign “${noRole[0].name}” to a role.`,
+      evidence: noA.map(aLabel).concat(noRole.map(dLabel)) });
+    if (multiA.length) add(80, 'multiple_accountable', {
+      title: 'Shared accountability',
+      what: `${multiA.length} activit${multiA.length === 1 ? 'y has' : 'ies have'} more than one accountable role.`,
+      effect: 'When two roles are accountable, each may assume the other is handling it, and it’s hard to know who to ask.',
+      change: 'Keep one A per activity; other roles can be responsible or consulted.',
+      small: `Pick the one accountable role for “${multiA[0].name}”.`,
+      evidence: multiA.map(aLabel) });
+    for (const c of chk.concentrated) if (!(solo && ownerHeld(a, c.party))) add(78, 'concentration', {
+      title: 'Responsibility concentrated in one role',
+      what: `${who(c.party)} is responsible for ${c.count} of ${acts.length} activities.`,
+      effect: 'When one role carries most of the work, it becomes the bottleneck and the single point of failure if that person is away.',
+      change: 'Move responsibility for one or two activities to another role, or plan the role that will take them.',
+      small: `Choose one activity ${who(c.party)} could hand to another role.`,
+      evidence: acts.filter(x => ['R', 'AR'].includes(x.cells[c.party])).map(aLabel) });
+    // Single-person dependency: the same party decides most decisions and is accountable for most activities.
+    if (enough && acts.length >= 3 && !solo) {
+      const fin = M.final_authority.reduce((m, x) => (m[x.party] = (m[x.party] || 0) + 1, m), {});
+      const accts = acts.reduce((m, x) => { for (const [k, v] of Object.entries(x.cells)) if (v === 'A' || v === 'AR') m[k] = (m[k] || 0) + 1; return m; }, {});
+      const p = Object.keys(fin).find(k => fin[k] / D.length >= 0.6 && (accts[k] || 0) / acts.length >= 0.6);
+      if (p) add(82, 'single_person', {
+        title: 'One person holds most of the authority and accountability',
+        what: `${who(p)} has final authority on ${fin[p]} of ${D.length} decisions and is accountable for ${accts[p]} of ${acts.length} activities.`,
+        effect: 'If that person is unavailable, both decisions and results stall at the same time.',
+        change: 'Spread either decisions or accountability to a second role.',
+        small: `Name a backup decision-maker for one of ${who(p)}’s decisions.`,
+        evidence: D.filter(d => (d.level === 'approval' ? d.approver : d.role_id) === p).map(dLabel) });
+    }
+    // Stated leadership philosophy (Day 3, going forward) vs the authority actually defined.
+    if (lead && enough && (lead.decisions === 'within_role' || lead.delegation === 'transfer_authority' || lead.decisions === 'risk_based')) {
+      const central = D.filter(d => ownerHeld(a, d.level === 'approval' ? d.approver : d.role_id));
+      if (central.length / D.length >= 0.5 && !solo) add(87, 'philosophy_gap', {
+        title: 'Your stated philosophy and your decision rights point different ways',
+        what: `In your Leadership Philosophy you said you want ${lead.decisions === 'within_role' ? 'people to make decisions within their assigned responsibilities' : lead.decisions === 'risk_based' ? 'decision authority to depend on risk and impact' : 'to transfer responsibility and decision-making authority within agreed boundaries'}, yet ${central.length} of ${D.length} defined decisions end with you.`,
+        effect: 'When stated intentions and actual authority differ, people tend to follow the authority, not the statement, and may keep checking with you.',
+        change: 'Bring one decision in line with your philosophy by delegating it within a boundary.',
+        small: `Delegate “${central[0].name}” with a clear limit, as your philosophy describes.`,
+        evidence: [{ kind: 'philosophy', id: 'leadership', label: 'Day 3 Leadership Philosophy (going forward)' }].concat(central.map(dLabel)) });
+    }
+    F.sort((x, y) => y.weight - x.weight);
+    const strengths = [];
+    const indep = D.filter(d => d.level === 'independent' || d.level === 'inform');
+    if (enough && indep.length) strengths.push(`${indep.length} of ${D.length} decisions can be made without waiting for approval.`);
+    const bounded = D.filter(d => d.boundary || d.threshold_amount || d.threshold_other);
+    if (bounded.length) strengths.push(`${bounded.length} decision${bounded.length === 1 ? ' has' : 's have'} written boundaries, so the role knows where its authority ends.`);
+    const withEsc = D.filter(d => d.escalate_to);
+    if (withEsc.length) strengths.push(`${withEsc.length} decision${withEsc.length === 1 ? ' has' : 's have'} a named escalation path.`);
+    const validA = acts.filter(x => Object.values(x.cells).filter(v => v === 'A' || v === 'AR').length === 1);
+    if (acts.length >= 3 && validA.length === acts.length) strengths.push(`Every one of your ${acts.length} activities has exactly one accountable role.`);
+    const future = a.decision_rights.decisions.filter(d => d.state === 'future' && decisionComplete(d));
+    if (future.length) strengths.push(`You’ve planned ${future.length} next-stage decision${future.length === 1 ? '' : 's'} before the role is filled.`);
+    if (solo && D.length) strengths.push('As a solo operator, holding these decisions yourself is expected. Writing them down now is what makes handing them off possible later.');
+    const top = F.slice(0, 3);
+    const summaryText = !D.length && !acts.length ? 'Add decisions and RACI activities to see an analysis.'
+      : `You’ve defined ${D.length} decision${D.length === 1 ? '' : 's'} and ${acts.length} RACI activit${acts.length === 1 ? 'y' : 'ies'}. `
+        + (enough ? `${M.list[1].numerator} of ${D.length} can be made without approval, and ${M.list[0].numerator} need${M.list[0].numerator === 1 ? 's' : ''} your approval. ` : 'Define at least three decisions for decision metrics. ')
+        + (solo ? 'You currently hold every role, so this is about writing down how decisions work now and planning who takes them on next. ' : '')
+        + (top.length ? `The most significant pattern: ${lc(top[0].title)}.` : 'No significant risks stand out in what you’ve entered.');
+    return { summary: summaryText, strengths, risks: top, findings: F, metrics: M, sig: decisionsSig(a), solo, enough_data: enough || acts.length >= 3 };
+  }
+
+  // ------------------------------------------------------------ module completion (Day 4 blueprints · Day 5 decisions)
+  function validateDecisions(def, answers) {
+    const a = normalize(def, answers);
+    const ready = a.decision_rights.decisions.filter(d => decisionComplete(d) && d.approved);
+    const reviewed = a.raci.activities.filter(x => x.reviewed);
+    const missing = [];
+    if (ready.length < 3) missing.push({ id: 'decisions', step: 'authority', label: `Define authority for at least three decisions and approve their standards (${ready.length} of 3 so far).` });
+    if (reviewed.length < 3) missing.push({ id: 'raci', step: 'raci', label: `Review RACI assignments for at least three activities (${reviewed.length} of 3 so far).` });
+    if (!a.decision_rights.analysis_reviewed_at) missing.push({ id: 'analysis', step: 'analysis', label: 'Review your decision-making analysis.' });
+    if (!a.decision_rights.improvement) missing.push({ id: 'improvement', step: 'improve', label: 'Choose one improvement to make.' });
+    return { complete: !missing.length, missing };
+  }
+  function moduleStatus(def, answers, module) {
+    const a = normalize(def, answers);
+    if (module === 'decisions') {
+      if (a.decision_rights.completed_at && validateDecisions(def, a).complete) return 'completed';
+      return a.decision_rights.decisions.length || a.raci.activities.length ? 'in_progress' : 'not_started';
+    }
+    return validateSubmit(def, a).complete ? 'completed' : active(a).length ? 'in_progress' : 'not_started';
+  }
+  function moduleProgress(def, answers, module) {
+    if (module !== 'decisions') return progress(def, answers);
+    const a = normalize(def, answers);
+    const ready = a.decision_rights.decisions.filter(d => decisionComplete(d) && d.approved).length;
+    const reviewed = a.raci.activities.filter(x => x.reviewed).length;
+    const done = a.decision_rights.completed_at && validateDecisions(def, a).complete;
+    return { answered: Math.min(ready, 3) + Math.min(reviewed, 3) + (a.decision_rights.analysis_reviewed_at ? 1 : 0) + (a.decision_rights.improvement ? 1 : 0), total: 8,
+      label: done ? `${ready} decision standard${ready === 1 ? '' : 's'}` : ready || reviewed ? `${ready} decisions · ${reviewed} activities reviewed` : 'Not started' };
+  }
+  function markComplete(def, answers, module, nowIso) {
+    const a = normalize(def, answers);
+    if (module === 'decisions') a.decision_rights.completed_at = a.decision_rights.completed_at || nowIso;
+    return a;
+  }
+
+  // ------------------------------------------------------------ the shareable Decision Rights document
+  function decisionDocument(def, answers, related) {
+    const a = normalize(def, answers);
+    const names = functionNames(def, related);
+    const cols = parties(def, a).filter(p => a.raci.activities.some(x => x.cells[p.id]));
+    // The team-facing document names roles plainly (no "(you)" or other owner-only notes).
+    const nm = p => (p === 'owner' ? 'Business Owner' : (a.roles.find(r => r.id === p) || {}).title || '');
+    return {
+      title: 'Decision Rights & Accountability', business_name: (related && related.business_name) || '',
+      decisions: a.decision_rights.decisions.filter(d => decisionComplete(d) && d.approved).map(d => ({
+        id: d.id, name: d.name, function: d.function_id ? names.get(d.function_id) || d.function_id : '', handler: nm(d.role_id),
+        level: (def.decision_levels.find(l => l.id === d.level) || {}).label, approver: d.approver ? nm(d.approver) : '',
+        boundary: [d.boundary, d.threshold_amount ? `Up to ${money(d.threshold_amount)}` : '', d.threshold_other].filter(Boolean).join('; '),
+        consult: d.consult.map(nm), inform: d.inform.map(nm),
+        escalation: [d.escalate_when ? `When ${lc(d.escalate_when.replace(/^(when|where|if)\s+/i, ''))}` : '', d.escalate_to ? `to ${nm(d.escalate_to)}` : ''].filter(Boolean).join(', '), state: d.state === 'future' ? 'Next stage' : 'Current',
+        standard: standardOf(def, a, d) })),
+      raci: { columns: cols.map(p => ({ id: p.id, label: nm(p.id) })), rows: a.raci.activities.map(x => ({ id: x.id, name: x.name, cells: cols.map(p => x.cells[p.id] || '') })) },
+    };
+  }
+  function decisionDocumentText(doc) {
+    const L = [];
+    if (doc.business_name) L.push(doc.business_name.toUpperCase());
+    L.push(doc.title, '', 'DECISION-MAKING STANDARDS', ...doc.decisions.map(d => `• ${d.standard}`), '', 'DECISION RIGHTS MATRIX');
+    for (const d of doc.decisions) L.push(`• ${d.name}: ${d.handler} · ${d.level}${d.approver ? ` · approval: ${d.approver}` : ''}${d.boundary ? ` · ${d.boundary}` : ''}${d.escalation ? ` · escalation: ${d.escalation}` : ''} · ${d.state}`);
+    if (doc.raci.rows.length) {
+      L.push('', 'RACI MATRIX', `Activity | ${doc.raci.columns.map(c => c.label).join(' | ')}`);
+      for (const r of doc.raci.rows) L.push(`${r.name} | ${r.cells.map(c => (c === 'AR' ? 'A/R' : c || '–')).join(' | ')}`);
+      L.push('', 'R = Responsible · A = Accountable · A/R = Accountable and Responsible · C = Consulted · I = Informed');
+    }
+    return L.join('\n');
+  }
+
+  // ------------------------------------------------------------ AI synthesis of the deterministic findings
+  function synthesisPrompt(def, answers, related) {
+    const an = decisionAnalysis(def, answers, related);
+    if (!an.findings.length && !an.strengths.length) return null;
+    const system = `You are an experienced operations strategist writing for a small-business owner.
+You receive deterministic findings about their decision rights and RACI matrix. Each finding lists the exact inputs that triggered it.
+Write in plain, warm, direct English. Use only the facts in the findings and metrics. Never invent problems, numbers, people or facts.
+Frame implications as possibilities ("may", "can"), not certainties. No industry benchmarks.
+Keep each implication and recommendation to two or three sentences, specific to the named decisions and roles.`;
+    const prompt = `Business: ${(related && related.business_name) || 'not named'}. Solo operator: ${an.solo ? 'yes' : 'no'}.
+Findings and metrics (JSON):\n${JSON.stringify({ summary: an.summary, strengths: an.strengths, findings: an.findings.map(f => ({ id: f.id, title: f.title, what: f.what, evidence: f.evidence.map(e => e.label) })), metrics: an.metrics.list.map(m => ({ label: m.label, numerator: m.numerator, denominator: m.denominator, insufficient: m.insufficient })) })}
+Write: "summary" (an executive summary, 3–4 sentences), "implications" (one per finding id: how it may affect business performance), "recommendations" (one per finding id: a recommended operational change).`;
+    const schema = { type: 'object', additionalProperties: false, required: ['summary', 'implications', 'recommendations'], properties: {
+      summary: { type: 'string' },
+      implications: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['finding_id', 'text'], properties: { finding_id: { type: 'string' }, text: { type: 'string' } } } },
+      recommendations: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['finding_id', 'text'], properties: { finding_id: { type: 'string' }, text: { type: 'string' } } } } } };
+    return { system, prompt, schema, sig: an.sig };
+  }
+  function cleanSynthesis(def, answers, related, reply) {
+    const an = decisionAnalysis(def, answers, related);
+    const ids = new Set(an.findings.map(f => f.id));
+    if (!reply || typeof reply.summary !== 'string') return null;
+    const pick = list => Object.fromEntries(arr(list).filter(x => x && ids.has(x.finding_id) && typeof x.text === 'string').map(x => [x.finding_id, para(x.text, 800)]));
+    return { sig: an.sig, summary: para(reply.summary, 1500), implications: pick(reply.implications), recommendations: pick(reply.recommendations), generated_at: new Date().toISOString() };
+  }
+
   return { TOOL_ID, SCHEMA_VERSION, STEPS, ACTIONS, uid, normalize, blankRole, roleFromFunction, duplicateRole, canDelete, validateStep, roleValidation, isComplete,
     validateSubmit, hasAnyAnswer, deriveStatus, progress, signature, isTaskLike, isOutcomeLike, isVague, isObservable, assessRole, summary, startSuggestion,
-    documentData, documentText, computeResults, resultLabel, blueprintSection, assistLocal, assistPrompt, cleanAssist, checkDefinition, functionNames };
+    documentData, documentText, computeResults, resultLabel, blueprintSection, assistLocal, assistPrompt, cleanAssist, checkDefinition, functionNames,
+    LEVELS, RACI, parties, partyLabel, ownerHeld, suggestDecisions, newDecision, suggestRaci, newActivity, decisionComplete, decisionMissing, generatedStandard, standardOf,
+    activityWarnings, raciChecks, decisionMetrics, decisionAnalysis, validateDecisions, moduleStatus, moduleProgress, markComplete, decisionDocument, decisionDocumentText,
+    synthesisPrompt, cleanSynthesis };
 });

@@ -1187,7 +1187,7 @@ ${content}
     if (!tool) throw new SO.ApiError(500, 'tool_missing', 'This tool couldn’t load. Refresh the page to try again.');
     main.innerHTML = `<a class="back-link" href="${B}/app/day/${r.day_number}">Back to Day ${r.day_number}</a>
 <p class="eyebrow">Day ${r.day_number} · Small Doable Actions</p>
-<h1 class="tool-h1">${esc(r.definition.title)}</h1>
+<h1 class="tool-h1">${esc(r.title || r.definition.title)}</h1>
 <div id="tool-root"></div>`;
     const base = `day/${r.day_number}/tool`;
     const adapter = {
@@ -1198,11 +1198,13 @@ ${content}
       setFocus: focus => SO.api('PUT', `${base}/focus`, { focus_gap: focus }),
       // Suggestions (Role Architect): AI when the site has a key, otherwise the tool's library.
       assist: req => SO.api('POST', `${base}/assist`, req),
+      // AI write-up of an analysis (Day 5 Decision Rights); unavailable without a key.
+      synthesize: () => SO.api('POST', `${base}/synthesize`, {}),
     };
     // After the results: send them back to finish the rest of the day.
     const next = {
       heading: 'What’s next',
-      body: `You’ve finished the ${r.definition.title}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
+      body: `You’ve finished ${r.module === 'decisions' ? 'your Decision Rights & RACI' : `the ${r.definition.title}`}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
       actions: [{ label: `Back to Day ${r.day_number}`, href: `${B}/app/day/${r.day_number}` }],
     };
     // Tools that finish the day (the Business Function Map) offer "Complete Day N" once saved.
@@ -1210,9 +1212,9 @@ ${content}
       next.complete = { label: `Complete Day ${r.day_number}`, done_text: `Day ${r.day_number} complete.`, completed: !!r.day_completed,
         run: () => SO.api('POST', `progress/${r.day_number}`, { completed: true }) };
     }
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, dayAction: r.day_action || null, timeZone: SO.viewerTz() });
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, dayAction: r.day_action || null, module: r.module || undefined, modules: r.modules || undefined, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
-    return `Day ${r.day_number}: ${r.definition.title}`;
+    return `Day ${r.day_number}: ${r.title || r.definition.title}`;
   }
 
   function resourceRow(r) {

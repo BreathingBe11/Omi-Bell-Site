@@ -10,24 +10,28 @@
   {
    "id": "roles",
    "label": "Business Roles",
-   "active": true
+   "active": true,
+   "module": "blueprints"
   },
   {
    "id": "blueprints",
    "label": "Role Blueprints",
-   "active": true
+   "active": true,
+   "module": "blueprints"
   },
   {
    "id": "decision_rights",
    "label": "Decision Rights",
    "active": false,
-   "note": "Coming on Day 5"
+   "note": "Coming on Day 5",
+   "module": "decisions"
   },
   {
    "id": "raci",
    "label": "RACI Matrix",
    "active": false,
-   "note": "Coming on Day 5"
+   "note": "Coming on Day 5",
+   "module": "decisions"
   }
  ],
  "steps": [
@@ -806,7 +810,10 @@
   "title": 120,
   "text": 300,
   "purpose": 800,
-  "name": 120
+  "name": 120,
+  "decisions": 40,
+  "activities": 40,
+  "amount_max": 100000000
  },
  "classifications": [
   {
@@ -827,5 +834,319 @@
  ],
  "document": {
   "title": "Role Blueprint"
+ },
+ "decision_library": {
+  "leadership": [
+   {
+    "key": "lead_priorities",
+    "name": "Set quarterly priorities",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "lead_spend",
+    "name": "Approve spending outside the budget",
+    "amount": true,
+    "boundary_hint": "within the approved budget"
+   },
+   {
+    "key": "lead_opportunity",
+    "name": "Accept or decline a new partnership or opportunity",
+    "amount": false,
+    "boundary_hint": ""
+   }
+  ],
+  "sales": [
+   {
+    "key": "sales_discount",
+    "name": "Offer a discount on a proposal",
+    "amount": true,
+    "boundary_hint": "within the published pricing"
+   },
+   {
+    "key": "sales_fit",
+    "name": "Accept a client who doesn’t fit the ideal client profile",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "sales_scope",
+    "name": "Adjust scope in a proposal",
+    "amount": "within the standard service menu",
+    "boundary_hint": ""
+   }
+  ],
+  "marketing": [
+   {
+    "key": "mkt_publish",
+    "name": "Approve content before it’s published",
+    "amount": "in line with brand guidelines",
+    "boundary_hint": ""
+   },
+   {
+    "key": "mkt_ads",
+    "name": "Spend on paid advertising",
+    "amount": true,
+    "boundary_hint": "within the monthly marketing budget"
+   },
+   {
+    "key": "mkt_topics",
+    "name": "Choose the month’s campaign topics",
+    "amount": false,
+    "boundary_hint": ""
+   }
+  ],
+  "delivery": [
+   {
+    "key": "del_deadline",
+    "name": "Change a project deadline with a client",
+    "amount": "when the change doesn’t affect other clients",
+    "boundary_hint": ""
+   },
+   {
+    "key": "del_ready",
+    "name": "Approve work as ready to deliver",
+    "amount": "when it passes the quality checklist",
+    "boundary_hint": ""
+   },
+   {
+    "key": "del_scope",
+    "name": "Add work outside the agreed scope",
+    "amount": false,
+    "boundary_hint": ""
+   }
+  ],
+  "finance": [
+   {
+    "key": "fin_invoices",
+    "name": "Pay vendor invoices",
+    "amount": true,
+    "boundary_hint": "for approved vendors"
+   },
+   {
+    "key": "fin_refund",
+    "name": "Issue a client refund",
+    "amount": true,
+    "boundary_hint": "within company policy"
+   },
+   {
+    "key": "fin_late",
+    "name": "Follow up on or write off late payments",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "fin_expense",
+    "name": "Approve expense reimbursements",
+    "amount": true,
+    "boundary_hint": "within the expense policy"
+   }
+  ],
+  "operations": [
+   {
+    "key": "ops_tool",
+    "name": "Buy a new tool or subscription",
+    "amount": true,
+    "boundary_hint": "within the operations budget"
+   },
+   {
+    "key": "ops_process",
+    "name": "Change a standard process",
+    "amount": "when the change is documented",
+    "boundary_hint": ""
+   },
+   {
+    "key": "ops_vendor",
+    "name": "Choose a vendor or supplier",
+    "amount": false,
+    "boundary_hint": ""
+   }
+  ],
+  "customer_experience": [
+   {
+    "key": "cx_refund",
+    "name": "Issue customer refunds or credits",
+    "amount": true,
+    "boundary_hint": "within company policy"
+   },
+   {
+    "key": "cx_complaint",
+    "name": "Resolve a client complaint",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "cx_exception",
+    "name": "Make an exception to a client policy",
+    "amount": false,
+    "boundary_hint": ""
+   }
+  ],
+  "people": [
+   {
+    "key": "ppl_hire",
+    "name": "Hire a new team member or contractor",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "ppl_timeoff",
+    "name": "Approve time off",
+    "amount": "when coverage is in place",
+    "boundary_hint": ""
+   },
+   {
+    "key": "ppl_pay",
+    "name": "Change someone’s pay or rate",
+    "amount": true,
+    "boundary_hint": ""
+   }
+  ],
+  "technology": [
+   {
+    "key": "tech_access",
+    "name": "Grant or remove system access",
+    "amount": "following the access checklist",
+    "boundary_hint": ""
+   },
+   {
+    "key": "tech_software",
+    "name": "Choose or replace software",
+    "amount": true,
+    "boundary_hint": ""
+   },
+   {
+    "key": "tech_security",
+    "name": "Respond to a security issue",
+    "amount": false,
+    "boundary_hint": ""
+   }
+  ],
+  "administration": [
+   {
+    "key": "adm_travel",
+    "name": "Book travel and meetings",
+    "amount": true,
+    "boundary_hint": "within the travel policy"
+   },
+   {
+    "key": "adm_supplies",
+    "name": "Order supplies",
+    "amount": true,
+    "boundary_hint": ""
+   },
+   {
+    "key": "adm_calendar",
+    "name": "Accept meeting requests on the owner’s calendar",
+    "amount": "within the agreed calendar rules",
+    "boundary_hint": ""
+   }
+  ],
+  "legal": [
+   {
+    "key": "legal_contract",
+    "name": "Sign a client contract on the standard template",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "legal_terms",
+    "name": "Agree to changes in contract terms",
+    "amount": false,
+    "boundary_hint": ""
+   },
+   {
+    "key": "legal_renew",
+    "name": "Renew licenses and insurance",
+    "amount": true,
+    "boundary_hint": ""
+   }
+  ]
+ },
+ "decision_levels": [
+  {
+   "id": "independent",
+   "label": "Decide Independently",
+   "help": "The role makes the decision on its own, within the boundaries you set."
+  },
+  {
+   "id": "inform",
+   "label": "Decide and Inform",
+   "help": "The role decides, then tells the people who need to know."
+  },
+  {
+   "id": "consult",
+   "label": "Consult Before Deciding",
+   "help": "The role asks for input first, then makes the decision."
+  },
+  {
+   "id": "approval",
+   "label": "Approval Required",
+   "help": "The role prepares the decision; someone else gives final approval."
+  }
+ ],
+ "raci_values": [
+  {
+   "id": "R",
+   "label": "Responsible",
+   "help": "Does the work"
+  },
+  {
+   "id": "A",
+   "label": "Accountable",
+   "help": "Owns the result; one per activity"
+  },
+  {
+   "id": "AR",
+   "label": "Accountable and Responsible",
+   "help": "Owns the result and does the work"
+  },
+  {
+   "id": "C",
+   "label": "Consulted",
+   "help": "Gives input before"
+  },
+  {
+   "id": "I",
+   "label": "Informed",
+   "help": "Kept up to date after"
+  }
+ ],
+ "decision_steps": [
+  {
+   "id": "discover",
+   "label": "Decisions",
+   "title": "Which recurring decisions should we start with?",
+   "guidance": "These are suggested from your business functions and the roles you’ve defined. Choose three to five that come up often, or that wait on you most. You can add more anytime."
+  },
+  {
+   "id": "authority",
+   "label": "Authority",
+   "title": "Who decides, and how much authority do they have?",
+   "guidance": "For each decision, choose the role that handles it and its level of authority. Set boundaries in plain language, with a dollar limit if it helps. Each decision becomes a written standard you approve."
+  },
+  {
+   "id": "raci",
+   "label": "RACI",
+   "title": "Who is responsible and accountable for the work?",
+   "guidance": "These activities come from your Role Blueprints. Each one needs one accountable role. Review at least three, adjust anything that isn’t right, and mark them reviewed."
+  },
+  {
+   "id": "analysis",
+   "label": "Analysis",
+   "title": "What your decision-making structure shows",
+   "guidance": "Based only on what you’ve entered. These are patterns to consider, not verified facts about your business."
+  },
+  {
+   "id": "improve",
+   "label": "Improvement",
+   "title": "Choose one improvement to make this week",
+   "guidance": "Pick one small change from your analysis, or write your own."
+  }
+ ],
+ "owner_party": {
+  "id": "owner",
+  "label": "You (business owner)",
+  "doc_label": "the business owner"
  }
 }
