@@ -10,6 +10,7 @@ const H = require('./http');
 const toolkit = require('../toolkit');
 const { requireUser, ensureProfile, requireAdmin } = require('./identity');
 const member = require('./member');
+const ai = require('./ai');
 
 const { HttpError } = H;
 const routes = {};
@@ -48,6 +49,21 @@ async function relatedFor(sql, a) {
     if (def && map.engine.validateStep(def, r.answers, 'today').complete) {
       const m = map.engine.metrics(def, r.answers);
       out.map = { owner_now_pct: m.owner_now_pct, owner_next_pct: m.owner_next_pct, unassigned_now: m.unassigned_now, total: m.total };
+      // The functions themselves (stable IDs, owners today and next stage), for tools that build on them.
+      out.map_functions = map.engine.blueprintSection(def, r.answers, null).functions
+        .filter(f => f.current.owner !== 'not_applicable' || (f.next.owner && f.next.owner !== 'not_applicable'))
+        .map(f => ({ id: f.id, name: f.name, current: { owner: f.current.owner, owner_label: f.current.owner_label, person: f.current.person, primary_name: f.current.primary_name },
+          next: { owner: f.next.owner, owner_label: f.next.owner_label, person: f.next.person } }));
+    }
+  }
+  if (uses.includes('leadership-standards')) {
+    const ls = toolkit.get('leadership-standards');
+    const r = ls ? (await sql`select * from so_tool_assignments where user_id = ${a.user.id} and cohort_id = ${a.cohort.id}
+                    and tool_id = 'leadership-standards' order by (submitted_at is not null) desc, updated_at desc limit 1`)[0] : null;
+    const def = r && toolkit.definition('leadership-standards', r.tool_version);
+    if (def && r.submitted_at) {
+      const d = ls.engine.documentData(def, r.answers, null);
+      out.leadership = { philosophy: d.philosophy, values: d.values.map(v => v.name) };
     }
   }
   if (uses.includes('profile')) {
@@ -127,10 +143,12 @@ function defFor(tool, version) {
   return def;
 }
 
-function answersFrom(req) {
+// Most tools fit in 20,000 characters; tools that hold many records (the Role Architect) set their own limit.
+function answersFrom(req, tool) {
   const b = H.body(req);
   if (!b || typeof b.answers !== 'object' || b.answers === null || Array.isArray(b.answers)) throw new HttpError(400, 'invalid_input', 'Answers are required.');
-  if (JSON.stringify(b.answers).length > 20000) throw new HttpError(400, 'too_long', 'That’s more than this tool accepts.');
+  const max = Math.min(300000, (tool && tool.manifest && tool.manifest.max_answers_chars) || 20000);
+  if (JSON.stringify(b.answers).length > max) throw new HttpError(400, 'too_long', 'That’s more than this tool accepts.');
   return b.answers;
 }
 
@@ -154,7 +172,7 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
 // tools keep saving after completion and their analysis is regenerated.
 routes['PUT day/:n/tool'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
-  const raw = answersFrom(req);
+  const raw = answersFrom(req, a.tool);
   await H.rateLimit(sql, `tool:${a.user.id}`, 900, 600);
   const row = await sql.begin(async tx => {
     const r = await ensureRow(tx, a);
@@ -179,7 +197,7 @@ routes['POST day/:n/tool/sections/:section/complete'] = async ({ sql, req, now, 
   const a = await memberDay(sql, req, now, params.n);
   if (!a.tool.engine.validateSection) throw new HttpError(404, 'not_found', 'This tool doesn’t have sections.');
   const section = H.oneOf(params.section, ['checklist', 'clarity'], 'Section');
-  const raw = answersFrom(req);
+  const raw = answersFrom(req, a.tool);
   const row = await sql.begin(async tx => {
     const r = await ensureRow(tx, a);
     if (r.submitted_at) return r;
@@ -199,7 +217,7 @@ routes['POST day/:n/tool/sections/:section/complete'] = async ({ sql, req, now, 
 // comes back unchanged. Living tools save again and regenerate their analysis.
 routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
   const a = await memberDay(sql, req, now, params.n);
-  const raw = answersFrom(req);
+  const raw = answersFrom(req, a.tool);
   const row = await sql.begin(async tx => {
     const r = await ensureRow(tx, a);
     const E = a.tool.engine;
@@ -232,6 +250,37 @@ routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
   });
   C.recordEvent(sql, 'tool_submitted', { userId: a.user.id, cohortId: a.cohort.id, dayNumber: a.day.day_number });
   return stateOut(row, a.tool);
+};
+
+// Suggestions for tools that offer them (the Role Architect). Reads the member's own saved
+// answers and related tools only. AI when the deployment has a key; otherwise, or if AI
+// fails, the tool's written library. Suggestions are returned, never saved: the member
+// accepts, edits or rejects each one in the tool.
+routes['POST day/:n/tool/assist'] = async ({ sql, req, now, params }) => {
+  const a = await memberDay(sql, req, now, params.n);
+  const E = a.tool.engine;
+  if (!(a.tool.manifest && a.tool.manifest.assist) || !E.assistLocal) throw new HttpError(404, 'not_found', 'This tool doesn’t offer suggestions.');
+  const b = H.body(req) || {};
+  const ask = { action: String(b.action || ''), step: String(b.step || ''), role_id: String(b.role_id || ''), text: typeof b.text === 'string' ? b.text.slice(0, 400) : '',
+    outcome_id: typeof b.outcome_id === 'string' ? b.outcome_id : null };
+  const row = req.soPreview ? null : await loadRow(sql, a);
+  const def = defFor(a.tool, row ? row.tool_version : a.tool.current_version);
+  const answers = E.normalize(def, row ? row.answers : {});
+  if (!answers.roles.some(r => r.id === ask.role_id)) throw new HttpError(400, 'invalid_input', 'Save the role first, then ask for suggestions.');
+  const related = req.soPreview ? null : await relatedFor(sql, a);
+  const prompt = E.assistPrompt(def, answers, ask, related);
+  if (!prompt) throw new HttpError(400, 'invalid_input', 'That suggestion isn’t available here.');
+  let useAi = ai.available() && !req.soPreview;
+  if (useAi) {
+    // A generous hourly cap on AI calls; past it, the library still answers.
+    try { await H.rateLimit(sql, `assist:${a.user.id}`, 60, 3600); } catch (e) { if (e.code !== 'rate_limited') throw e; useAi = false; }
+  }
+  if (useAi) {
+    const reply = await ai.structured(prompt);
+    const out = reply && E.cleanAssist(def, answers, ask, reply);
+    if (out && out.suggestions.length) return out;
+  }
+  return E.assistLocal(def, answers, ask, related);
 };
 
 // Optional focus gap, chosen from the member's flagged items after submission.

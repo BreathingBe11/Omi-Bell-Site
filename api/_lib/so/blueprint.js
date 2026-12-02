@@ -44,7 +44,28 @@ async function leadershipStandards(sql, userId, cohortId) {
   });
 }
 
+// Role Blueprints (Day 4, Role Architect): every role with stable role, outcome, responsibility and
+// standard IDs, for Decision Rights and RACI (Day 5), SOPs (Week 2), scorecards (Week 3) and hiring
+// tools. Archived roles stay listed (flagged) so references never break. No private analysis.
+async function roleBlueprints(sql, userId, cohortId) {
+  const tool = toolkit.get('role-architect');
+  if (!tool) return null;
+  const r = (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohortId}
+                       and tool_id = 'role-architect' order by (submitted_at is not null) desc, updated_at desc limit 1`)[0];
+  if (!r) return null;
+  const def = toolkit.definition(tool.id, r.tool_version);
+  const functions = await businessFunctions(sql, userId, cohortId);
+  return Object.assign(tool.engine.blueprintSection(def, r.answers, r.results, functions.length ? { map_functions: functions } : null), {
+    status: r.status, completed_at: r.submitted_at, updated_at: r.updated_at,
+  });
+}
+
 const routes = {};
+routes['GET blueprint/role-blueprints'] = async ({ sql, req, now }) => {
+  const user = await requireUser(req);
+  const ctx = await C.memberContext(sql, user, now);
+  return { role_blueprints: req.soPreview ? null : await roleBlueprints(sql, user.id, ctx.cohort.id) };
+};
 routes['GET blueprint/leadership-standards'] = async ({ sql, req, now }) => {
   const user = await requireUser(req);
   const ctx = await C.memberContext(sql, user, now);
@@ -56,4 +77,4 @@ routes['GET blueprint/business-structure'] = async ({ sql, req, now }) => {
   return { business_structure: req.soPreview ? null : await businessStructure(sql, user.id, ctx.cohort.id) };
 };
 
-module.exports = { routes, businessStructure, businessFunctions, leadershipStandards };
+module.exports = { routes, businessStructure, businessFunctions, leadershipStandards, roleBlueprints };

@@ -1196,6 +1196,8 @@ ${content}
       completeSection: (id, answers) => SO.api('POST', `${base}/sections/${id}/complete`, { answers }),
       submit: answers => SO.api('POST', `${base}/submit`, { answers }),
       setFocus: focus => SO.api('PUT', `${base}/focus`, { focus_gap: focus }),
+      // Suggestions (Role Architect): AI when the site has a key, otherwise the tool's library.
+      assist: req => SO.api('POST', `${base}/assist`, req),
     };
     // After the results: send them back to finish the rest of the day.
     const next = {
