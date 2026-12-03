@@ -144,7 +144,8 @@ ${connected ? '<p class="osa-note osa-measure">Your Business Profile from Week O
       const open = st.openAreas || (st.openAreas = new Set(!st.a.systems.length && !sugAll.length ? [def.areas[0].id] : []));
       const lead = 'Every business runs on systems: the repeatable ways work gets done, whether anyone wrote them down or not. ' + (sugAll.length
         ? 'Here you’ll bring together what you built in Week One with the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.'
-        : 'Here you’ll look across the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.');
+        : 'Here you’ll look across the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.')
+        + '</p><p class="osa-guide osa-measure"><strong>In this step you’re only making the list.</strong> Tick every system that matters to your business: ones that run smoothly, ones that happen loosely, and ones you don’t have yet but need. Don’t judge them yet. In the next step you’ll say where each one stands.';
       frame('Stage 1 of 4', 'Build your systems inventory', lead,
         `<ol class="osa-steps-mini"><li>${sugAll.length ? 'Start with the suggestions from your Business Profile.' : 'Open each business area.'}</li><li>${sugAll.length ? 'Open any area to tick what else you have or need.' : 'Tick the systems you have or need.'}</li><li>Add anything that’s missing in your own words.</li></ol>
 <div class="osa-inv">
@@ -249,13 +250,17 @@ ${n >= def.limits.systems ? `<p class="osa-small">That’s the most this audit h
       const sugN = {}; for (const x of allSuggestions()) if (!has(x.id)) sugN[x.area] = (sugN[x.area] || 0) + 1;
       def.areas.forEach(a => { const c = el.querySelector(`[data-area-n="${a.id}"]`); if (c) { const m = st.a.systems.filter(s => s.area === a.id).length; c.innerHTML = [sugN[a.id] ? `<span class="osa-area-sug">★ ${sugN[a.id]} suggested</span>` : '', m ? `${m} selected` : ''].filter(Boolean).join('<span aria-hidden="true"> · </span>'); } });
     }
+    function listJoin(xs) { return xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`; }
     function announce(msg) { let l = el.querySelector('[data-announce]'); if (!l) { el.insertAdjacentHTML('beforeend', '<p class="osa-sr" role="status" aria-live="polite" data-announce></p>'); l = el.querySelector('[data-announce]'); } l.textContent = ''; setTimeout(() => { if (!destroyed) l.textContent = msg; }, 30); }
 
     // ------------------------------------------------------------ 2. sort
     function renderSort() {
-      frame('Stage 2 of 4', 'Sort your systems', 'Drag each card to where it stands today. Be honest rather than generous: “informal” just means it happens without a set way of doing it.',
-        `<details class="osa-legend"><summary>What each column means</summary><dl>${def.statuses.map(s => `<div class="osa-legend-${esc(s.id)}"><dt>${esc(s.label)}</dt><dd>${esc(s.help)}</dd></div>`).join('')}</dl></details><div data-board></div>`,
+      const empty = def.areas.filter(a => !st.a.systems.some(s => s.area === a.id));
+      frame('Stage 2 of 4', 'Sort your systems', `Each card below is a system from your inventory (${plural(st.a.systems.length, 'system')}). Drag each one into the column that describes it today: <strong>Missing</strong> if you need it but don’t have it, <strong>Informal</strong> if it happens but without a set way of doing it, <strong>Established</strong> if there’s a clear, repeatable way, or <strong>Future need</strong> if you’ll need it as you grow. Be honest rather than generous.`,
+        `${empty.length ? `<p class="osa-note osa-measure osa-empty-areas">Nothing in your inventory yet from ${esc(listJoin(empty.map(a => a.name)))}. If your business has systems there, <button type="button" class="osa-link" data-fill-empty>add them in your inventory</button>.</p>` : ''}<div data-board></div>`,
         `<button type="button" class="osa-btn osa-btn-secondary" data-go="inventory">Back to inventory</button><button type="button" class="osa-btn osa-btn-primary" data-next>Next: assess your systems</button>`);
+      const fill = el.querySelector('[data-fill-empty]');
+      if (fill) fill.addEventListener('click', () => { st.openAreas = new Set(empty.map(a => a.id)); go('inventory'); });
       const items = () => st.a.systems.map(s => ({ id: s.id, label: s.name, meta: areaOf(s.area).short }));
       st.board = T.ui.sortboard(el.querySelector('[data-board]'), {
         items: items(), value: st.a.status, trayLabel: 'To sort', removeLabel: 'Remove (doesn’t apply)',
