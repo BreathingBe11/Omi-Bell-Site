@@ -142,7 +142,10 @@ ${connected ? '<p class="osa-note osa-measure">Your Business Profile from Week O
       const sugAll = allSuggestions();
       const sugMap = new Map(sugAll.map(x => [x.id, x]));
       const open = st.openAreas || (st.openAreas = new Set(!st.a.systems.length && !sugAll.length ? [def.areas[0].id] : []));
-      frame('Stage 1 of 4', 'Build your systems inventory', '',
+      const lead = 'Every business runs on systems: the repeatable ways work gets done, whether anyone wrote them down or not. ' + (sugAll.length
+        ? 'Here you’ll bring together what you built in Week One with the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.'
+        : 'Here you’ll look across the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.');
+      frame('Stage 1 of 4', 'Build your systems inventory', lead,
         `<ol class="osa-steps-mini"><li>${sugAll.length ? 'Start with the systems your Week One work points to.' : 'Open each business area.'}</li><li>${sugAll.length ? 'Open any area to tick what else you have or need.' : 'Tick the systems you have or need.'}</li><li>Add anything that’s missing in your own words.</li></ol>
 <div class="osa-inv">
 <div class="osa-inv-main">
@@ -188,8 +191,8 @@ ${connected ? '<p class="osa-note osa-measure">Your Business Profile from Week O
       const areas = def.areas.map(a => ({ a, n: sugAll.filter(x => x.area === a.id).length, left: left.filter(x => x.area === a.id).length })).filter(r => r.n);
       const done = !left.length;
       box.innerHTML = `<section class="osa-sug${done ? ' is-done' : ''}" aria-labelledby="${pid}-sug">
-<div class="osa-sug-top"><div><h3 id="${pid}-sug">${done ? `All ${sugAll.length} suggestions are in your inventory` : `Your Week One work points to ${plural(sugAll.length, 'system')} across ${plural(areas.length, 'area')}`}</h3>
-<p class="osa-small osa-muted">${done ? 'Untick any that don’t fit inside its area below.' : 'They’re marked <span class="osa-star" aria-hidden="true">★</span> inside each area, with the reason. Nothing is added until you say so.'}</p></div>
+<div class="osa-sug-top"><div><h3 id="${pid}-sug">${done ? 'All your suggestions are in your inventory' : 'Suggested from your Business Profile'}</h3>
+<p class="osa-small osa-muted">${done ? 'Untick any that don’t fit inside its area below.' : 'These come from what you mapped in Week One. Each one is marked <span class="osa-star" aria-hidden="true">★</span> inside its area, with the reason. Add them all, or open an area and pick. Nothing is added until you say so.'}</p></div>
 ${done ? '' : `<button type="button" class="osa-btn osa-btn-sm osa-btn-primary" data-sug-all>${left.length === sugAll.length ? `Add all ${sugAll.length}` : `Add the other ${left.length}`}</button>`}</div>
 ${done ? '' : `<ul class="osa-sug-areas">${areas.map(r => `<li><button type="button" class="osa-sug-pill" data-jump="${esc(r.a.id)}"><span class="osa-sug-ico" aria-hidden="true">${icon(r.a.icon)}</span>${esc(r.a.short)} <span class="osa-sug-n">${r.n - r.left}/${r.n}</span></button></li>`).join('')}</ul>`}</section>`;
       const all = box.querySelector('[data-sug-all]');
