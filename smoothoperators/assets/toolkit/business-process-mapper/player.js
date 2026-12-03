@@ -854,7 +854,7 @@ ${sop ? `<p><strong>${esc(sop.label)}</strong></p><dl class="bpm-facts bpm-facts
       el.querySelectorAll('[data-imp]').forEach(r => r.addEventListener('change', () => {
         const o = opts2.find(y => y.id === r.value);
         const pr = P(); const prev = pr.commit || {};
-        pr.commit = Object.assign({}, prev, { source: o ? o.id : null, improvement: o ? o.text.replace(/[“”]/g, '"') : (prev.source ? '' : prev.improvement || '') });
+        pr.commit = Object.assign({}, prev, { source: o ? o.id : 'own', improvement: o ? o.text.replace(/[“”]/g, '"') : (prev.source && prev.source !== 'own' ? '' : prev.improvement || '') });
         if (o && !prev.owner && o.action === 'delegate') { const n = pr.future.nodes.find(y => `c:${y.id}:delegate` === o.id); if (n) pr.commit.owner = whoOf(n) || ''; }
         changed(); rerender(); const f = el.querySelector('[data-c="improvement"]'); if (f && !o) f.focus();
       }));
