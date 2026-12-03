@@ -56,16 +56,27 @@ async function operationalSystems(sql, userId, cohortId) {
   return { ...meta(r), ...s };
 }
 
+// Day 9: the member's technology (tech stack, connections, plan). Computed after the rest of the profile so role and
+// function names resolve; Day 10+ read shareable.technology.
+async function technologyRow(sql, userId, cohortId) {
+  const tool = toolkit.get('tech-model-canvas');
+  const r = tool && await latest(sql, userId, cohortId, 'tech-model-canvas');
+  if (!r) return null;
+  const def = toolkit.definition('tech-model-canvas', r.tool_version);
+  return def ? { r, def, tool } : null;
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards, systems] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems, techRow] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
     BP.roleBlueprints(sql, userId, cohortId),
     BP.workingStandards(sql, userId, cohortId),
     operationalSystems(sql, userId, cohortId),
+    technologyRow(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -77,9 +88,10 @@ async function businessProfile(sql, userId, cohortId) {
     5: { title: 'Decision Rights & RACI', status: dr && dr.completed_at ? 'completed' : dr && (dr.decisions.length || (ra.raci && ra.raci.activities.length)) ? 'in_progress' : 'not_started', completed_at: dr ? dr.completed_at : null },
     6: { title: 'Company Working Standards', status: standards ? standards.status : 'not_started', completed_at: standards ? standards.completed_at : null },
     8: { title: 'Operational Systems Audit', status: systems ? systems.status : 'not_started', completed_at: systems ? systems.completed_at : null },
+    9: { title: 'Tech Model Canvas', status: techRow ? techRow.r.status : 'not_started', completed_at: techRow ? techRow.r.submitted_at || null : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at].filter(Boolean).map(d => new Date(d).getTime());
-  return {
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const profile = {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
       // Names the member typed on their Day 3 and Day 6 documents (they may prefer a shorter brand name).
@@ -99,6 +111,8 @@ async function businessProfile(sql, userId, cohortId) {
       working_standards: standards ? { standards: standards.standards.map(({ criteria, definition_status, ...x }) => x), priorities: standards.priorities } : null,
       // Day 8: systems by status and the one system the member chose to prioritize.
       operational_systems: systems ? systems.shareable : null,
+      // Day 9: technologies, connections, manual flows, costs, the accepted plan and the immediate action.
+      technology: null,
     },
     private: {
       operations_audit: audit,
@@ -110,8 +124,16 @@ async function businessProfile(sql, userId, cohortId) {
         standards: standards.standards.map(x => ({ id: x.id, definition_status: x.definition_status, criteria: x.criteria })) } : null,
       // Day 8 self-assessments and analysis (maturity, owner dependency, vulnerabilities, recommendations).
       operational_systems_analysis: systems ? systems.private : null,
+      // Day 9 insights, utilization, subscriptions and metrics.
+      technology_analysis: null,
     },
   };
+  if (techRow) {
+    const t = techRow.tool.engine.profileSection(techRow.def, techRow.r.answers, { profile });
+    profile.shareable.technology = t.shareable;
+    profile.private.technology_analysis = t.private;
+  }
+  return profile;
 }
 
 const routes = {};
