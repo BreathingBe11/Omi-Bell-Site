@@ -423,9 +423,13 @@ async function dayToolCard(sql, cohort, day, userId) {
 }
 
 // ------------------------------------------------------------------- admin
+// The Smooth Operators day each tool is built for, so the admin picker can be numbered to match the days.
+const TOOL_DAYS = { 'operations-audit': 1, 'business-function-map': 2, 'leadership-standards': 3, 'role-architect': 4, 'decision-rights': 5,
+  'working-standards': 6, 'architecture-blueprint': 7, 'operational-systems-audit': 8, 'tech-model-canvas': 9, 'business-process-mapper': 10 };
 routes['GET admin/tools'] = async ({ sql, req }) => {
   await requireAdmin(req, sql, 'view');
-  return { tools: toolkit.list() };
+  const day = t => (Object.prototype.hasOwnProperty.call(TOOL_DAYS, t.id) ? TOOL_DAYS[t.id] : null);
+  return { tools: toolkit.list().map(t => Object.assign(t, { day: day(t) })).sort((a, b) => (a.day || 99) - (b.day || 99) || a.title.localeCompare(b.title)) };
 };
 
 // Read-only responses for a member's admin profile, each with the definition version they used.
