@@ -66,10 +66,20 @@ async function technologyRow(sql, userId, cohortId) {
   return def ? { r, def, tool } : null;
 }
 
+// Day 10: the member's process maps and their committed improvement. Computed last (it reads roles, decision rights,
+// standards, systems and technology from the profile); Day 11+ and the Week Two plan read shareable.processes.
+async function processRow(sql, userId, cohortId) {
+  const tool = toolkit.get('business-process-mapper');
+  const r = tool && await latest(sql, userId, cohortId, 'business-process-mapper');
+  if (!r) return null;
+  const def = toolkit.definition('business-process-mapper', r.tool_version);
+  return def ? { r, def, tool } : null;
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards, systems, techRow] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems, techRow, procRow] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
@@ -77,6 +87,7 @@ async function businessProfile(sql, userId, cohortId) {
     BP.workingStandards(sql, userId, cohortId),
     operationalSystems(sql, userId, cohortId),
     technologyRow(sql, userId, cohortId),
+    processRow(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -89,8 +100,9 @@ async function businessProfile(sql, userId, cohortId) {
     6: { title: 'Company Working Standards', status: standards ? standards.status : 'not_started', completed_at: standards ? standards.completed_at : null },
     8: { title: 'Operational Systems Audit', status: systems ? systems.status : 'not_started', completed_at: systems ? systems.completed_at : null },
     9: { title: 'Tech Model Canvas', status: techRow ? techRow.r.status : 'not_started', completed_at: techRow ? techRow.r.submitted_at || null : null },
+    10: { title: 'Business Process Mapper', status: procRow ? procRow.r.status : 'not_started', completed_at: procRow ? procRow.r.submitted_at || null : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   const profile = {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
@@ -113,6 +125,8 @@ async function businessProfile(sql, userId, cohortId) {
       operational_systems: systems ? systems.shareable : null,
       // Day 9: technologies, connections, manual flows, costs, the accepted plan and the immediate action.
       technology: null,
+      // Day 10: process maps (current and proposed future state), the committed improvement, SOP-ready outlines.
+      processes: null,
     },
     private: {
       operations_audit: audit,
@@ -126,12 +140,19 @@ async function businessProfile(sql, userId, cohortId) {
       operational_systems_analysis: systems ? systems.private : null,
       // Day 9 insights, utilization, subscriptions and metrics.
       technology_analysis: null,
+      // Day 10 metrics and findings per process.
+      process_analysis: null,
     },
   };
   if (techRow) {
     const t = techRow.tool.engine.profileSection(techRow.def, techRow.r.answers, { profile });
     profile.shareable.technology = t.shareable;
     profile.private.technology_analysis = t.private;
+  }
+  if (procRow) {
+    const x = procRow.tool.engine.profileSection(procRow.def, procRow.r.answers, { profile });
+    profile.shareable.processes = x.shareable;
+    profile.private.process_analysis = x.private;
   }
   return profile;
 }

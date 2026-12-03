@@ -3,6 +3,7 @@
 module.exports = {
   "architecture-blueprint": { manifest: require('./architecture-blueprint/tool.json'), engine: require('./architecture-blueprint/engine.js'), versions: { "1": require('./architecture-blueprint/definition.v1.json') } },
   "business-function-map": { manifest: require('./business-function-map/tool.json'), engine: require('./business-function-map/engine.js'), versions: { "1": require('./business-function-map/definition.v1.json') } },
+  "business-process-mapper": { manifest: require('./business-process-mapper/tool.json'), engine: require('./business-process-mapper/engine.js'), versions: { "1": require('./business-process-mapper/definition.v1.json') } },
   "leadership-standards": { manifest: require('./leadership-standards/tool.json'), engine: require('./leadership-standards/engine.js'), versions: { "1": require('./leadership-standards/definition.v1.json') } },
   "operational-systems-audit": { manifest: require('./operational-systems-audit/tool.json'), engine: require('./operational-systems-audit/engine.js'), versions: { "1": require('./operational-systems-audit/definition.v1.json') } },
   "operations-audit": { manifest: require('./operations-audit/tool.json'), engine: require('./operations-audit/engine.js'), versions: { "1": require('./operations-audit/definition.v1.json') } },

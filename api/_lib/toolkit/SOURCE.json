@@ -3,35 +3,39 @@
   "tools": {
     "operations-audit": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "business-function-map": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "leadership-standards": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "role-architect": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "working-standards": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "architecture-blueprint": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "operational-systems-audit": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
     },
     "tech-model-canvas": {
       "current_version": 1,
-      "toolkit_commit": "46550b7"
+      "toolkit_commit": "0729b26"
+    },
+    "business-process-mapper": {
+      "current_version": 1,
+      "toolkit_commit": "0729b26"
     }
   }
 }
