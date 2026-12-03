@@ -146,7 +146,7 @@ ${connected ? '<p class="osa-note osa-measure">Your Business Profile from Week O
         ? 'Here you’ll bring together what you built in Week One with the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.'
         : 'Here you’ll look across the full range of systems a business can have, so you can see what you already have, what’s missing, and what you’ll need next.');
       frame('Stage 1 of 4', 'Build your systems inventory', lead,
-        `<ol class="osa-steps-mini"><li>${sugAll.length ? 'Start with the systems your Week One work points to.' : 'Open each business area.'}</li><li>${sugAll.length ? 'Open any area to tick what else you have or need.' : 'Tick the systems you have or need.'}</li><li>Add anything that’s missing in your own words.</li></ol>
+        `<ol class="osa-steps-mini"><li>${sugAll.length ? 'Start with the suggestions from your Business Profile.' : 'Open each business area.'}</li><li>${sugAll.length ? 'Open any area to tick what else you have or need.' : 'Tick the systems you have or need.'}</li><li>Add anything that’s missing in your own words.</li></ol>
 <div class="osa-inv">
 <div class="osa-inv-main">
 <div data-sug-card></div>
