@@ -1,7 +1,7 @@
 'use strict';
 // Architecture (Smooth Operators):
 //   Data collection: Operations Audit · Business Function Map · Leadership Philosophy · Role Architect
-//                    · Decision Rights · Working Standards
+//                    · Decision Rights · Working Standards · Operational Systems Audit (Day 8)
 //     ↓
 //   Business Profile: persistent, connected, cumulative; the single source of truth for each business
 //     ↓
@@ -45,15 +45,27 @@ async function operationsAudit(sql, userId, cohortId) {
     gaps: tool.engine.gaps(def, r.answers).map(g => ({ ref: g.ref, label: g.label, area: g.area, severity: g.severity })) };
 }
 
+// Day 8: the systems inventory, statuses and the priority system the member chose (Week 2 tools build on it).
+async function operationalSystems(sql, userId, cohortId) {
+  const tool = toolkit.get('operational-systems-audit');
+  const r = tool && await latest(sql, userId, cohortId, 'operational-systems-audit');
+  if (!r) return null;
+  const def = toolkit.definition('operational-systems-audit', r.tool_version);
+  if (!def) return null;
+  const s = tool.engine.profileSection(def, r.answers, null);
+  return { ...meta(r), ...s };
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
     BP.roleBlueprints(sql, userId, cohortId),
     BP.workingStandards(sql, userId, cohortId),
+    operationalSystems(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -64,8 +76,9 @@ async function businessProfile(sql, userId, cohortId) {
     4: { title: 'Role Blueprints', status: ra && ra.roles.some(r => r.completed) ? 'completed' : ra && ra.roles.length ? 'in_progress' : 'not_started', completed_at: ra ? ra.completed_at : null },
     5: { title: 'Decision Rights & RACI', status: dr && dr.completed_at ? 'completed' : dr && (dr.decisions.length || (ra.raci && ra.raci.activities.length)) ? 'in_progress' : 'not_started', completed_at: dr ? dr.completed_at : null },
     6: { title: 'Company Working Standards', status: standards ? standards.status : 'not_started', completed_at: standards ? standards.completed_at : null },
+    8: { title: 'Operational Systems Audit', status: systems ? systems.status : 'not_started', completed_at: systems ? systems.completed_at : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   return {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
@@ -84,6 +97,8 @@ async function businessProfile(sql, userId, cohortId) {
         approver: d.approver, boundary: d.boundary, threshold_amount: d.threshold_amount, escalate_when: d.escalate_when, escalate_to: d.escalate_to, state: d.state, standard: d.standard })),
         raci: ra.raci } : null,
       working_standards: standards ? { standards: standards.standards.map(({ criteria, definition_status, ...x }) => x), priorities: standards.priorities } : null,
+      // Day 8: systems by status and the one system the member chose to prioritize.
+      operational_systems: systems ? systems.shareable : null,
     },
     private: {
       operations_audit: audit,
@@ -93,6 +108,8 @@ async function businessProfile(sql, userId, cohortId) {
       decision_improvement: dr ? dr.improvement : null,
       working_standards_analysis: standards ? { findings: standards.findings, next_actions: standards.next_actions, friction: standards.friction,
         standards: standards.standards.map(x => ({ id: x.id, definition_status: x.definition_status, criteria: x.criteria })) } : null,
+      // Day 8 self-assessments and analysis (maturity, owner dependency, vulnerabilities, recommendations).
+      operational_systems_analysis: systems ? systems.private : null,
     },
   };
 }

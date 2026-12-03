@@ -1,0 +1,1111 @@
+{
+ "id": "operational-systems-audit",
+ "schema_version": 1,
+ "version": 1,
+ "title": "Operational Systems Audit",
+ "subtitle": "Where are you still the system?",
+ "summary": "Take inventory of the systems your business runs on, sort what exists from what’s missing, and see where the business still depends on you.",
+ "output_title": "Operational Systems Profile",
+ "explorer": {
+  "heading": "Explore Your Business Systems",
+  "instructions": "Every business has systems. Select a business area below to discover what those systems might look like.",
+  "systems_label": "Systems you might find here",
+  "note": "This is for exploring, not an assessment. The Operational Systems Audit in today’s Small doable action is where you take stock of your own."
+ },
+ "intro": {
+  "title": "Where are you still the system?",
+  "body": "A system is any repeatable way work gets done. Some of yours are established, some happen informally, and some don’t exist yet. In about 20 minutes you’ll take inventory, sort what you have, check how well the important ones hold up, and see where the business still runs through you.",
+  "stages": [
+   "Build your inventory",
+   "Sort your systems",
+   "Assess them",
+   "Your profile"
+  ]
+ },
+ "areas": [
+  {
+   "id": "revenue",
+   "name": "Revenue & Business Development",
+   "short": "Revenue",
+   "icon": "revenue",
+   "tagline": "How new business is found, won and renewed.",
+   "description": "Lead generation, marketing, sales conversion, proposals, grant applications, RFP responses, fundraising, sponsorships and renewals.",
+   "systems": [
+    {
+     "id": "lead_generation",
+     "name": "Lead generation",
+     "keywords": [
+      "lead",
+      "leads",
+      "prospect",
+      "referral",
+      "inquir"
+     ]
+    },
+    {
+     "id": "marketing",
+     "name": "Marketing",
+     "keywords": [
+      "marketing",
+      "campaign",
+      "social media",
+      "newsletter",
+      "content"
+     ]
+    },
+    {
+     "id": "sales_conversion",
+     "name": "Sales conversion",
+     "keywords": [
+      "sale",
+      "sales",
+      "close",
+      "closing",
+      "discovery call",
+      "convert"
+     ]
+    },
+    {
+     "id": "proposals",
+     "name": "Proposals",
+     "keywords": [
+      "proposal",
+      "quote",
+      "estimate",
+      "pricing",
+      "discount"
+     ]
+    },
+    {
+     "id": "grant_applications",
+     "name": "Grant applications",
+     "keywords": [
+      "grant application",
+      "grant writing"
+     ]
+    },
+    {
+     "id": "rfp_responses",
+     "name": "RFP responses",
+     "keywords": [
+      "rfp",
+      "request for proposal",
+      "bid"
+     ]
+    },
+    {
+     "id": "fundraising",
+     "name": "Fundraising",
+     "keywords": [
+      "fundrais",
+      "donation",
+      "donor appeal"
+     ]
+    },
+    {
+     "id": "sponsorships",
+     "name": "Sponsorships",
+     "keywords": [
+      "sponsor"
+     ]
+    },
+    {
+     "id": "renewals",
+     "name": "Renewals",
+     "keywords": [
+      "renewal",
+      "renew",
+      "upsell",
+      "retainer"
+     ]
+    }
+   ],
+   "function_ids": [
+    "sales",
+    "marketing"
+   ],
+   "consequence": "New business arrives unevenly, and you usually find out when revenue dips rather than when the pipeline thins."
+  },
+  {
+   "id": "customer",
+   "name": "Customer, Client & Stakeholder Experience",
+   "short": "Customer Experience",
+   "icon": "customer",
+   "tagline": "How the people you serve are welcomed, supported and kept.",
+   "description": "Customer journey, client onboarding, donor stewardship, participant enrollment, customer service, feedback, retention, returns and refunds.",
+   "systems": [
+    {
+     "id": "customer_journey",
+     "name": "Customer journey",
+     "keywords": [
+      "customer journey",
+      "client journey",
+      "experience"
+     ]
+    },
+    {
+     "id": "client_onboarding",
+     "name": "Client onboarding",
+     "keywords": [
+      "client onboarding",
+      "onboard client",
+      "onboarding new client",
+      "welcome"
+     ]
+    },
+    {
+     "id": "donor_stewardship",
+     "name": "Donor stewardship",
+     "keywords": [
+      "donor",
+      "stewardship"
+     ]
+    },
+    {
+     "id": "participant_enrollment",
+     "name": "Participant enrollment",
+     "keywords": [
+      "enrollment",
+      "enrol",
+      "registration",
+      "sign-up",
+      "signup"
+     ]
+    },
+    {
+     "id": "customer_service",
+     "name": "Customer service",
+     "keywords": [
+      "customer service",
+      "support",
+      "complaint",
+      "inquiry response",
+      "question"
+     ]
+    },
+    {
+     "id": "feedback",
+     "name": "Feedback",
+     "keywords": [
+      "feedback",
+      "review",
+      "survey",
+      "testimonial"
+     ]
+    },
+    {
+     "id": "retention",
+     "name": "Retention",
+     "keywords": [
+      "retention",
+      "retain",
+      "loyalty",
+      "repeat"
+     ]
+    },
+    {
+     "id": "returns_and_refunds",
+     "name": "Returns and refunds",
+     "keywords": [
+      "refund",
+      "return",
+      "chargeback"
+     ]
+    }
+   ],
+   "function_ids": [
+    "customer_experience"
+   ],
+   "consequence": "Clients feel the gap first: slower responses, uneven experiences and preventable complaints that pull you back in."
+  },
+  {
+   "id": "delivery",
+   "name": "Products, Programs & Service Delivery",
+   "short": "Delivery",
+   "icon": "delivery",
+   "tagline": "How you make and deliver what people pay for.",
+   "description": "Order fulfillment, project management, program delivery, event production, product development, quality assurance and distribution.",
+   "systems": [
+    {
+     "id": "order_fulfillment",
+     "name": "Order fulfillment",
+     "keywords": [
+      "fulfil",
+      "order",
+      "packing"
+     ]
+    },
+    {
+     "id": "project_management",
+     "name": "Project management",
+     "keywords": [
+      "project",
+      "timeline",
+      "milestone",
+      "deliverable"
+     ]
+    },
+    {
+     "id": "program_delivery",
+     "name": "Program delivery",
+     "keywords": [
+      "program delivery",
+      "program",
+      "curriculum",
+      "workshop",
+      "class"
+     ]
+    },
+    {
+     "id": "event_production",
+     "name": "Event production",
+     "keywords": [
+      "event"
+     ]
+    },
+    {
+     "id": "product_development",
+     "name": "Product development",
+     "keywords": [
+      "product development",
+      "new product",
+      "new service",
+      "offer design"
+     ]
+    },
+    {
+     "id": "quality_assurance",
+     "name": "Quality assurance",
+     "keywords": [
+      "quality",
+      "qa",
+      "review work",
+      "check work",
+      "accuracy"
+     ]
+    },
+    {
+     "id": "distribution",
+     "name": "Distribution",
+     "keywords": [
+      "distribution",
+      "deliver to",
+      "wholesale"
+     ]
+    }
+   ],
+   "function_ids": [
+    "delivery"
+   ],
+   "consequence": "Quality and timing depend on who is doing the work that day, so rework and last-minute fixes land on you."
+  },
+  {
+   "id": "inventory",
+   "name": "Inventory, Procurement & Facilities",
+   "short": "Procurement & Facilities",
+   "icon": "inventory",
+   "tagline": "The physical side: stock, suppliers, space and equipment.",
+   "description": "Inventory management, purchasing, vendor sourcing, supply chain, shipping and receiving, store opening and closing, equipment management and facilities management.",
+   "systems": [
+    {
+     "id": "inventory_management",
+     "name": "Inventory management",
+     "keywords": [
+      "inventory",
+      "stock"
+     ]
+    },
+    {
+     "id": "purchasing",
+     "name": "Purchasing",
+     "keywords": [
+      "purchas",
+      "buy",
+      "procure",
+      "subscription"
+     ]
+    },
+    {
+     "id": "vendor_sourcing",
+     "name": "Vendor sourcing",
+     "keywords": [
+      "vendor",
+      "supplier",
+      "sourcing"
+     ]
+    },
+    {
+     "id": "supply_chain",
+     "name": "Supply chain",
+     "keywords": [
+      "supply chain",
+      "supplies"
+     ]
+    },
+    {
+     "id": "shipping_and_receiving",
+     "name": "Shipping and receiving",
+     "keywords": [
+      "shipping",
+      "receiving",
+      "delivery of goods"
+     ]
+    },
+    {
+     "id": "store_opening_and_closing",
+     "name": "Store opening and closing",
+     "keywords": [
+      "opening",
+      "closing",
+      "store"
+     ]
+    },
+    {
+     "id": "equipment_management",
+     "name": "Equipment management",
+     "keywords": [
+      "equipment",
+      "maintenance"
+     ]
+    },
+    {
+     "id": "facilities_management",
+     "name": "Facilities management",
+     "keywords": [
+      "facilit",
+      "office space",
+      "studio space",
+      "lease"
+     ]
+    }
+   ],
+   "function_ids": [
+    "operations"
+   ],
+   "consequence": "Work stalls waiting on materials, equipment or space, and someone has to drop what they’re doing to chase it."
+  },
+  {
+   "id": "finance",
+   "name": "Financial & Administrative Operations",
+   "short": "Finance & Admin",
+   "icon": "finance",
+   "tagline": "How money is planned, tracked, collected and paid.",
+   "description": "Budgeting, bookkeeping, invoicing, collections, payroll, expense management, cash flow and financial reporting.",
+   "systems": [
+    {
+     "id": "budgeting",
+     "name": "Budgeting",
+     "keywords": [
+      "budget"
+     ]
+    },
+    {
+     "id": "bookkeeping",
+     "name": "Bookkeeping",
+     "keywords": [
+      "bookkeep",
+      "reconcil",
+      "books"
+     ]
+    },
+    {
+     "id": "invoicing",
+     "name": "Invoicing",
+     "keywords": [
+      "invoice",
+      "invoicing",
+      "billing",
+      "bill clients"
+     ]
+    },
+    {
+     "id": "collections",
+     "name": "Collections",
+     "keywords": [
+      "collection",
+      "overdue",
+      "past due",
+      "late payment"
+     ]
+    },
+    {
+     "id": "payroll",
+     "name": "Payroll",
+     "keywords": [
+      "payroll",
+      "pay the team",
+      "paychecks"
+     ]
+    },
+    {
+     "id": "expense_management",
+     "name": "Expense management",
+     "keywords": [
+      "expense",
+      "spend",
+      "reimburse"
+     ]
+    },
+    {
+     "id": "cash_flow",
+     "name": "Cash flow",
+     "keywords": [
+      "cash flow",
+      "cash"
+     ]
+    },
+    {
+     "id": "financial_reporting",
+     "name": "Financial reporting",
+     "keywords": [
+      "financial report",
+      "profit",
+      "p&l",
+      "financials",
+      "revenue report"
+     ]
+    }
+   ],
+   "function_ids": [
+    "finance",
+    "administration"
+   ],
+   "consequence": "Financial decisions get made on instinct, and problems like late payments or thin margins surface weeks after they start."
+  },
+  {
+   "id": "people",
+   "name": "Team & People Management",
+   "short": "People",
+   "icon": "people",
+   "tagline": "How people join, grow, perform and leave.",
+   "description": "Recruitment, hiring, onboarding, training, scheduling, performance management, contractor management, volunteer management and offboarding.",
+   "systems": [
+    {
+     "id": "recruitment",
+     "name": "Recruitment",
+     "keywords": [
+      "recruit",
+      "job post",
+      "candidate"
+     ]
+    },
+    {
+     "id": "hiring",
+     "name": "Hiring",
+     "keywords": [
+      "hire",
+      "hiring",
+      "interview"
+     ]
+    },
+    {
+     "id": "onboarding",
+     "name": "Onboarding",
+     "keywords": [
+      "onboard new hire",
+      "team onboarding",
+      "employee onboarding",
+      "new hire"
+     ]
+    },
+    {
+     "id": "training",
+     "name": "Training",
+     "keywords": [
+      "train",
+      "training"
+     ]
+    },
+    {
+     "id": "scheduling",
+     "name": "Scheduling",
+     "keywords": [
+      "schedul",
+      "shift",
+      "rota",
+      "calendar"
+     ]
+    },
+    {
+     "id": "performance_management",
+     "name": "Performance management",
+     "keywords": [
+      "performance",
+      "one-on-one",
+      "1:1",
+      "check-in",
+      "feedback to team"
+     ]
+    },
+    {
+     "id": "contractor_management",
+     "name": "Contractor management",
+     "keywords": [
+      "contractor",
+      "freelancer"
+     ]
+    },
+    {
+     "id": "volunteer_management",
+     "name": "Volunteer management",
+     "keywords": [
+      "volunteer"
+     ]
+    },
+    {
+     "id": "offboarding",
+     "name": "Offboarding",
+     "keywords": [
+      "offboard",
+      "exit"
+     ]
+    }
+   ],
+   "function_ids": [
+    "people"
+   ],
+   "consequence": "Every new person needs you to train them personally, so growing the team adds to your load before it lightens it."
+  },
+  {
+   "id": "comms",
+   "name": "Communication, Technology & Information",
+   "short": "Communication & Tech",
+   "icon": "comms",
+   "tagline": "How information, tools and requests move around the business.",
+   "description": "Meetings, task management, file management, knowledge sharing, software management, data management, internal requests and access permissions.",
+   "systems": [
+    {
+     "id": "meetings",
+     "name": "Meetings",
+     "keywords": [
+      "meeting",
+      "huddle",
+      "stand-up",
+      "standup"
+     ]
+    },
+    {
+     "id": "task_management",
+     "name": "Task management",
+     "keywords": [
+      "task",
+      "to-do",
+      "project board",
+      "asana",
+      "trello"
+     ]
+    },
+    {
+     "id": "file_management",
+     "name": "File management",
+     "keywords": [
+      "file",
+      "folder",
+      "drive",
+      "document storage"
+     ]
+    },
+    {
+     "id": "knowledge_sharing",
+     "name": "Knowledge sharing",
+     "keywords": [
+      "knowledge",
+      "how-to",
+      "sop",
+      "documentation",
+      "wiki",
+      "playbook"
+     ]
+    },
+    {
+     "id": "software_management",
+     "name": "Software management",
+     "keywords": [
+      "software",
+      "tool",
+      "app",
+      "platform",
+      "subscription"
+     ]
+    },
+    {
+     "id": "data_management",
+     "name": "Data management",
+     "keywords": [
+      "data",
+      "crm",
+      "database",
+      "records"
+     ]
+    },
+    {
+     "id": "internal_requests",
+     "name": "Internal requests",
+     "keywords": [
+      "request",
+      "approval",
+      "sign-off"
+     ]
+    },
+    {
+     "id": "access_permissions",
+     "name": "Access permissions",
+     "keywords": [
+      "access",
+      "password",
+      "permission",
+      "login"
+     ]
+    }
+   ],
+   "function_ids": [
+    "technology",
+    "administration",
+    "operations"
+   ],
+   "consequence": "Information lives in people’s heads and inboxes, so handoffs break and questions route back to you."
+  },
+  {
+   "id": "governance",
+   "name": "Governance, Compliance & Risk",
+   "short": "Governance & Risk",
+   "icon": "governance",
+   "tagline": "How the business stays protected, legal and resilient.",
+   "description": "Contract management, licensing, insurance, regulatory compliance, board management, grant compliance, safety and business continuity.",
+   "systems": [
+    {
+     "id": "contract_management",
+     "name": "Contract management",
+     "keywords": [
+      "contract",
+      "agreement",
+      "terms"
+     ]
+    },
+    {
+     "id": "licensing",
+     "name": "Licensing",
+     "keywords": [
+      "licens",
+      "permit"
+     ]
+    },
+    {
+     "id": "insurance",
+     "name": "Insurance",
+     "keywords": [
+      "insurance",
+      "liability"
+     ]
+    },
+    {
+     "id": "regulatory_compliance",
+     "name": "Regulatory compliance",
+     "keywords": [
+      "compliance",
+      "regulat",
+      "tax filing",
+      "legal requirement"
+     ]
+    },
+    {
+     "id": "board_management",
+     "name": "Board management",
+     "keywords": [
+      "board"
+     ]
+    },
+    {
+     "id": "grant_compliance",
+     "name": "Grant compliance",
+     "keywords": [
+      "grant report",
+      "grant compliance"
+     ]
+    },
+    {
+     "id": "safety",
+     "name": "Safety",
+     "keywords": [
+      "safety",
+      "health and safety",
+      "incident"
+     ]
+    },
+    {
+     "id": "business_continuity",
+     "name": "Business continuity",
+     "keywords": [
+      "continuity",
+      "backup",
+      "emergency",
+      "succession"
+     ]
+    }
+   ],
+   "function_ids": [
+    "legal",
+    "leadership"
+   ],
+   "consequence": "Risk stays invisible until something goes wrong, and then the cost is financial, legal or reputational."
+  }
+ ],
+ "statuses": [
+  {
+   "id": "missing",
+   "label": "Missing",
+   "help": "The business needs this system, but it does not exist."
+  },
+  {
+   "id": "informal",
+   "label": "Informal",
+   "help": "The activity happens, but there is no established system."
+  },
+  {
+   "id": "established",
+   "label": "Established",
+   "help": "An established system is in place."
+  },
+  {
+   "id": "future",
+   "label": "Future need",
+   "help": "The business will need this system as it grows."
+  }
+ ],
+ "dimensions": [
+  {
+   "id": "repeatability",
+   "label": "Repeatability",
+   "question": "Does it happen the same way each time?",
+   "levels": [
+    "Different every time",
+    "Similar, but varies by person or day",
+    "Mostly the same steps",
+    "The same steps every time"
+   ]
+  },
+  {
+   "id": "documentation",
+   "label": "Documentation",
+   "question": "Is the way it works written down?",
+   "levels": [
+    "Nothing written",
+    "Notes or scattered pieces",
+    "Written, but incomplete or out of date",
+    "Written, current and easy to find"
+   ]
+  },
+  {
+   "id": "ownership",
+   "label": "Ownership",
+   "question": "Who owns it?",
+   "levels": [
+    "No one clearly owns it",
+    "Whoever is available",
+    "A named owner, but I often step in",
+    "A named owner who runs it"
+   ]
+  },
+  {
+   "id": "transferability",
+   "label": "Transferability",
+   "question": "Could someone else run it?",
+   "levels": [
+    "Only I could do it",
+    "Someone could, with a lot of my help",
+    "Someone could, with some guidance",
+    "Someone new could run it from what exists"
+   ]
+  },
+  {
+   "id": "reliability",
+   "label": "Reliability",
+   "question": "Does it work when things get busy?",
+   "levels": [
+    "Breaks down often",
+    "Works when things are calm",
+    "Usually works, with occasional misses",
+    "Works consistently"
+   ]
+  }
+ ],
+ "dependency": {
+  "id": "dependency",
+  "label": "Owner dependency",
+  "question": "How much does it depend on you?",
+  "levels": [
+   {
+    "id": "none",
+    "label": "Runs without me"
+   },
+   {
+    "id": "light",
+    "label": "I check in now and then"
+   },
+   {
+    "id": "key_steps",
+    "label": "Needs me for key steps"
+   },
+   {
+    "id": "total",
+    "label": "Can’t happen without me"
+   }
+  ]
+ },
+ "frequency": {
+  "id": "frequency",
+  "label": "Your involvement",
+  "question": "How often are you pulled in?",
+  "levels": [
+   {
+    "id": "rarely",
+    "label": "Rarely"
+   },
+   {
+    "id": "monthly",
+    "label": "Monthly"
+   },
+   {
+    "id": "weekly",
+    "label": "Weekly"
+   },
+   {
+    "id": "daily",
+    "label": "Daily"
+   },
+   {
+    "id": "many_daily",
+    "label": "Several times a day"
+   }
+  ]
+ },
+ "hours": {
+  "label": "Your hours per week on it",
+  "help": "Optional. Leave blank if you don’t know.",
+  "max": 80
+ },
+ "impact": {
+  "id": "impact",
+  "label": "Impact if it fails",
+  "question": "If it failed for a week, what would happen?",
+  "levels": [
+   {
+    "id": "low",
+    "label": "A minor inconvenience"
+   },
+   {
+    "id": "moderate",
+    "label": "Things slow down"
+   },
+   {
+    "id": "high",
+    "label": "Customers or revenue are affected"
+   },
+   {
+    "id": "critical",
+    "label": "The business stops, or there’s legal or financial risk"
+   }
+  ]
+ },
+ "future_when": {
+  "label": "When will you need it?",
+  "levels": [
+   {
+    "id": "six_months",
+    "label": "Within 6 months"
+   },
+   {
+    "id": "year",
+    "label": "6–12 months"
+   },
+   {
+    "id": "later",
+    "label": "Later"
+   }
+  ]
+ },
+ "unknown_label": "Not sure",
+ "maturity_bands": [
+  {
+   "id": "fragile",
+   "label": "Fragile",
+   "min": 0
+  },
+  {
+   "id": "developing",
+   "label": "Developing",
+   "min": 40
+  },
+  {
+   "id": "stable",
+   "label": "Stable",
+   "min": 70
+  }
+ ],
+ "profiles": [
+  {
+   "id": "owner_powered",
+   "name": "Owner-Powered Operation",
+   "summary": "The business runs, but much of it runs through you. Your systems exist mostly in your head and your habits, which is common at this stage and exactly what this week is for."
+  },
+  {
+   "id": "informal",
+   "name": "Informal Operation",
+   "summary": "A lot happens reliably enough, but by habit rather than design. The next step is turning the most important habits into systems other people can run."
+  },
+  {
+   "id": "emerging",
+   "name": "Emerging Systems",
+   "summary": "You have real systems in place and some clear gaps. The work now is strengthening the fragile ones and filling the missing pieces that carry the most risk."
+  },
+  {
+   "id": "systems_supported",
+   "name": "Systems-Supported Operation",
+   "summary": "Most of what matters has an established system that doesn’t need you every time. Your focus can shift to the few gaps and to what growth will require next."
+  }
+ ],
+ "from_functions": {
+  "sales": [
+   "sales_conversion",
+   "proposals",
+   "renewals"
+  ],
+  "marketing": [
+   "lead_generation",
+   "marketing"
+  ],
+  "delivery": [
+   "project_management",
+   "quality_assurance"
+  ],
+  "finance": [
+   "bookkeeping",
+   "invoicing",
+   "cash_flow"
+  ],
+  "customer_experience": [
+   "client_onboarding",
+   "customer_service",
+   "feedback"
+  ],
+  "people": [
+   "hiring",
+   "onboarding",
+   "training"
+  ],
+  "technology": [
+   "software_management",
+   "file_management"
+  ],
+  "administration": [
+   "task_management",
+   "file_management"
+  ],
+  "legal": [
+   "contract_management",
+   "insurance"
+  ],
+  "operations": [
+   "task_management",
+   "meetings"
+  ],
+  "leadership": [
+   "meetings",
+   "financial_reporting"
+  ]
+ },
+ "links": [
+  {
+   "from": "revenue",
+   "to": "delivery",
+   "text": "When your {a} system is uneven, work arrives in bursts, so your {b} system swings between idle and overloaded."
+  },
+  {
+   "from": "revenue",
+   "to": "finance",
+   "text": "When your {a} system is uneven, revenue is hard to predict, which puts pressure on your {b} system."
+  },
+  {
+   "from": "customer",
+   "to": "revenue",
+   "text": "Gaps in your {a} system can weaken retention and referrals, so your {b} system has to work harder to replace lost clients."
+  },
+  {
+   "from": "delivery",
+   "to": "customer",
+   "text": "When your {a} system varies, clients feel it first, and your {b} system absorbs the fallout."
+  },
+  {
+   "from": "inventory",
+   "to": "delivery",
+   "text": "If your {a} system slips, your {b} system stalls waiting on materials, equipment or space."
+  },
+  {
+   "from": "finance",
+   "to": "people",
+   "text": "Without a dependable {a} system, choices in your {b} system (and about hiring) rest on guesswork."
+  },
+  {
+   "from": "finance",
+   "to": "revenue",
+   "text": "Without a dependable {a} system, it’s hard to tell how much your {b} system is really bringing in."
+  },
+  {
+   "from": "people",
+   "to": "delivery",
+   "text": "When your {a} system depends on you, each new person slows your {b} system until you can train them yourself."
+  },
+  {
+   "from": "people",
+   "to": "customer",
+   "text": "When your {a} system is informal, clients get a different experience depending on who they reach, which strains your {b} system."
+  },
+  {
+   "from": "comms",
+   "to": "delivery",
+   "text": "When your {a} system is informal, details for your {b} system live in people’s heads, and handoffs break."
+  },
+  {
+   "from": "comms",
+   "to": "customer",
+   "text": "When your {a} system is informal, client details get lost between people, and your {b} system has to recover them."
+  },
+  {
+   "from": "governance",
+   "to": "finance",
+   "text": "Gaps in your {a} system create legal and financial exposure that eventually lands on your {b} system."
+  },
+  {
+   "from": "governance",
+   "to": "delivery",
+   "text": "Gaps in your {a} system can halt your {b} system outright if a contract, license or safety issue surfaces."
+  }
+ ],
+ "audit_gaps": {
+  "checklist.onboarding": [
+   "onboarding",
+   "client_onboarding"
+  ],
+  "checklist.review_cadence": [
+   "meetings",
+   "financial_reporting"
+  ],
+  "checklist.written_sops": [
+   "knowledge_sharing"
+  ],
+  "checklist.sop_access": [
+   "knowledge_sharing",
+   "file_management"
+  ]
+ },
+ "limits": {
+  "systems": 60,
+  "name": 80,
+  "hours": 80
+ },
+ "priority": {
+  "title": "Choose the system to prioritize",
+  "help": "Your profile recommends three. Pick one to carry into the rest of Week Two. You can change it later."
+ },
+ "disclaimer": "This profile reflects your own answers. It shows where to look, not verified performance."
+}

@@ -3,27 +3,31 @@
   "tools": {
     "operations-audit": {
       "current_version": 1,
-      "toolkit_commit": "3f24410"
+      "toolkit_commit": "edad654"
     },
     "business-function-map": {
       "current_version": 1,
-      "toolkit_commit": "3f24410"
+      "toolkit_commit": "edad654"
     },
     "leadership-standards": {
       "current_version": 1,
-      "toolkit_commit": "dbf8a10"
+      "toolkit_commit": "edad654"
     },
     "role-architect": {
       "current_version": 1,
-      "toolkit_commit": "1b445ef"
+      "toolkit_commit": "edad654"
     },
     "working-standards": {
       "current_version": 1,
-      "toolkit_commit": "1b445ef"
+      "toolkit_commit": "edad654"
     },
     "architecture-blueprint": {
       "current_version": 1,
-      "toolkit_commit": "1b445ef"
+      "toolkit_commit": "edad654"
+    },
+    "operational-systems-audit": {
+      "current_version": 1,
+      "toolkit_commit": "edad654"
     }
   }
 }

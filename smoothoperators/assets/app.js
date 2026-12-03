@@ -1108,6 +1108,7 @@ ${day.call.state === 'joinable' ? `<button class="btn btn-primary btn-sm" data-j
     main.innerHTML = `${back}${dayHeadHtml(day)}
 ${callBanner}
 ${content}
+${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></section>' : ''}
 <section class="step" aria-labelledby="arrive-h">
   <div class="step-label"><span class="n">1</span><h2 id="arrive-h">Guided Audio</h2></div>
   <p class="step-hint">5–10 minutes to arrive.</p>
@@ -1130,6 +1131,11 @@ ${content}
 <div class="complete-box ${done ? 'done' : ''}" id="complete-box"></div>
 <p class="day-foot">${link('/app/calendar', 'View all days')}${introsOpen ? link('/app/introductions', 'Cohort introductions') : ''}</p>`;
 
+    // A tool's teaching piece under the guidance (Day 8's Systems Explorer). Explore only: nothing is saved.
+    const embedEl = q('#day-embed', main);
+    const tk = embedEl && window.OmiToolkit && window.OmiToolkit.tools[day.tool.id];
+    if (tk && tk.embed) { const ex = tk.embed(embedEl, day.tool.embed.data); if (ex && ex.destroy) onCleanup(() => ex.destroy()); }
+    else if (embedEl) embedEl.remove();
     if (day.practice) practicePlayer(q('#practice', main), day.practice);
     reflectEditor(q('#reflect-box', main), day, question, promptNote);
     completeToggle(q('#complete-box', main), day);
