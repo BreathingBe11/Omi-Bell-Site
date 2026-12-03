@@ -1,4 +1,4 @@
-/* Omi Toolkit · Working Standards Builder styles. Uses the host's tokens when present. */
+/* Omi Toolkit · Standards Builder styles. Uses the host's tokens when present. */
 .wsb {
   --wsb-ink: var(--ink, #13293d); --wsb-text: var(--text, #24323b); --wsb-muted: var(--muted, #5b6670); --wsb-line: var(--line, #ddd5c8);
   --wsb-card: var(--card, #fffdf9); --wsb-bg: var(--cream, #f7f4ee); --wsb-accent: var(--teal, #0f6b73); --wsb-accent-deep: var(--teal-deep, #0b5960);
@@ -286,7 +286,7 @@
 .wsb-raci-doc td { text-align: center; font-weight: 600; }
 
 
-/* Working Standards Builder */
+/* Standards Builder */
 .wsb-progress { margin: 0 0 1rem; font-size: .9rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .wsb-framework { max-width: 52rem; margin: 0 0 1.2rem; border: 1px solid var(--wsb-line); border-radius: var(--wsb-radius); background: var(--wsb-card); padding: .4rem 1rem; }
 .wsb-framework > summary { cursor: pointer; color: var(--wsb-accent-deep); font-weight: 600; min-height: 40px; display: flex; align-items: center; }

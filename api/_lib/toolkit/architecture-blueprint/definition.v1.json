@@ -1,0 +1,76 @@
+{
+ "id": "architecture-blueprint",
+ "schema_version": 1,
+ "version": 1,
+ "kind": "milestone",
+ "title": "Business Architecture Blueprint",
+ "summary": "Your Week One milestone: see how everything you built fits together.",
+ "week": 1,
+ "lesson": "Bring It All Together",
+ "pillar": "Standards",
+ "opening": {
+  "headline": "Look what you’ve built.",
+  "body": ["You showed up. You did the work. Over the last six days, you’ve made intentional decisions about the business you’re building and the leader you’re becoming.", "Now it’s time to see how it all comes together."],
+  "primary": "Play My Week in Review",
+  "secondary": "Go to My Blueprint",
+  "returning": "Welcome back to your Business Architecture Blueprint."
+ },
+ "scenes": [
+  {"id": "showed_up", "label": "You Showed Up", "headline": "You showed up.", "day": null},
+  {"id": "reality", "label": "You Faced the Reality", "headline": "You faced the reality.", "day": 1, "tool": "Operations Audit"},
+  {"id": "growth", "label": "You Designed for Growth", "headline": "You designed for growth.", "day": 2, "tool": "Business Function Map"},
+  {"id": "lead", "label": "You Defined How You Lead", "headline": "You defined how you lead.", "day": 3, "tool": "Leadership Philosophy"},
+  {"id": "ownership", "label": "You Made Ownership Clear", "headline": "You made ownership clear.", "day": 4, "tool": "Role Architect"},
+  {"id": "decisions", "label": "You Made Room for Others to Lead", "headline": "You made room for others to lead.", "day": 5, "tool": "Decision Rights"},
+  {"id": "matters", "label": "You Defined What Matters", "headline": "You defined what matters.", "day": 6, "tool": "Standards"},
+  {"id": "built", "label": "Look What You’ve Built", "headline": "Look what you’ve built.", "day": null}
+ ],
+ "built_narrative": "These aren’t disconnected exercises. Together, they represent the architecture of your business. Your direction, your people, your decisions and your standards are becoming part of one intentional design.",
+ "built_action": "See My Business Architecture Blueprint",
+ "sections": [
+  {"id": "summary", "number": 1, "title": "Executive Summary"},
+  {"id": "health", "number": 2, "title": "Operational Health Assessment", "day": 1, "edit": "Retake or review the Operations Audit"},
+  {"id": "direction", "number": 3, "title": "Organizational Direction", "day": 2, "edit": "Edit Organizational Direction"},
+  {"id": "architecture", "number": 4, "title": "Current and Future Business Architecture", "day": 2, "edit": "Update Business Functions"},
+  {"id": "leadership", "number": 5, "title": "Leadership Philosophy", "day": 3, "edit": "Refine Leadership Philosophy"},
+  {"id": "roles", "number": 6, "title": "Roles and Ownership", "day": 4, "edit": "Update Roles and Ownership"},
+  {"id": "decisions", "number": 7, "title": "Decision-Making Architecture", "day": 5, "edit": "Change Decision Rights"},
+  {"id": "values", "number": 8, "title": "Core Values and Operating Standards", "day": 6, "edit": "Update Operating Standards", "edit_values": "Edit Core Values", "values_day": 3},
+  {"id": "alignment", "number": 9, "title": "Architectural Alignment Review"},
+  {"id": "priorities", "number": 10, "title": "Recommended Implementation Priorities"}
+ ],
+ "dimensions": [
+  {"id": "directional", "label": "Directional alignment", "question": "Does the structure support the intended business direction?"},
+  {"id": "structural", "label": "Structural alignment", "question": "Do functions and roles support the needs of the business?"},
+  {"id": "authority", "label": "Authority alignment", "question": "Do people have the authority necessary to fulfill their responsibilities?"},
+  {"id": "cultural", "label": "Cultural alignment", "question": "Do leadership principles, values and standards reinforce one another?"},
+  {"id": "capacity", "label": "Capacity alignment", "question": "Does the proposed architecture create capacity for growth?"}
+ ],
+ "review": {
+  "headline": "Does this reflect the business you’re building?",
+  "body": "This blueprint is yours to shape and refine. Anything you entered can be changed in the tool it came from, and your blueprint updates with it. AI-written interpretations and recommendations are marked so you always know what came from you."
+ },
+ "closing": {
+  "headline": "You’ve begun architecting your business.",
+  "reflection": "If your business operated according to the blueprint you’ve created this week, what would change about your daily experience as a business owner?",
+  "action_label": "Small doable action",
+  "action": "Identify one organizational change you can begin implementing or communicate within the next seven days.",
+  "transition": "This week, you defined how your business is designed to operate. Next week, we’ll build the systems that make that design repeatable.",
+  "journal_title": "Day 7 · Week One reflection"
+ },
+ "presentation": {
+  "headline": "Turn Your Blueprint Into a Presentation",
+  "body": "Your Business Architecture Blueprint can become a leadership presentation, team alignment deck, partner briefing or organizational strategy presentation. We’ve created a personalized AI prompt containing your business architecture. Copy it into your preferred AI platform to create a presentation using your own brand colors, fonts and visual identity.",
+  "note": "Paste the prompt into ChatGPT, Claude, Gemini or another AI platform. What each platform can produce varies; some create slides directly, others give you slide-by-slide content to build from.",
+  "purposes": [
+   {"id": "leadership", "label": "Leadership team alignment", "private_default": true},
+   {"id": "partner", "label": "Business partner briefing", "private_default": true},
+   {"id": "onboarding", "label": "Employee onboarding", "private_default": false},
+   {"id": "strategy", "label": "Organizational strategy", "private_default": true},
+   {"id": "general", "label": "General business architecture presentation", "private_default": false}
+  ],
+  "tones": ["Executive and concise", "Warm and encouraging", "Direct and practical", "Inspiring and visionary"]
+ },
+ "document": {"title": "Business Architecture Blueprint", "brand": "Smooth Operators"},
+ "limits": {"text": 2000, "short": 400, "versions": 10}
+}

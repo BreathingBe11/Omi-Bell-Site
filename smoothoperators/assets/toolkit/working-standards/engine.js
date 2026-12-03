@@ -1,4 +1,4 @@
-/* Omi Toolkit · Working Standards Builder engine (schema version 1).
+/* Omi Toolkit · Standards Builder engine (schema version 1).
    Pure functions shared by the browser player and the server.
 
    Core Value (what matters) → Observable Behavior (how it shows up) → Working Standard
@@ -394,7 +394,7 @@
     const a = normalize(def, answers);
     const an = analysis(def, a, related);
     return {
-      tool_id: def.id, tool_version: def.version,
+      tool_id: def.id, tool_version: def.version, company_name: a.doc.company_name || null,
       standards: a.standards.filter(s => s.status === 'saved' && complete(s)).map(s => {
         const e = evaluate(def, s, related);
         return { id: s.id, name: s.name, category: s.category, value: s.value || null, behavior: s.behavior, standard: s.standard, roles: s.roles, role_names: rolesText(s, related),
@@ -447,12 +447,22 @@ Use only the findings provided. Never invent problems, people, numbers or facts.
     const schema = { type: 'object', additionalProperties: false, required: ['summary', 'implications', 'recommendations'], properties: { summary: { type: 'string' }, implications: { type: 'array', items: item }, recommendations: { type: 'array', items: item } } };
     return { system, prompt, schema, sig: findingsSig(an) };
   }
+
+  // Fact-check for AI wording: drop any text that adds numbers not in the findings, claims outside evidence
+  // (research, statistics, benchmarks, experts) or says a documented plan is already done.
+  const AI_OUTSIDE = /\b(research|studies|study|surveys?|data)\s+(shows?|suggests?|finds?|found|indicates?|proves?)\b|\baccording to\b|\bstatistic(s|ally)?\b|\bon average\b|\bindustry (average|benchmark|standard)s?\b|\bbenchmarks?\b|\bexperts? (say|agree|recommend)\b|\b(most|many|the majority of|\d+% of) (businesses|companies|owners|leaders|founders|organizations)\b|\bproven\b|\bscientific/i;
+  const AI_DONE = /\byou(’|')?ve (already )?(implemented|rolled out|put in place|transformed|eliminated|fixed|solved)\b|\byou have (already )?(implemented|rolled out|put in place|transformed|eliminated|fixed|solved)\b/i;
+  function aiGrounded(sourceJson) {
+    const known = new Set((String(sourceJson).match(/\d+(?:\.\d+)?/g) || []).map(n => String(Number(n))));
+    return t => !AI_OUTSIDE.test(t) && !AI_DONE.test(t) && (String(t).match(/\d+(?:\.\d+)?/g) || []).every(n => known.has(String(Number(n))));
+  }
   function cleanSynthesis(def, answers, related, reply) {
     const an = analysis(def, answers, related);
     const ids = new Set(an.findings.map(f => f.id));
     if (!reply || typeof reply.summary !== 'string') return null;
-    const pick = list => Object.fromEntries(arr(list).filter(x => x && ids.has(x.finding_id) && typeof x.text === 'string').map(x => [x.finding_id, para(x.text, 800)]));
-    return { sig: findingsSig(an), summary: para(reply.summary, 1500), implications: pick(reply.implications), recommendations: pick(reply.recommendations), generated_at: new Date().toISOString() };
+    const ok = aiGrounded(JSON.stringify(an));
+    const pick = list => Object.fromEntries(arr(list).filter(x => x && ids.has(x.finding_id) && typeof x.text === 'string' && ok(x.text)).map(x => [x.finding_id, para(x.text, 800)]));
+    return { sig: findingsSig(an), summary: ok(reply.summary) ? para(reply.summary, 1500) : '', implications: pick(reply.implications), recommendations: pick(reply.recommendations), generated_at: new Date().toISOString() };
   }
 
   function checkDefinition(def) {

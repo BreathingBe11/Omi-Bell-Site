@@ -1,0 +1,29 @@
+{
+  "id": "architecture-blueprint",
+  "title": "Business Architecture Blueprint (Week 1 milestone)",
+  "kind": "milestone",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": {
+    "1": "definition.v1.json"
+  },
+  "contexts": [
+    "reset",
+    "standalone"
+  ],
+  "editable_after_submit": true,
+  "completes_day": false,
+  "day_completion": "button",
+  "max_answers_chars": 100000,
+  "journal_note": true,
+  "uses": [
+    "business-profile",
+    "leadership-standards"
+  ],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  }
+}

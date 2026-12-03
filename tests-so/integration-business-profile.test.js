@@ -61,6 +61,7 @@ test('one profile brings Days 1–6 together, with stable IDs and private analys
 
   p = (await h.api('GET', 'business-profile', { token: m.token })).body.business_profile;
   assert.equal(p.profile_version, 1);
+  assert.deepEqual(p.business.document_names, { leadership: null, standards: null }, 'no different name typed on the documents');
   assert.deepEqual(Object.fromEntries(Object.entries(p.days).map(([k, v]) => [k, v.status])), { 1: 'completed', 2: 'in_progress', 3: 'completed', 4: 'completed', 5: 'completed', 6: 'completed' });
   assert.ok(p.updated_at);
   // Shareable, by the tools' own IDs.

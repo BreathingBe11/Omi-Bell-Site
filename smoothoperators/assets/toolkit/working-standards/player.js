@@ -1,4 +1,4 @@
-/* Omi Toolkit · Working Standards Builder player (schema version 1).
+/* Omi Toolkit · Standards Builder player (schema version 1).
    Frustrations → Categories (recommended from frustrations and Day 1) → build standards (adopt, customize
    or write from scratch, with a live five-criteria check and suggested improvements) → Your Standards
    (filters) → Results (dashboard, organization-level analysis, Company Working Standards document).
@@ -81,7 +81,7 @@
     function frame(kicker, title, guide, body, actions) {
       const i = STEPS.findIndex(s => s.id === stepOf(st.view));
       const n = saved().length;
-      el.innerHTML = `<nav class="wsb-steps" aria-label="Working Standards Builder steps"><ol>${STEPS.map((s, k) => `<li><button type="button" data-go="${s.id}"${s.id === stepOf(st.view) ? ' aria-current="step"' : ''}><span class="wsb-step-n" aria-hidden="true">${k + 1}</span>${esc(s.label)}</button></li>`).join('')}</ol>
+      el.innerHTML = `<nav class="wsb-steps" aria-label="Standards Builder steps"><ol>${STEPS.map((s, k) => `<li><button type="button" data-go="${s.id}"${s.id === stepOf(st.view) ? ' aria-current="step"' : ''}><span class="wsb-step-n" aria-hidden="true">${k + 1}</span>${esc(s.label)}</button></li>`).join('')}</ol>
 <div class="wsb-bar" aria-hidden="true"><span style="width:${Math.round(((i + 1) / STEPS.length) * 100)}%"></span></div></nav>
 <p class="wsb-progress" role="status">${n ? `<span class="wsb-tag wsb-tag-ok">Daily action complete</span> ${n} working standard${n === 1 ? '' : 's'} saved` : st.a.standards.length || st.a.friction.ids.length ? '<span class="wsb-tag">In progress</span> Save one working standard to complete today’s action.' : '<span class="wsb-tag">Not started</span>'}</p>
 ${kicker ? `<p class="wsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="wsb-title" tabindex="-1">${esc(title)}</h2>${guide ? `<p class="wsb-guide wsb-measure">${esc(guide)}</p>` : ''}
@@ -97,7 +97,7 @@ ${kicker ? `<p class="wsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="wsb-title"
     function renderFriction() {
       const ids = st.a.friction.ids;
       const fromDay3 = values().length;
-      frame('Working Standards Builder', 'Where are you experiencing recurring frustration, inconsistency or unnecessary intervention in your business?', 'Choose all that apply. We’ll use them to recommend standards.',
+      frame('Standards Builder', 'Where are you experiencing recurring frustration, inconsistency or unnecessary intervention in your business?', 'Choose all that apply. We’ll use them to recommend standards.',
         `<p class="wsb-note wsb-measure">${fromDay3 ? 'On Day 3 you named your values and what they look like in action. Today you turn them into specific expectations people can follow without checking with you.' : 'Your values say what matters. Working standards turn that into specific expectations people can follow without checking with you.'}</p>
 <details class="wsb-framework"><summary>How a working standard is built</summary><div class="wsb-fw">${def.framework.map(f => `<div class="wsb-fw-step"><p class="wsb-kicker">${esc(f.label)}</p><p class="wsb-small wsb-muted">${esc(f.help)}</p><p class="wsb-fw-ex">${esc(f.example)}</p></div>`).join('<span class="wsb-fw-arrow" aria-hidden="true">→</span>')}</div>
 <p class="wsb-small">The goal is to move from expectations people interpret differently to standards they can follow the same way, without checking with you.</p></details>
@@ -117,7 +117,7 @@ ${kicker ? `<p class="wsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="wsb-title"
     function renderCategories() {
       const rec = E.recommendations(def, st.a, related);
       const order = rec.categories.slice().sort((x, y) => Number(y.recommended) - Number(x.recommended));
-      frame('Working Standards Builder', 'Choose where to start', 'Start from your values, or from a category. Recommended categories are based on the frustrations you chose and your Day 1 Operations Audit. Work in any order; one standard completes today.',
+      frame('Standards Builder', 'Choose where to start', 'Start from your values, or from a category. Recommended categories are based on the frustrations you chose and your Day 1 Operations Audit. Work in any order; one standard completes today.',
         `${valuesSection()}<h3 class="wsb-h3">Start from a category</h3><ul class="wsb-cats">${order.map(c => `<li class="wsb-cat${c.recommended ? ' is-rec' : ''}"><div class="wsb-cat-head"><h3>${esc(c.label)}</h3>${c.recommended ? '<span class="wsb-tag wsb-tag-rec">Recommended</span>' : ''}</div>
 <p class="wsb-small wsb-muted">${esc(c.focus)}</p>${c.reasons.length ? `<p class="wsb-small">Because: ${esc(c.reasons.slice(0, 2).join(' · '))}</p>` : ''}
 <p class="wsb-small">${c.count ? `${c.count} standard${c.count === 1 ? '' : 's'} so far` : 'No standards yet'}</p>
@@ -308,7 +308,7 @@ ${confirming ? `<p class="wsb-confirm" role="group" aria-label="Confirm delete">
     }
     function renderStandards() {
       const list = filtered();
-      frame('Working Standards Builder', 'Your working standards', 'Every standard you’ve saved or drafted. Statuses describe how clearly each expectation is written, not how anyone is performing.',
+      frame('Standards Builder', 'Your working standards', 'Every standard you’ve saved or drafted. Statuses describe how clearly each expectation is written, not how anyone is performing.',
         `${st.justSaved ? `<p class="wsb-saved-note" role="status">${esc(st.justSaved)}</p>` : ''}${st.a.standards.length ? `${filterBar()}<p class="wsb-small" role="status">Showing ${list.length} of ${st.a.standards.length}</p>${list.length ? `<ul class="wsb-cards">${list.map(standardCard).join('')}</ul>` : '<p class="wsb-muted">No standards match these filters.</p>'}` : '<p class="wsb-muted">No standards yet. Choose a category to adopt or write your first one.</p>'}`,
         `<button type="button" class="wsb-btn wsb-btn-secondary" data-go="categories">Add a standard</button><button type="button" class="wsb-btn wsb-btn-primary" data-go="results">See my results</button>`);
       st.justSaved = null;
@@ -331,7 +331,7 @@ ${confirming ? `<p class="wsb-confirm" role="group" aria-label="Confirm delete">
 <div class="wsb-two"><div><h4 class="wsb-h4">By category</h4><ul class="wsb-bars">${def.categories.map(c => `<li><span>${esc(c.label)}</span><span class="wsb-barline" aria-hidden="true"><span style="width:${d.total ? Math.round((d.by_category[c.id] / d.total) * 100) : 0}%"></span></span><span>${d.by_category[c.id]}</span></li>`).join('')}</ul></div>
 <div><h4 class="wsb-h4">By definition status</h4><ul class="wsb-bars">${def.statuses.map(x => `<li><span>${esc(x.label)}</span><span class="wsb-barline wsb-barline-${esc(x.id)}" aria-hidden="true"><span style="width:${d.total ? Math.round((d.by_status[x.id] / d.total) * 100) : 0}%"></span></span><span>${d.by_status[x.id]}</span></li>`).join('')}</ul></div></div>
 <p class="wsb-small wsb-muted">These show how clearly your expectations are documented, not how anyone is performing.</p>
-${ai ? `<h4 class="wsb-h4">Summary</h4><p class="wsb-measure">${esc(ai.summary)}</p><p class="wsb-small wsb-muted">Written with AI from the findings below. The findings come from fixed rules.</p>` : ''}
+${ai && ai.summary ? `<h4 class="wsb-h4">Summary</h4><p class="wsb-measure">${esc(ai.summary)}</p><p class="wsb-small wsb-muted">Written with AI from the findings below. The findings come from fixed rules.</p>` : ''}
 <h4 class="wsb-h4">Organizational Insights</h4>${an.findings.length ? an.findings.map(f => `<div class="wsb-insight"><h5>${esc(f.title)} <span class="wsb-tag ${f.kind === 'confirmed' ? 'wsb-tag-conf' : ''}">${f.kind === 'confirmed' ? 'Confirmed from your answers' : 'Potential risk'}</span></h5>
 <p>${esc(f.what)}</p><p class="wsb-small"><strong>Based on:</strong> ${f.evidence.map(x => `<span class="wsb-evid">${esc(x.label)}</span>`).join(' ')}</p>
 <p><strong>Potential impact:</strong> ${esc((ai && ai.implications[f.id]) || f.impact)}</p><p><strong>Recommended action:</strong> ${esc((ai && ai.recommendations[f.id]) || f.action)}</p></div>`).join('') : '<p>No patterns stand out in what you’ve saved so far.</p>'}
@@ -343,7 +343,7 @@ ${ai ? `<h4 class="wsb-h4">Summary</h4><p class="wsb-measure">${esc(ai.summary)}
       const ai = st.ai && st.ai.sig === sig ? st.ai : null;
       if (!ai && an.findings.length) synthesize(sig);
       const doc = E.documentData(def, st.a, related);
-      frame('Working Standards Builder', 'Your results', '', `${saved().length ? '' : '<p class="wsb-note">Save one working standard to complete today’s action and see your analysis.</p>'}
+      frame('Standards Builder', 'Your results', '', `${saved().length ? '' : '<p class="wsb-note">Save one working standard to complete today’s action and see your analysis.</p>'}
 <section class="wsb-private" aria-labelledby="${pid}-an"><h3 id="${pid}-an">Your Working Standards Analysis</h3>${st.synthBusy && !ai ? '<p class="wsb-small wsb-muted" role="status">Writing your summary…</p>' : ''}${analysisHtml(an, ai)}</section>
 <section class="wsb-docwrap" aria-labelledby="${pid}-doc"><h3 id="${pid}-doc">Your ${esc(doc.title)}</h3><p class="wsb-muted wsb-measure">Your values, standards by category, insights and priorities, ready to share. Update it anytime; it changes as your standards do.</p>
 <div class="wsb-two"><div class="wsb-field"><label for="${pid}-cn">Company name on the document</label><input id="${pid}-cn" type="text" maxlength="${def.limits.name}" value="${esc(st.a.doc.company_name || (related && related.business_name) || '')}" data-cn></div></div>

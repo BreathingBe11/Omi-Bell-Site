@@ -1143,8 +1143,10 @@ ${content}
     const href = `${B}/app/day/${dayNumber}/tool`;
     const status = t.status === 'completed' ? `Completed${t.profile ? ` · ${esc(t.profile)}` : ''}`
       : t.status === 'in_progress' ? (t.progress_label || `${t.answered} of ${t.total} answered`) : 'Not started';
-    const cta = t.status === 'completed' ? (t.editable ? 'Open and update' : 'View my results') : t.status === 'in_progress' ? 'Continue' : 'Get started';
-    return `<div class="card tool-card"><div><p class="tool-card-kicker">${showDay ? `Day ${dayNumber} · ` : ''}Interactive tool</p>
+    const ms = t.kind === 'milestone';
+    const cta = ms ? (t.status === 'not_started' ? 'See what you’ve built' : 'Open my Blueprint')
+      : t.status === 'completed' ? (t.editable ? 'Open and update' : 'View my results') : t.status === 'in_progress' ? 'Continue' : 'Get started';
+    return `<div class="card tool-card${ms ? ' tool-card-milestone' : ''}"><div><p class="tool-card-kicker">${showDay ? `Day ${dayNumber} · ` : ''}${ms ? 'Week One milestone' : 'Interactive tool'}</p>
 <h3>${esc(t.title)}</h3><p>${esc(t.summary || '')}</p><p class="small muted">${status}</p></div>
 <a class="btn ${t.status === 'completed' ? 'btn-secondary' : 'btn-primary'}" href="${href}">${cta}<span class="sr-only">: ${esc(t.title)}</span></a></div>`;
   }
@@ -1185,9 +1187,13 @@ ${content}
     const r = await SO.api('GET', `day/${n}/tool`);
     const tool = window.OmiToolkit && window.OmiToolkit.tools[r.definition.id];
     if (!tool) throw new SO.ApiError(500, 'tool_missing', 'This tool couldn’t load. Refresh the page to try again.');
-    main.innerHTML = `<a class="back-link" href="${B}/app/day/${r.day_number}">Back to Day ${r.day_number}</a>
-<p class="eyebrow">Day ${r.day_number} · Small Doable Actions</p>
-<h1 class="tool-h1">${esc(r.title || r.definition.title)}</h1>
+    // Opened from the Week One Blueprint to edit something: offer the way back.
+    const ret = new URLSearchParams(location.search).get('return');
+    const back = /^\d{1,2}$/.test(ret || '') ? `<a class="back-link" href="${B}/app/day/${ret}/tool">Back to my Blueprint</a> <span class="muted small">·</span> ` : '';
+    const milestone = r.kind === 'milestone';
+    main.innerHTML = `${back}<a class="back-link" href="${B}/app/day/${r.day_number}">Back to Day ${r.day_number}</a>
+<p class="eyebrow">Day ${r.day_number} · ${milestone ? 'Week One milestone' : 'Small Doable Actions'}</p>
+<h1 class="tool-h1${milestone ? ' sr-only' : ''}">${esc(r.title || r.definition.title)}</h1>
 <div id="tool-root"></div>`;
     const base = `day/${r.day_number}/tool`;
     const adapter = {
@@ -1212,7 +1218,22 @@ ${content}
       next.complete = { label: `Complete Day ${r.day_number}`, done_text: `Day ${r.day_number} complete.`, completed: !!r.day_completed,
         run: () => SO.api('POST', `progress/${r.day_number}`, { completed: true }) };
     }
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, dayAction: r.day_action || null, module: r.module || undefined, modules: r.modules || undefined, timeZone: SO.viewerTz() });
+    // Milestones (Week One Blueprint): "What's next" points to Week Two; edit links open each source tool with a way back;
+    // the PDF library loads only when someone downloads.
+    if (milestone) {
+      next.body = 'Your blueprint stays here and updates as you refine your tools. Come back anytime from this day or Library → My Tools.';
+      next.heading = 'Close out Week One';
+    }
+    const links = milestone ? Object.fromEntries((r.tool_days || []).map(d => [d, `${B}/app/day/${d}/tool?return=${r.day_number}`])) : undefined;
+    const loadPdf = () => new Promise((resolve, reject) => {
+      if (window.jspdf) { resolve(window.jspdf.jsPDF); return; }
+      const sc = document.createElement('script');
+      sc.src = '/smoothoperators/assets/vendor/jspdf.umd.min.js';
+      sc.onload = () => (window.jspdf ? resolve(window.jspdf.jsPDF) : reject(new Error('pdf')));
+      sc.onerror = reject;
+      document.head.appendChild(sc);
+    });
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, links, loadPdf, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, dayAction: r.day_action || null, module: r.module || undefined, modules: r.modules || undefined, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.title || r.definition.title}`;
   }
