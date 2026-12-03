@@ -643,7 +643,7 @@
     const f = facts(def, answers, related);
     if (!f.technologies.length || !f.findings.length) return null;
     return { system: 'You write a short, plain overview for a small-business owner about how their technology supports their business. Use only the facts given. Never mention products they don’t use. Never claim a product has a feature or integration, never quote prices or savings, never cite research, statistics or other businesses, and never say anything is verified or already fixed. Use “may”, “could” or “suggests” where a finding is uncertain. Address the owner as “you”. 3 to 4 sentences, no lists.',
-      user: `Facts (JSON):\n${JSON.stringify(f)}\n\nReturn JSON: {"overview": "..."}`, schema: { overview: 'string' } };
+      prompt: `Facts (JSON):\n${JSON.stringify(f)}\n\nReturn JSON: {"overview": "..."}`, schema: { type: 'object', additionalProperties: false, required: ['overview'], properties: { overview: { type: 'string' } } } };
   }
   const OUTSIDE = /\b(research|studies|study|surveys?|data)\s+(shows?|suggests?|finds?|found|indicates?)\b|\baccording to\b|\bstatistic(s|ally)?\b|\bon average\b|\bindustry (average|benchmark|standard)s?\b|\bbenchmarks?\b|\b(most|many|\d+% of) (businesses|companies|owners)\b/i;
   const CLAIM = /\b(integrates? with|native(ly)?|built-in|out of the box|has an? (feature|integration|api)|supports? (an? )?(integration|api))\b/i;
