@@ -1,0 +1,1862 @@
+{
+ "id": "tech-model-canvas",
+ "version": 1,
+ "title": "Tech Model Canvas",
+ "output_title": "Technology Profile",
+ "curriculum": {
+  "week": 2,
+  "day": 9,
+  "daily_title": "Map Your Technology",
+  "theme": "Systems",
+  "deliverable": "Systems Plan",
+  "minutes": "20–30"
+ },
+ "intro": {
+  "title": "Let’s map the technology powering your business.",
+  "body": [
+   "You may already have everything you need to operate more efficiently. The challenge may not be the technology you own, but how you use it, how it connects, and who is responsible for managing it.",
+   "Today, we’ll build a visual model of your technology ecosystem and uncover opportunities to simplify your operations, reduce manual work, and create more capacity."
+  ],
+  "cta": "Build My Tech Stack",
+  "realization": "I don’t necessarily need more technology. I need my technology to work better together, and I need to stop being the person holding it all together."
+ },
+ "stages": [
+  {
+   "id": "stack",
+   "label": "Build Your Tech Stack",
+   "short": "Tech Stack",
+   "cta": "Map How I Use My Technology",
+   "lead": "Open each category and click the technology you use. If something isn’t listed, add it right inside the category where you use it. One tool can sit in more than one category; you’ll only count it once.",
+   "steps": [
+    "Open a category and click the technology you use.",
+    "Add anything that isn’t listed with “+ Add technology” inside that category.",
+    "If a category doesn’t apply, say so. An empty category isn’t counted as a problem."
+   ]
+  },
+  {
+   "id": "understand",
+   "label": "Understand Your Technology",
+   "short": "Understand",
+   "cta": "Connect the Dots",
+   "lead": "Now take each technology one at a time: what it does for you, what it costs, who looks after it and how much the business leans on it. Skip anything you don’t know and come back later."
+  },
+  {
+   "id": "connect",
+   "label": "Connect the Dots",
+   "short": "Connect",
+   "cta": "Reveal My Technology Ecosystem",
+   "lead": "Information has to move between your tools. Based on your stack, here are the handoffs most likely to matter. Tell us how each one happens today. Only what you confirm goes on your map."
+  },
+  {
+   "id": "ecosystem",
+   "label": "Reveal Your Technology Ecosystem",
+   "short": "Ecosystem",
+   "cta": "Show Me What This Means",
+   "lead": "Here’s how technology supports your business today: what you use, how it connects, and where people (including you) carry information between tools."
+  },
+  {
+   "id": "intel",
+   "label": "Discover Your Technology Intelligence",
+   "short": "Intelligence",
+   "cta": "Build My Improvement Plan",
+   "lead": "What your map means for how the business runs, using your answers here and your Business Profile. Each finding shows the evidence behind it and what’s still unknown."
+  },
+  {
+   "id": "plan",
+   "label": "Build Your Technology Improvement Plan",
+   "short": "Plan",
+   "cta": "Finish My Tech Model Canvas",
+   "lead": "Recommendations drawn from your findings. Accept the ones that fit, edit them, defer them or dismiss them, and add your own. Accepted recommendations go into Now, Next and Later."
+  }
+ ],
+ "categories": [
+  {
+   "id": "comms",
+   "name": "Communication & Collaboration",
+   "icon": "chat",
+   "tags": [
+    "cat_comms"
+   ],
+   "uses": [
+    "Internal messaging",
+    "Email",
+    "Video meetings",
+    "Client calls",
+    "Shared calendars",
+    "Team announcements"
+   ],
+   "platforms": [
+    {
+     "id": "google_workspace",
+     "name": "Google Workspace",
+     "tags": [
+      "email",
+      "docs",
+      "calendar",
+      "video",
+      "storage"
+     ],
+     "uses": [
+      "Email",
+      "Shared calendars",
+      "Documents and spreadsheets",
+      "File storage",
+      "Video meetings"
+     ]
+    },
+    {
+     "id": "microsoft_365",
+     "name": "Microsoft 365",
+     "tags": [
+      "email",
+      "docs",
+      "calendar",
+      "storage"
+     ],
+     "uses": [
+      "Email",
+      "Shared calendars",
+      "Documents and spreadsheets",
+      "File storage"
+     ]
+    },
+    {
+     "id": "slack",
+     "name": "Slack",
+     "tags": [
+      "chat"
+     ],
+     "uses": [
+      "Internal messaging",
+      "Team channels",
+      "Notifications from other tools"
+     ]
+    },
+    {
+     "id": "microsoft_teams",
+     "name": "Microsoft Teams",
+     "tags": [
+      "chat",
+      "video"
+     ],
+     "uses": [
+      "Internal messaging",
+      "Video meetings",
+      "Team channels"
+     ]
+    },
+    {
+     "id": "zoom",
+     "name": "Zoom",
+     "tags": [
+      "video"
+     ],
+     "uses": [
+      "Video meetings",
+      "Client calls",
+      "Webinars",
+      "Recordings"
+     ]
+    },
+    {
+     "id": "discord",
+     "name": "Discord",
+     "tags": [
+      "chat",
+      "community"
+     ],
+     "uses": [
+      "Community",
+      "Internal messaging",
+      "Voice calls"
+     ]
+    },
+    {
+     "id": "whatsapp",
+     "name": "WhatsApp",
+     "tags": [
+      "chat",
+      "client_messaging"
+     ],
+     "uses": [
+      "Client messaging",
+      "Team messaging"
+     ]
+    },
+    {
+     "id": "google_meet",
+     "name": "Google Meet",
+     "tags": [
+      "video"
+     ],
+     "uses": [
+      "Video meetings",
+      "Client calls"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sales",
+   "name": "Sales & Marketing",
+   "icon": "trend",
+   "tags": [
+    "cat_sales"
+   ],
+   "uses": [
+    "Lead tracking",
+    "Email marketing",
+    "Social media",
+    "Website",
+    "Proposals",
+    "Customer records"
+   ],
+   "platforms": [
+    {
+     "id": "hubspot",
+     "name": "HubSpot",
+     "tags": [
+      "crm",
+      "email_marketing",
+      "forms"
+     ],
+     "uses": [
+      "Customer records",
+      "Lead tracking",
+      "Sales pipeline",
+      "Email marketing",
+      "Forms"
+     ]
+    },
+    {
+     "id": "salesforce",
+     "name": "Salesforce",
+     "tags": [
+      "crm"
+     ],
+     "uses": [
+      "Customer records",
+      "Sales pipeline",
+      "Reporting"
+     ]
+    },
+    {
+     "id": "mailchimp",
+     "name": "Mailchimp",
+     "tags": [
+      "email_marketing"
+     ],
+     "uses": [
+      "Email marketing",
+      "Newsletters",
+      "Audience lists"
+     ]
+    },
+    {
+     "id": "activecampaign",
+     "name": "ActiveCampaign",
+     "tags": [
+      "email_marketing",
+      "crm"
+     ],
+     "uses": [
+      "Email marketing",
+      "Automated email sequences",
+      "Contact records"
+     ]
+    },
+    {
+     "id": "canva",
+     "name": "Canva",
+     "tags": [
+      "design"
+     ],
+     "uses": [
+      "Graphics and social posts",
+      "Presentations",
+      "Brand assets"
+     ]
+    },
+    {
+     "id": "shopify",
+     "name": "Shopify",
+     "tags": [
+      "ecommerce",
+      "payments",
+      "website"
+     ],
+     "uses": [
+      "Online store",
+      "Orders",
+      "Product catalog",
+      "Payment collection"
+     ]
+    },
+    {
+     "id": "gohighlevel",
+     "name": "GoHighLevel",
+     "tags": [
+      "crm",
+      "email_marketing",
+      "scheduling",
+      "forms"
+     ],
+     "uses": [
+      "Customer records",
+      "Sales pipeline",
+      "Email and text follow-up",
+      "Booking",
+      "Funnels and forms"
+     ]
+    },
+    {
+     "id": "klaviyo",
+     "name": "Klaviyo",
+     "tags": [
+      "email_marketing"
+     ],
+     "uses": [
+      "Email marketing",
+      "Customer segments",
+      "Automated email flows"
+     ]
+    },
+    {
+     "id": "convertkit",
+     "name": "ConvertKit",
+     "tags": [
+      "email_marketing"
+     ],
+     "uses": [
+      "Newsletters",
+      "Email sequences",
+      "Audience tags"
+     ]
+    },
+    {
+     "id": "squarespace",
+     "name": "Squarespace",
+     "tags": [
+      "website",
+      "forms"
+     ],
+     "uses": [
+      "Website",
+      "Contact forms",
+      "Online booking or sales"
+     ]
+    },
+    {
+     "id": "wix",
+     "name": "Wix",
+     "tags": [
+      "website",
+      "forms"
+     ],
+     "uses": [
+      "Website",
+      "Contact forms",
+      "Online booking or sales"
+     ]
+    },
+    {
+     "id": "wordpress",
+     "name": "WordPress",
+     "tags": [
+      "website",
+      "forms"
+     ],
+     "uses": [
+      "Website",
+      "Blog",
+      "Contact forms"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "finance",
+   "name": "Finance & Payments",
+   "icon": "money",
+   "tags": [
+    "cat_finance"
+   ],
+   "uses": [
+    "Invoicing",
+    "Expense tracking",
+    "Payment collection",
+    "Bill payment",
+    "Financial reporting",
+    "Banking"
+   ],
+   "platforms": [
+    {
+     "id": "quickbooks",
+     "name": "QuickBooks",
+     "tags": [
+      "accounting"
+     ],
+     "uses": [
+      "Invoicing",
+      "Expense tracking",
+      "Payroll",
+      "Financial reporting",
+      "Payment collection",
+      "Bank reconciliation"
+     ]
+    },
+    {
+     "id": "xero",
+     "name": "Xero",
+     "tags": [
+      "accounting"
+     ],
+     "uses": [
+      "Invoicing",
+      "Expense tracking",
+      "Financial reporting",
+      "Bank reconciliation"
+     ]
+    },
+    {
+     "id": "freshbooks",
+     "name": "FreshBooks",
+     "tags": [
+      "accounting"
+     ],
+     "uses": [
+      "Invoicing",
+      "Expense tracking",
+      "Time tracking",
+      "Financial reporting"
+     ]
+    },
+    {
+     "id": "wave",
+     "name": "Wave",
+     "tags": [
+      "accounting"
+     ],
+     "uses": [
+      "Invoicing",
+      "Bookkeeping",
+      "Financial reporting"
+     ]
+    },
+    {
+     "id": "stripe",
+     "name": "Stripe",
+     "tags": [
+      "payments"
+     ],
+     "uses": [
+      "Payment collection",
+      "Subscriptions and recurring billing",
+      "Payment links"
+     ]
+    },
+    {
+     "id": "square",
+     "name": "Square",
+     "tags": [
+      "payments",
+      "pos"
+     ],
+     "uses": [
+      "Point of sale",
+      "Payment collection",
+      "Invoices"
+     ]
+    },
+    {
+     "id": "paypal",
+     "name": "PayPal",
+     "tags": [
+      "payments"
+     ],
+     "uses": [
+      "Payment collection",
+      "Sending payments"
+     ]
+    },
+    {
+     "id": "bill",
+     "name": "BILL",
+     "tags": [
+      "bill_pay"
+     ],
+     "uses": [
+      "Paying bills",
+      "Approving bills",
+      "Sending invoices"
+     ]
+    },
+    {
+     "id": "expensify",
+     "name": "Expensify",
+     "tags": [
+      "expenses"
+     ],
+     "uses": [
+      "Expense reports",
+      "Receipt capture",
+      "Reimbursements"
+     ]
+    },
+    {
+     "id": "ramp",
+     "name": "Ramp",
+     "tags": [
+      "expenses",
+      "cards"
+     ],
+     "uses": [
+      "Company cards",
+      "Expense tracking",
+      "Receipt capture"
+     ]
+    },
+    {
+     "id": "mercury",
+     "name": "Mercury",
+     "tags": [
+      "banking"
+     ],
+     "uses": [
+      "Business banking",
+      "Payments and transfers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ops",
+   "name": "Operations & Project Management",
+   "icon": "board",
+   "tags": [
+    "cat_ops"
+   ],
+   "uses": [
+    "Project tracking",
+    "Task assignment",
+    "Client work",
+    "Scheduling",
+    "Standard procedures",
+    "Reporting"
+   ],
+   "platforms": [
+    {
+     "id": "asana",
+     "name": "Asana",
+     "tags": [
+      "pm"
+     ],
+     "uses": [
+      "Project tracking",
+      "Task assignment",
+      "Deadlines"
+     ]
+    },
+    {
+     "id": "monday",
+     "name": "Monday.com",
+     "tags": [
+      "pm"
+     ],
+     "uses": [
+      "Project tracking",
+      "Task assignment",
+      "Workflows"
+     ]
+    },
+    {
+     "id": "clickup",
+     "name": "ClickUp",
+     "tags": [
+      "pm",
+      "wiki"
+     ],
+     "uses": [
+      "Project tracking",
+      "Task assignment",
+      "Documents"
+     ]
+    },
+    {
+     "id": "trello",
+     "name": "Trello",
+     "tags": [
+      "pm"
+     ],
+     "uses": [
+      "Task boards",
+      "Project tracking"
+     ]
+    },
+    {
+     "id": "notion",
+     "name": "Notion",
+     "tags": [
+      "pm",
+      "wiki",
+      "database"
+     ],
+     "uses": [
+      "Project tracking",
+      "Notes and documents",
+      "Knowledge base",
+      "Databases"
+     ]
+    },
+    {
+     "id": "airtable",
+     "name": "Airtable",
+     "tags": [
+      "database",
+      "pm"
+     ],
+     "uses": [
+      "Databases and trackers",
+      "Project tracking",
+      "Forms"
+     ]
+    },
+    {
+     "id": "basecamp",
+     "name": "Basecamp",
+     "tags": [
+      "pm",
+      "chat"
+     ],
+     "uses": [
+      "Project tracking",
+      "Client communication",
+      "To-dos"
+     ]
+    },
+    {
+     "id": "smartsheet",
+     "name": "Smartsheet",
+     "tags": [
+      "pm"
+     ],
+     "uses": [
+      "Project tracking",
+      "Schedules",
+      "Reporting"
+     ]
+    },
+    {
+     "id": "calendly",
+     "name": "Calendly",
+     "tags": [
+      "scheduling"
+     ],
+     "uses": [
+      "Booking appointments",
+      "Client calls",
+      "Scheduling links"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "AI & Automation",
+   "icon": "spark",
+   "tags": [
+    "cat_ai"
+   ],
+   "uses": [
+    "Writing and editing",
+    "Research",
+    "Summaries",
+    "Automating repeat tasks",
+    "Customer replies",
+    "Data entry"
+   ],
+   "platforms": [
+    {
+     "id": "chatgpt",
+     "name": "ChatGPT",
+     "tags": [
+      "ai"
+     ],
+     "uses": [
+      "Writing and editing",
+      "Research",
+      "Summaries",
+      "Brainstorming"
+     ]
+    },
+    {
+     "id": "claude",
+     "name": "Claude",
+     "tags": [
+      "ai"
+     ],
+     "uses": [
+      "Writing and editing",
+      "Research",
+      "Summaries",
+      "Analysis"
+     ]
+    },
+    {
+     "id": "gemini",
+     "name": "Gemini",
+     "tags": [
+      "ai"
+     ],
+     "uses": [
+      "Writing and editing",
+      "Research",
+      "Summaries"
+     ]
+    },
+    {
+     "id": "copilot",
+     "name": "Microsoft Copilot",
+     "tags": [
+      "ai"
+     ],
+     "uses": [
+      "Writing and editing",
+      "Summaries",
+      "Working in Microsoft 365 files"
+     ]
+    },
+    {
+     "id": "perplexity",
+     "name": "Perplexity",
+     "tags": [
+      "ai"
+     ],
+     "uses": [
+      "Research",
+      "Answers with sources"
+     ]
+    },
+    {
+     "id": "zapier",
+     "name": "Zapier",
+     "tags": [
+      "automation"
+     ],
+     "uses": [
+      "Connecting tools",
+      "Automating repeat tasks"
+     ]
+    },
+    {
+     "id": "make",
+     "name": "Make",
+     "tags": [
+      "automation"
+     ],
+     "uses": [
+      "Connecting tools",
+      "Automating repeat tasks"
+     ]
+    },
+    {
+     "id": "n8n",
+     "name": "n8n",
+     "tags": [
+      "automation"
+     ],
+     "uses": [
+      "Connecting tools",
+      "Automating repeat tasks"
+     ]
+    },
+    {
+     "id": "custom_ai_agents",
+     "name": "Custom AI agents",
+     "tags": [
+      "ai",
+      "automation"
+     ],
+     "uses": [
+      "Automating repeat tasks",
+      "Customer replies",
+      "Data entry"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "name": "People & HR",
+   "icon": "people",
+   "tags": [
+    "cat_people"
+   ],
+   "uses": [
+    "Payroll",
+    "Hiring",
+    "Onboarding",
+    "Time tracking",
+    "Benefits",
+    "Employee records"
+   ],
+   "platforms": [
+    {
+     "id": "gusto",
+     "name": "Gusto",
+     "tags": [
+      "payroll",
+      "hr"
+     ],
+     "uses": [
+      "Payroll",
+      "Benefits",
+      "Onboarding",
+      "Employee records"
+     ]
+    },
+    {
+     "id": "adp",
+     "name": "ADP",
+     "tags": [
+      "payroll",
+      "hr"
+     ],
+     "uses": [
+      "Payroll",
+      "Benefits",
+      "Employee records"
+     ]
+    },
+    {
+     "id": "rippling",
+     "name": "Rippling",
+     "tags": [
+      "payroll",
+      "hr"
+     ],
+     "uses": [
+      "Payroll",
+      "Onboarding",
+      "Employee records",
+      "Device and app access"
+     ]
+    },
+    {
+     "id": "bamboohr",
+     "name": "BambooHR",
+     "tags": [
+      "hr"
+     ],
+     "uses": [
+      "Employee records",
+      "Onboarding",
+      "Time off"
+     ]
+    },
+    {
+     "id": "workday",
+     "name": "Workday",
+     "tags": [
+      "hr",
+      "payroll"
+     ],
+     "uses": [
+      "Employee records",
+      "Payroll",
+      "Performance"
+     ]
+    },
+    {
+     "id": "deel",
+     "name": "Deel",
+     "tags": [
+      "payroll",
+      "contractors"
+     ],
+     "uses": [
+      "Contractor payments",
+      "International payroll",
+      "Contracts"
+     ]
+    },
+    {
+     "id": "justworks",
+     "name": "Justworks",
+     "tags": [
+      "payroll",
+      "hr"
+     ],
+     "uses": [
+      "Payroll",
+      "Benefits",
+      "Compliance"
+     ]
+    },
+    {
+     "id": "homebase",
+     "name": "Homebase",
+     "tags": [
+      "staff_scheduling",
+      "time"
+     ],
+     "uses": [
+      "Shift scheduling",
+      "Time tracking",
+      "Team messaging"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "knowledge",
+   "name": "Knowledge & Document Management",
+   "icon": "folder",
+   "tags": [
+    "cat_knowledge"
+   ],
+   "uses": [
+    "File storage",
+    "Shared documents",
+    "Procedures and how-tos",
+    "Training materials",
+    "Client files",
+    "Templates"
+   ],
+   "platforms": [
+    {
+     "id": "google_drive",
+     "name": "Google Drive",
+     "tags": [
+      "storage"
+     ],
+     "uses": [
+      "File storage",
+      "Shared documents",
+      "Client files"
+     ]
+    },
+    {
+     "id": "dropbox",
+     "name": "Dropbox",
+     "tags": [
+      "storage"
+     ],
+     "uses": [
+      "File storage",
+      "Sharing files with clients"
+     ]
+    },
+    {
+     "id": "sharepoint",
+     "name": "SharePoint",
+     "tags": [
+      "storage",
+      "wiki"
+     ],
+     "uses": [
+      "File storage",
+      "Intranet",
+      "Shared documents"
+     ]
+    },
+    {
+     "id": "notion",
+     "name": "Notion",
+     "tags": [
+      "pm",
+      "wiki",
+      "database"
+     ],
+     "uses": [
+      "Procedures and how-tos",
+      "Knowledge base",
+      "Training materials"
+     ]
+    },
+    {
+     "id": "confluence",
+     "name": "Confluence",
+     "tags": [
+      "wiki"
+     ],
+     "uses": [
+      "Knowledge base",
+      "Procedures and how-tos"
+     ]
+    },
+    {
+     "id": "box",
+     "name": "Box",
+     "tags": [
+      "storage"
+     ],
+     "uses": [
+      "File storage",
+      "Sharing files with clients"
+     ]
+    },
+    {
+     "id": "loom",
+     "name": "Loom",
+     "tags": [
+      "video_msg"
+     ],
+     "uses": [
+      "Recorded walkthroughs",
+      "Training videos",
+      "Async updates"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security & Access",
+   "icon": "shield",
+   "tags": [
+    "cat_security"
+   ],
+   "uses": [
+    "Password sharing",
+    "Single sign-on",
+    "Two-factor sign-in",
+    "Access for new team members",
+    "Removing access"
+   ],
+   "platforms": [
+    {
+     "id": "1password",
+     "name": "1Password",
+     "tags": [
+      "passwords"
+     ],
+     "uses": [
+      "Password sharing",
+      "Secure notes",
+      "Access for new team members"
+     ]
+    },
+    {
+     "id": "lastpass",
+     "name": "LastPass",
+     "tags": [
+      "passwords"
+     ],
+     "uses": [
+      "Password sharing",
+      "Secure notes"
+     ]
+    },
+    {
+     "id": "bitwarden",
+     "name": "Bitwarden",
+     "tags": [
+      "passwords"
+     ],
+     "uses": [
+      "Password sharing",
+      "Secure notes"
+     ]
+    },
+    {
+     "id": "okta",
+     "name": "Okta",
+     "tags": [
+      "sso"
+     ],
+     "uses": [
+      "Single sign-on",
+      "Access for new team members",
+      "Removing access"
+     ]
+    },
+    {
+     "id": "duo",
+     "name": "Duo",
+     "tags": [
+      "mfa"
+     ],
+     "uses": [
+      "Two-factor sign-in"
+     ]
+    }
+   ]
+  }
+ ],
+ "custom_category_examples": [
+  "Manufacturing",
+  "Healthcare",
+  "Logistics",
+  "Inventory Management",
+  "Client Delivery",
+  "Event Management",
+  "Learning Management",
+  "Property Management"
+ ],
+ "applicability": [
+  {
+   "id": "selected",
+   "label": "Technology selected"
+  },
+  {
+   "id": "none",
+   "label": "No technology currently used"
+  },
+  {
+   "id": "na",
+   "label": "Not applicable to my business"
+  },
+  {
+   "id": "later",
+   "label": "Review later"
+  }
+ ],
+ "questions": {
+  "purpose": {
+   "label": "What do you use this technology for?",
+   "help": "Pick all that apply. These are common uses, not a list of every feature."
+  },
+  "functions": {
+   "label": "Which business functions does it support?",
+   "help": "From your Business Function Map.",
+   "help_fallback": "Business functions are the main areas of work in any business."
+  },
+  "cost": {
+   "label": "How much does this technology cost your business?",
+   "modes": [
+    {
+     "id": "free",
+     "label": "Free"
+    },
+    {
+     "id": "monthly",
+     "label": "Monthly subscription"
+    },
+    {
+     "id": "annual",
+     "label": "Annual subscription"
+    },
+    {
+     "id": "one_time",
+     "label": "One-time purchase"
+    },
+    {
+     "id": "usage",
+     "label": "Usage-based pricing"
+    },
+    {
+     "id": "multiple",
+     "label": "Multiple subscriptions or accounts"
+    },
+    {
+     "id": "bundled",
+     "label": "Included with another subscription"
+    },
+    {
+     "id": "unknown",
+     "label": "I don’t know the cost"
+    }
+   ]
+  },
+  "owner": {
+   "label": "Who is responsible for managing this technology?",
+   "kinds": [
+    {
+     "id": "me",
+     "label": "Business owner (you)"
+    },
+    {
+     "id": "team",
+     "label": "Team member"
+    },
+    {
+     "id": "provider",
+     "label": "External service provider"
+    },
+    {
+     "id": "shared",
+     "label": "Shared responsibility"
+    },
+    {
+     "id": "none",
+     "label": "No designated owner"
+    }
+   ]
+  },
+  "access": {
+   "label": "Who currently has access?",
+   "sole": {
+    "label": "Are you the only administrator?",
+    "levels": [
+     {
+      "id": "yes",
+      "label": "Yes, only me"
+     },
+     {
+      "id": "no",
+      "label": "No, others can manage it too"
+     },
+     {
+      "id": "unsure",
+      "label": "Not sure"
+     }
+    ]
+   },
+   "note": "Don’t enter passwords, API keys or login details. We only need to know who has access."
+  },
+  "util": {
+   "label": "How well are you utilizing this technology?",
+   "levels": [
+    {
+     "id": "barely",
+     "label": "I barely use it."
+    },
+    {
+     "id": "some",
+     "label": "I use some of its capabilities."
+    },
+    {
+     "id": "most",
+     "label": "I use most of the capabilities I need."
+    },
+    {
+     "id": "unsure",
+     "label": "I’m not sure what else it can do."
+    }
+   ]
+  },
+  "crit": {
+   "label": "What would happen if this technology stopped working tomorrow?",
+   "levels": [
+    {
+     "id": "minimal",
+     "label": "Minimal disruption"
+    },
+    {
+     "id": "some",
+     "label": "Some inconvenience"
+    },
+    {
+     "id": "significant",
+     "label": "Significant operational disruption"
+    },
+    {
+     "id": "critical",
+     "label": "A critical business function would stop"
+    }
+   ]
+  },
+  "friction": {
+   "label": "Does this technology create any challenges for your business?",
+   "options": [
+    {
+     "id": "expensive",
+     "label": "Too expensive"
+    },
+    {
+     "id": "hard",
+     "label": "Difficult to use"
+    },
+    {
+     "id": "manual",
+     "label": "Requires too much manual work"
+    },
+    {
+     "id": "no_connect",
+     "label": "Doesn’t connect well with other technology"
+    },
+    {
+     "id": "inconsistent",
+     "label": "Team members don’t use it consistently"
+    },
+    {
+     "id": "only_me",
+     "label": "I’m the only person who knows how to use it"
+    },
+    {
+     "id": "overlap",
+     "label": "Overlaps with another platform"
+    },
+    {
+     "id": "none",
+     "label": "No significant challenges"
+    },
+    {
+     "id": "other",
+     "label": "Other"
+    }
+   ]
+  }
+ },
+ "connection_types": [
+  {
+   "id": "auto",
+   "label": "It happens automatically.",
+   "short": "Automatic",
+   "style": "solid"
+  },
+  {
+   "id": "manual",
+   "label": "Someone manually transfers the information.",
+   "short": "Manual",
+   "style": "dashed"
+  },
+  {
+   "id": "partial",
+   "label": "Some transfers automatically, but more manual work is needed.",
+   "short": "Partly automated",
+   "style": "mixed"
+  },
+  {
+   "id": "none",
+   "label": "The information does not transfer.",
+   "short": "Missing",
+   "style": "broken"
+  },
+  {
+   "id": "unknown",
+   "label": "I don’t know.",
+   "short": "Unknown",
+   "style": "dotted"
+  },
+  {
+   "id": "not_needed",
+   "label": "These technologies don’t need to connect.",
+   "short": "Not needed",
+   "style": "hidden"
+  }
+ ],
+ "frequencies": [
+  {
+   "id": "daily",
+   "label": "Daily",
+   "per_week": 5
+  },
+  {
+   "id": "weekly",
+   "label": "Weekly",
+   "per_week": 1
+  },
+  {
+   "id": "monthly",
+   "label": "Monthly",
+   "per_week": 0.23
+  },
+  {
+   "id": "per_event",
+   "label": "Each time it happens",
+   "per_week": null
+  },
+  {
+   "id": "rarely",
+   "label": "Rarely",
+   "per_week": 0.05
+  }
+ ],
+ "flows": [
+  {
+   "id": "pay_acct",
+   "from": "payments",
+   "to": "accounting",
+   "info": "Payment records",
+   "q": "When a customer pays through {a}, how does that payment get into {b}?",
+   "weight": 5
+  },
+  {
+   "id": "shop_acct",
+   "from": "ecommerce",
+   "to": "accounting",
+   "info": "Sales and orders",
+   "q": "When an order comes in through {a}, how do the sales figures get into {b}?",
+   "weight": 5
+  },
+  {
+   "id": "pos_acct",
+   "from": "pos",
+   "to": "accounting",
+   "info": "Daily sales",
+   "q": "How do the sales you take in {a} get into {b}?",
+   "weight": 5
+  },
+  {
+   "id": "crm_acct",
+   "from": "crm",
+   "to": "accounting",
+   "info": "New customer and billing details",
+   "q": "When you win a new customer in {a}, how do their billing details get into {b}?",
+   "weight": 4
+  },
+  {
+   "id": "crm_pm",
+   "from": "crm",
+   "to": "pm",
+   "info": "New client or project details",
+   "q": "When a deal closes in {a}, how does the work get set up in {b}?",
+   "weight": 4
+  },
+  {
+   "id": "form_crm",
+   "from": "forms",
+   "to": "crm",
+   "info": "Leads and form submissions",
+   "q": "When someone fills in a form on {a}, how does that lead get into {b}?",
+   "weight": 4
+  },
+  {
+   "id": "web_crm",
+   "from": "website",
+   "to": "crm",
+   "info": "Leads and enquiries",
+   "q": "When someone enquires through {a}, how does that lead get into {b}?",
+   "weight": 4
+  },
+  {
+   "id": "sched_crm",
+   "from": "scheduling",
+   "to": "crm",
+   "info": "Booked appointments and contact details",
+   "q": "When someone books through {a}, how does that booking reach {b}?",
+   "weight": 3
+  },
+  {
+   "id": "crm_email",
+   "from": "crm",
+   "to": "email_marketing",
+   "info": "Contacts and lists",
+   "q": "How do new contacts in {a} get onto your lists in {b}?",
+   "weight": 3
+  },
+  {
+   "id": "shop_email",
+   "from": "ecommerce",
+   "to": "email_marketing",
+   "info": "Customer and purchase data",
+   "q": "When someone buys through {a}, how does that customer reach {b}?",
+   "weight": 3
+  },
+  {
+   "id": "payroll_acct",
+   "from": "payroll",
+   "to": "accounting",
+   "info": "Payroll costs",
+   "q": "After you run payroll in {a}, how do those costs get into {b}?",
+   "weight": 4
+  },
+  {
+   "id": "exp_acct",
+   "from": "expenses",
+   "to": "accounting",
+   "info": "Expenses and receipts",
+   "q": "How do expenses and receipts from {a} get into {b}?",
+   "weight": 4
+  },
+  {
+   "id": "bill_acct",
+   "from": "bill_pay",
+   "to": "accounting",
+   "info": "Bills and vendor payments",
+   "q": "When you pay a bill in {a}, how does it get recorded in {b}?",
+   "weight": 4
+  },
+  {
+   "id": "bank_acct",
+   "from": "banking",
+   "to": "accounting",
+   "info": "Bank transactions",
+   "q": "How do transactions from {a} get into {b}?",
+   "weight": 4
+  },
+  {
+   "id": "hr_payroll",
+   "from": "hr",
+   "to": "payroll",
+   "info": "Employee records and changes",
+   "q": "When someone joins or changes role in {a}, how does that reach {b}?",
+   "weight": 3
+  },
+  {
+   "id": "pm_chat",
+   "from": "pm",
+   "to": "chat",
+   "info": "Task updates and notifications",
+   "q": "When work moves forward in {a}, how does the team hear about it in {b}?",
+   "weight": 2
+  },
+  {
+   "id": "sched_video",
+   "from": "scheduling",
+   "to": "video",
+   "info": "Meeting links",
+   "q": "When a call is booked in {a}, how is the {b} meeting link created?",
+   "weight": 2
+  },
+  {
+   "id": "pm_storage",
+   "from": "pm",
+   "to": "storage",
+   "info": "Project files",
+   "q": "How do the files for work in {a} get stored in {b}?",
+   "weight": 2
+  },
+  {
+   "id": "crm_storage",
+   "from": "crm",
+   "to": "storage",
+   "info": "Client files and contracts",
+   "q": "Where do signed contracts and client files from {a} end up in {b}?",
+   "weight": 2
+  },
+  {
+   "id": "sales_fin",
+   "from": "cat_sales",
+   "to": "cat_finance",
+   "info": "Customer and sales information",
+   "q": "When you make a sale in {a}, how does that information get into {b}?",
+   "weight": 3
+  },
+  {
+   "id": "sales_ops",
+   "from": "cat_sales",
+   "to": "cat_ops",
+   "info": "New work to deliver",
+   "q": "When you win new work in {a}, how does it get set up in {b}?",
+   "weight": 3
+  },
+  {
+   "id": "people_fin",
+   "from": "cat_people",
+   "to": "cat_finance",
+   "info": "Pay and staff costs",
+   "q": "How do staff costs from {a} get into {b}?",
+   "weight": 3
+  }
+ ],
+ "shared_function_flow": {
+  "info": "Shared work information",
+  "q": "Both {a} and {b} support {fn}. Does information need to move between them, and if so how does it get there?",
+  "weight": 1
+ },
+ "max_questions": 12,
+ "overlap_groups": [
+  {
+   "tags": [
+    "accounting"
+   ],
+   "label": "accounting"
+  },
+  {
+   "tags": [
+    "pm"
+   ],
+   "label": "project management"
+  },
+  {
+   "tags": [
+    "chat"
+   ],
+   "label": "team messaging"
+  },
+  {
+   "tags": [
+    "video"
+   ],
+   "label": "video meetings"
+  },
+  {
+   "tags": [
+    "storage"
+   ],
+   "label": "file storage"
+  },
+  {
+   "tags": [
+    "email_marketing"
+   ],
+   "label": "email marketing"
+  },
+  {
+   "tags": [
+    "crm"
+   ],
+   "label": "customer records"
+  },
+  {
+   "tags": [
+    "passwords"
+   ],
+   "label": "password management"
+  },
+  {
+   "tags": [
+    "website"
+   ],
+   "label": "website"
+  },
+  {
+   "tags": [
+    "payroll"
+   ],
+   "label": "payroll"
+  },
+  {
+   "tags": [
+    "ai"
+   ],
+   "label": "AI assistants",
+   "soft": true
+  }
+ ],
+ "day8_areas": {
+  "revenue": [
+   "sales"
+  ],
+  "customer": [
+   "sales",
+   "ops"
+  ],
+  "delivery": [
+   "ops"
+  ],
+  "inventory": [
+   "ops"
+  ],
+  "finance": [
+   "finance"
+  ],
+  "people": [
+   "people",
+   "knowledge"
+  ],
+  "comms": [
+   "comms",
+   "knowledge"
+  ],
+  "governance": [
+   "security",
+   "knowledge"
+  ]
+ },
+ "function_categories": {
+  "sales": [
+   "sales"
+  ],
+  "marketing": [
+   "sales"
+  ],
+  "delivery": [
+   "ops"
+  ],
+  "finance": [
+   "finance"
+  ],
+  "operations": [
+   "ops"
+  ],
+  "customer_experience": [
+   "sales",
+   "comms"
+  ],
+  "people": [
+   "people"
+  ],
+  "technology": [
+   "security",
+   "ai"
+  ],
+  "administration": [
+   "ops",
+   "knowledge"
+  ],
+  "legal": [
+   "knowledge",
+   "security"
+  ],
+  "leadership": [
+   "comms",
+   "knowledge"
+  ]
+ },
+ "functions_fallback": [
+  {
+   "id": "leadership",
+   "name": "Leadership & Strategy"
+  },
+  {
+   "id": "sales",
+   "name": "Sales"
+  },
+  {
+   "id": "marketing",
+   "name": "Marketing"
+  },
+  {
+   "id": "delivery",
+   "name": "Client or Product Delivery"
+  },
+  {
+   "id": "finance",
+   "name": "Finance"
+  },
+  {
+   "id": "operations",
+   "name": "Operations"
+  },
+  {
+   "id": "customer_experience",
+   "name": "Customer Experience"
+  },
+  {
+   "id": "people",
+   "name": "People & Human Resources"
+  },
+  {
+   "id": "technology",
+   "name": "Technology"
+  },
+  {
+   "id": "administration",
+   "name": "Administration"
+  },
+  {
+   "id": "legal",
+   "name": "Legal & Compliance"
+  }
+ ],
+ "action_types": [
+  {
+   "id": "retain",
+   "label": "Retain",
+   "help": "Keep the technology as it is."
+  },
+  {
+   "id": "optimize",
+   "label": "Optimize",
+   "help": "Improve utilization of existing capabilities."
+  },
+  {
+   "id": "integrate",
+   "label": "Integrate",
+   "help": "Investigate or implement a relevant connection."
+  },
+  {
+   "id": "consolidate",
+   "label": "Consolidate",
+   "help": "Evaluate overlapping platforms."
+  },
+  {
+   "id": "delegate",
+   "label": "Delegate",
+   "help": "Assign appropriate technology ownership."
+  },
+  {
+   "id": "replace",
+   "label": "Replace",
+   "help": "Evaluate a better-fit alternative."
+  },
+  {
+   "id": "introduce",
+   "label": "Introduce",
+   "help": "Add a missing capability."
+  },
+  {
+   "id": "retire",
+   "label": "Retire",
+   "help": "Evaluate removing unnecessary technology."
+  },
+  {
+   "id": "document",
+   "label": "Document",
+   "help": "Establish a process or standard before changing technology."
+  },
+  {
+   "id": "investigate",
+   "label": "Investigate",
+   "help": "Resolve an important unknown."
+  }
+ ],
+ "horizons": [
+  {
+   "id": "now",
+   "label": "Now",
+   "when": "Next 7 days",
+   "help": "Low-complexity improvements, ownership clarification, and investigation of existing capabilities.",
+   "days": 7
+  },
+  {
+   "id": "next",
+   "label": "Next",
+   "when": "Within 30 days",
+   "help": "Process improvements, integration planning, access changes, and reducing recurring manual work.",
+   "days": 30
+  },
+  {
+   "id": "later",
+   "label": "Later",
+   "when": "Within 90 days",
+   "help": "Larger infrastructure improvements, technology consolidation, migrations, or significant automation initiatives.",
+   "days": 90
+  }
+ ],
+ "priorities": [
+  {
+   "id": "high",
+   "label": "High"
+  },
+  {
+   "id": "medium",
+   "label": "Medium"
+  },
+  {
+   "id": "low",
+   "label": "Low"
+  }
+ ],
+ "efforts": [
+  {
+   "id": "quick",
+   "label": "Quick win"
+  },
+  {
+   "id": "moderate",
+   "label": "Moderate effort"
+  },
+  {
+   "id": "major",
+   "label": "Major project"
+  }
+ ],
+ "action": {
+  "title": "What is one technology improvement you can begin implementing now?",
+  "help": "Pick an accepted recommendation or write your own. This becomes your Day 9 Small doable action."
+ },
+ "completion": {
+  "title": "Your Technology Ecosystem Is Mapped.",
+  "body": [
+   "You’ve taken an important step toward building a business that operates through intentional infrastructure rather than constant human intervention.",
+   "You now have a clearer understanding of the technology supporting your business, where your systems connect, where manual work exists, and what you can improve without necessarily spending more money."
+  ]
+ },
+ "limits": {
+  "techs": 60,
+  "categories": 20,
+  "name": 60,
+  "text": 300,
+  "conns": 120,
+  "recs": 40,
+  "purposes": 12
+ },
+ "disclaimer": "Built from your answers and your Business Profile. It doesn’t connect to your accounts, and it can’t confirm what a product can do. Anything marked “investigate” is worth checking with the vendor or your own account settings before you act.",
+ "currency": "USD",
+ "suites": {
+  "google_workspace": [
+   "google_drive",
+   "google_meet"
+  ],
+  "microsoft_365": [
+   "sharepoint",
+   "microsoft_teams",
+   "copilot"
+  ]
+ }
+}
