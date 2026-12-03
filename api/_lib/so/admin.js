@@ -316,7 +316,7 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
   const status = b.status === undefined ? d.status : H.oneOf(b.status, ['draft', 'published'], 'Status');
   if (status === 'published') {
     if (isSample) throw new HttpError(400, 'not_final', 'Mark this day’s content as reviewed and final before publishing it to members.');
-    if (!v.reflection_prompt || !(v.action_title || v.action_body || v.tool_id)) throw new HttpError(400, 'incomplete', 'A published day needs a reflection question and a practical action.');
+    if (!v.reflection_prompt || !(v.action_title || v.action_body || v.tool_id)) throw new HttpError(400, 'incomplete', 'A published day needs a reflection question and a small doable action.');
   }
   // A changed question gets a new version; existing journal entries keep the original.
   const promptChanged = (v.reflection_prompt || '') !== (d.reflection_prompt || '');

@@ -261,8 +261,7 @@ ${ta('preview_summary', 'Preview summary (shown on the calendar before the day u
 <label class="check"><input type="checkbox" id="preview_published"${d.preview_published ? ' checked' : ''}><span>Approve title and preview summary for locked-day previews</span></label>
 ${ta('content', 'Guidance (optional; blank lines separate paragraphs, lines starting with “- ” become a list)', d.content, 5)}
 ${ta('reflection_prompt', 'Reflection question', d.reflection_prompt, 2, `Version ${d.prompt_version}. Editing creates a new version; members who already answered keep the question they saw.`)}
-<div class="field"><label for="action_title">Action heading</label><input id="action_title" type="text" value="${esc(d.action_title || '')}"></div>
-${ta('action_body', 'Practical action', d.action_body, 4)}
+${ta('action_body', 'Small doable action', d.action_body, 4)}
 <div class="field"><label for="tool_id">Interactive tool (from the Omi Toolkit)</label><select id="tool_id"><option value="">None</option>
 ${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
 <p class="help">Shows a Get started card in this day’s Small Doable Actions. Each member’s answers save to their account, and you can read them on their member card.</p></div>
@@ -286,7 +285,7 @@ ${d.unlock_at ? `<p class="help">Day ${d.day_number}’s date: <strong>${esc(dt(
       try {
         await api('PUT', `admin/days/${n}`, {
           title: val(f, '#title'), purpose: val(f, '#purpose'), preview_summary: val(f, '#preview_summary'), content: val(f, '#content'),
-          reflection_prompt: val(f, '#reflection_prompt'), action_title: val(f, '#action_title'), action_body: val(f, '#action_body'),
+          reflection_prompt: val(f, '#reflection_prompt'), action_title: '', action_body: val(f, '#action_body'),
           tool_id: val(f, '#tool_id') || null, preview_published: q('#preview_published').checked, is_sample: !q('#final').checked, status: val(f, '#status'), links,
         });
         flash(q('#dmsg'), 'Saved.');

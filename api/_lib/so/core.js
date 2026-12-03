@@ -258,7 +258,7 @@ function dayReadiness(day, links, resourcesById) {
   if (day.status !== 'published') issues.push('Not published');
   if (day.is_sample) issues.push('Still provisional sample content');
   if (!day.reflection_prompt) issues.push('No reflection question');
-  if (!day.action_body && !day.action_title && !day.tool_id) issues.push('No practical action');
+  if (!day.action_body && !day.action_title && !day.tool_id) issues.push('No small doable action');
   if (!day.preview_published) issues.push('Preview not approved');
   const practice = links.find(l => l.role === 'practice');
   if (!practice) issues.push('No guided practice linked');
