@@ -1,5 +1,5 @@
 'use strict';
-// Interactive toolkit tools (the Operations Audit, the Business Function Map) on cohort days.
+// Interactive toolkit tools (the Operations Audit, the Business Function Map, …) on cohort days.
 // The day is the assignment: each member gets one saved response per day's
 // tool, which resumes from Today, the calendar or the Library. The server
 // re-checks every answer and calculates results from the saved option IDs
@@ -413,7 +413,13 @@ async function dayToolCard(sql, cohort, day, userId) {
   const row = !userId ? null : cohortScoped(tool)
     ? (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohort.id} and tool_id = ${storageId(tool)} order by updated_at desc limit 1`)[0] || null
     : (await sql`select * from so_tool_assignments where user_id = ${userId} and cohort_id = ${cohort.id} and day_id = ${day.id} and tool_id = ${tool.id}`)[0] || null;
-  return cardOut(row, tool, defFor(tool, row ? row.tool_version : tool.current_version));
+  const def = defFor(tool, row ? row.tool_version : tool.current_version);
+  const card = cardOut(row, tool, def);
+  // A tool can also teach on the day page itself, under the guidance (Day 8's Systems Explorer).
+  // It shows the same taxonomy as the tool, from the current definition; nothing is saved.
+  const embed = tool.manifest && tool.manifest.embed;
+  if (embed && tool.engine.explorerData) card.embed = { kind: embed, data: tool.engine.explorerData(toolkit.definition(tool.id)) };
+  return card;
 }
 
 // ------------------------------------------------------------------- admin

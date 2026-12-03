@@ -4,6 +4,7 @@ module.exports = {
   "architecture-blueprint": { manifest: require('./architecture-blueprint/tool.json'), engine: require('./architecture-blueprint/engine.js'), versions: { "1": require('./architecture-blueprint/definition.v1.json') } },
   "business-function-map": { manifest: require('./business-function-map/tool.json'), engine: require('./business-function-map/engine.js'), versions: { "1": require('./business-function-map/definition.v1.json') } },
   "leadership-standards": { manifest: require('./leadership-standards/tool.json'), engine: require('./leadership-standards/engine.js'), versions: { "1": require('./leadership-standards/definition.v1.json') } },
+  "operational-systems-audit": { manifest: require('./operational-systems-audit/tool.json'), engine: require('./operational-systems-audit/engine.js'), versions: { "1": require('./operational-systems-audit/definition.v1.json') } },
   "operations-audit": { manifest: require('./operations-audit/tool.json'), engine: require('./operations-audit/engine.js'), versions: { "1": require('./operations-audit/definition.v1.json') } },
   "role-architect": { manifest: require('./role-architect/tool.json'), engine: require('./role-architect/engine.js'), versions: { "1": require('./role-architect/definition.v1.json') } },
   "working-standards": { manifest: require('./working-standards/tool.json'), engine: require('./working-standards/engine.js'), versions: { "1": require('./working-standards/definition.v1.json') } },

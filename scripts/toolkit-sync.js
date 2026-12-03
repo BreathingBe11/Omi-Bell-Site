@@ -3,7 +3,8 @@
 // Copies tools from the Omi Toolkit library (the master copy) into this site.
 //   node scripts/toolkit-sync.js [path-to-omi-toolkit] [tool-id ...]
 // Server files (definitions + engine) go to api/_lib/toolkit/<tool>/; browser
-// files (engine, player, styles) go to smoothoperators/assets/toolkit/<tool>/.
+// files (engine, player, styles) go to smoothoperators/assets/toolkit/<tool>/, and the
+// shared components (components/*.js, *.css) to smoothoperators/assets/toolkit/_components/.
 // Definitions are only sent to signed-in members through the API.
 const fs = require('fs');
 const path = require('path');
@@ -33,6 +34,13 @@ for (const id of fs.readdirSync(toolsDir)) {
   fs.copyFileSync(path.join(dir, manifest.files.engine), path.join(server, 'engine.js'));
   for (const key of ['engine', 'player', 'styles']) fs.copyFileSync(path.join(dir, manifest.files[key]), path.join(browser, path.basename(manifest.files[key])));
   synced.push({ id, current_version: manifest.current_version });
+}
+// Shared browser components (expandable tiles, sorting board) that tools build on.
+const compDir = path.join(src, 'components');
+if (fs.existsSync(compDir)) {
+  const dest = path.join(ROOT, 'smoothoperators/assets/toolkit/_components');
+  fs.mkdirSync(dest, { recursive: true });
+  for (const f of fs.readdirSync(compDir)) if (/\.(js|css)$/.test(f)) fs.copyFileSync(path.join(compDir, f), path.join(dest, f));
 }
 const sourcePath = path.join(ROOT, 'api/_lib/toolkit/SOURCE.json');
 const prev = fs.existsSync(sourcePath) ? JSON.parse(fs.readFileSync(sourcePath, 'utf8')) : { tools: {} };
