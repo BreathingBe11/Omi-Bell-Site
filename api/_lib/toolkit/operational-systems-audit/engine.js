@@ -449,7 +449,7 @@ Write: "headline" (one sentence, under 20 words), "summary" (3–5 sentences con
   function validateSubmit(def, answers) {
     const a = normalize(def, answers);
     const m = [];
-    if (!a.systems.length) m.push({ id: 'inventory', label: 'Add at least one system to your inventory.' });
+    if (!a.systems.length) m.push({ id: 'inventory', label: 'Add at least one system to your systems inventory.' });
     const unsorted = a.systems.filter(s => !a.status[s.id]);
     if (unsorted.length) m.push({ id: 'sort', label: `Sort ${plural(unsorted.length, 'more system')}.` });
     const toAssess = a.systems.filter(s => a.status[s.id] && a.status[s.id] !== 'future');
