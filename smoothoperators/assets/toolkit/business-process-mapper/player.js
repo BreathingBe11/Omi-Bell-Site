@@ -226,9 +226,12 @@ ${acts.length ? `<g class="bpm-acts" transform="translate(0,${H + 4})">${acts.ma
       box.hidden = false; box.innerHTML = `<p>${list.map(m => esc(m.label)).join(' ')}</p>`; box.focus();
     }
     function rerender() {
-      const k = document.activeElement && el.contains(document.activeElement) && document.activeElement.getAttribute('data-k');
+      const ae = document.activeElement;
+      const k = ae && el.contains(ae) && ae.getAttribute('data-k');
+      // Keep the caret where it was in a text box, so typing continues normally after a redraw.
+      let caret = null; try { if (k && typeof ae.selectionStart === 'number') caret = [ae.selectionStart, ae.selectionEnd]; } catch { /* not a text field */ }
       const y = root.scrollY; render(); if (root.scrollTo && typeof y === 'number') root.scrollTo(0, y);
-      if (k) { const n = el.querySelector(`[data-k="${CSS.escape(k)}"]`); if (n) n.focus({ preventScroll: true }); }
+      if (k) { const n = el.querySelector(`[data-k="${CSS.escape(k)}"]`); if (n) { n.focus({ preventScroll: true }); if (caret) { try { n.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } } } }
     }
 
     // ------------------------------------------------------------ library
