@@ -1,0 +1,945 @@
+{
+  "id": "business-process-mapper",
+  "version": 1,
+  "title": "Business Process Mapper",
+  "output_title": "Process Improvement Plan",
+  "curriculum": {
+    "week": 2,
+    "day": 10,
+    "daily_title": "Design the Flow of Work",
+    "theme": "Systems",
+    "deliverable": "Business Systems Plan",
+    "minutes": "30–45",
+    "purpose": "Analyze and improve recurring business processes to increase operational efficiency, better serve customers and create capacity for revenue growth.",
+    "small_doable_action": "Map one recurring business process, design its improved future state and commit to implementing one meaningful improvement."
+  },
+  "library": {
+    "title": "Better processes. Better business.",
+    "body": [
+      "Your business is a collection of interconnected processes. When those processes are intentionally designed, your business can serve more customers, operate more consistently and grow without requiring more of your personal time.",
+      "Start by understanding how your work moves today. Then design how it should move tomorrow."
+    ],
+    "cta": "Create a Process",
+    "empty": "No processes yet. Start with one that happens often and matters to your customers or your cash flow."
+  },
+  "stages": [
+    {
+      "id": "define",
+      "label": "Define the Process",
+      "short": "Define",
+      "lead": "Choose one recurring process. Start from a suggestion based on your business, or name your own.",
+      "cta": "Map the Current State"
+    },
+    {
+      "id": "current",
+      "label": "Map the Current State",
+      "short": "Current State",
+      "title": "Acknowledge what exists.",
+      "lead": "Before improving a process, you need to understand how it actually works. Map the reality of your business today, not the version you wish existed.",
+      "cta": "Analyze the Process"
+    },
+    {
+      "id": "analyze",
+      "label": "Analyze the Process",
+      "short": "Analyze",
+      "lead": "Here’s what the shape of your process may mean for your customers, your capacity and your time. Observed facts are kept apart from what they could mean.",
+      "cta": "Design the Future State"
+    },
+    {
+      "id": "future",
+      "label": "Design the Future State",
+      "short": "Future State",
+      "title": "Design what works better.",
+      "lead": "Now that you understand how work moves through your business, it’s time to decide how it should move. What can you keep, eliminate, delegate, automate, simplify or combine to better serve your customers, increase capacity and support revenue growth?",
+      "cta": "Commit to Improvement"
+    },
+    {
+      "id": "commit",
+      "label": "Commit to Improvement",
+      "short": "Commit",
+      "lead": "You don’t have to change everything at once. Choose one meaningful improvement to implement first.",
+      "cta": "Save My Commitment"
+    }
+  ],
+  "node_types": [
+    {
+      "id": "start",
+      "label": "Start",
+      "glyph": "▶",
+      "help": "What triggers the process"
+    },
+    {
+      "id": "action",
+      "label": "Action",
+      "glyph": "●",
+      "help": "Work being performed"
+    },
+    {
+      "id": "decision",
+      "label": "Decision",
+      "glyph": "◆",
+      "help": "A choice with two or more paths"
+    },
+    {
+      "id": "approval",
+      "label": "Approval",
+      "glyph": "✔",
+      "help": "Someone must authorize before work continues"
+    },
+    {
+      "id": "handoff",
+      "label": "Handoff",
+      "glyph": "⇄",
+      "help": "Work or information moves to someone else"
+    },
+    {
+      "id": "automation",
+      "label": "Automation",
+      "glyph": "⚙",
+      "help": "A system does this without a person"
+    },
+    {
+      "id": "quality",
+      "label": "Quality check",
+      "glyph": "✓",
+      "help": "Checks that a standard is met"
+    },
+    {
+      "id": "waiting",
+      "label": "Waiting period",
+      "glyph": "⧗",
+      "help": "A delay or dependency"
+    },
+    {
+      "id": "end",
+      "label": "End",
+      "glyph": "■",
+      "help": "The completed outcome"
+    }
+  ],
+  "actions": [
+    {
+      "id": "keep",
+      "label": "Keep",
+      "icon": "keep",
+      "definition": "Retain an activity that creates value or provides necessary control",
+      "question": "Is this step already serving the business well?"
+    },
+    {
+      "id": "eliminate",
+      "label": "Eliminate",
+      "icon": "eliminate",
+      "definition": "Remove an unnecessary or redundant activity",
+      "question": "What would happen if we stopped doing this?"
+    },
+    {
+      "id": "delegate",
+      "label": "Delegate",
+      "icon": "delegate",
+      "definition": "Transfer responsibility to an appropriately equipped person or role",
+      "question": "Does this really require me?"
+    },
+    {
+      "id": "automate",
+      "label": "Automate",
+      "icon": "automate",
+      "definition": "Use technology to execute predictable, repeatable work",
+      "question": "Does a human need to perform this every time?"
+    },
+    {
+      "id": "simplify",
+      "label": "Simplify",
+      "icon": "simplify",
+      "definition": "Reduce the complexity, effort or friction involved in an activity",
+      "question": "How could this be easier without compromising quality?"
+    },
+    {
+      "id": "combine",
+      "label": "Combine",
+      "icon": "combine",
+      "definition": "Consolidate related activities to reduce duplication or unnecessary handoffs",
+      "question": "Could these activities happen together?"
+    }
+  ],
+  "automation_stages": [
+    {
+      "id": "opportunity",
+      "label": "Automation opportunity (not yet checked)"
+    },
+    {
+      "id": "verified",
+      "label": "Integration verified (it can be done with our tools)"
+    },
+    {
+      "id": "implemented",
+      "label": "Automation implemented and tested"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "revenue",
+      "label": "Revenue growth"
+    },
+    {
+      "id": "customer",
+      "label": "Customer experience"
+    },
+    {
+      "id": "cost",
+      "label": "Cost reduction"
+    },
+    {
+      "id": "quality",
+      "label": "Quality improvement"
+    },
+    {
+      "id": "capacity",
+      "label": "Capacity building"
+    },
+    {
+      "id": "risk",
+      "label": "Risk reduction"
+    },
+    {
+      "id": "consistency",
+      "label": "Operational consistency"
+    }
+  ],
+  "frequencies": [
+    {
+      "id": "daily",
+      "label": "Several times a day",
+      "per_month": 60
+    },
+    {
+      "id": "day",
+      "label": "Daily",
+      "per_month": 22
+    },
+    {
+      "id": "weekly",
+      "label": "Weekly",
+      "per_month": 4
+    },
+    {
+      "id": "biweekly",
+      "label": "Every two weeks",
+      "per_month": 2
+    },
+    {
+      "id": "monthly",
+      "label": "Monthly",
+      "per_month": 1
+    },
+    {
+      "id": "per_event",
+      "label": "Whenever it’s triggered",
+      "per_month": null
+    },
+    {
+      "id": "rarely",
+      "label": "A few times a year",
+      "per_month": 0.25
+    }
+  ],
+  "customers": [
+    {
+      "id": "external",
+      "label": "An external customer or client"
+    },
+    {
+      "id": "internal",
+      "label": "Someone inside the business"
+    }
+  ],
+  "groups": [
+    {
+      "id": "customer",
+      "label": "Customer experience"
+    },
+    {
+      "id": "revenue",
+      "label": "Revenue and capacity"
+    },
+    {
+      "id": "efficiency",
+      "label": "Operational efficiency"
+    },
+    {
+      "id": "leadership",
+      "label": "Leadership dependency"
+    },
+    {
+      "id": "quality",
+      "label": "Quality and risk"
+    }
+  ],
+  "principles": {
+    "lean": "Lean management",
+    "bpm": "Business process management",
+    "toc": "Theory of constraints",
+    "ecrs": "ECRS (eliminate, combine, rearrange, simplify)",
+    "ci": "Continuous improvement",
+    "customer": "Customer value"
+  },
+  "success_measures": [
+    {
+      "id": "turnaround",
+      "label": "Faster turnaround time"
+    },
+    {
+      "id": "waiting",
+      "label": "Reduced waiting time"
+    },
+    {
+      "id": "capacity",
+      "label": "Increased customer capacity"
+    },
+    {
+      "id": "conversion",
+      "label": "Improved conversion"
+    },
+    {
+      "id": "errors",
+      "label": "Reduced errors"
+    },
+    {
+      "id": "satisfaction",
+      "label": "Improved customer satisfaction"
+    },
+    {
+      "id": "owner",
+      "label": "Reduced business owner involvement"
+    },
+    {
+      "id": "cost",
+      "label": "Reduced operational costs"
+    },
+    {
+      "id": "on_time",
+      "label": "Increased on-time delivery"
+    },
+    {
+      "id": "other",
+      "label": "Something else"
+    }
+  ],
+  "lifecycle": [
+    {
+      "id": "draft",
+      "label": "Draft"
+    },
+    {
+      "id": "mapped",
+      "label": "Current state mapped"
+    },
+    {
+      "id": "analyzed",
+      "label": "Analyzed"
+    },
+    {
+      "id": "designed",
+      "label": "Future state designed"
+    },
+    {
+      "id": "planned",
+      "label": "Improvement planned"
+    },
+    {
+      "id": "in_progress",
+      "label": "Implementation in progress"
+    },
+    {
+      "id": "testing",
+      "label": "Testing"
+    },
+    {
+      "id": "implemented",
+      "label": "Implemented"
+    },
+    {
+      "id": "review",
+      "label": "Under review"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "yes",
+      "label": "Yes, it worked as intended"
+    },
+    {
+      "id": "partly",
+      "label": "Partly"
+    },
+    {
+      "id": "no",
+      "label": "Not yet"
+    }
+  ],
+  "control_words": [
+    "approve",
+    "approval",
+    "sign",
+    "signature",
+    "contract",
+    "legal",
+    "compliance",
+    "tax",
+    "payroll",
+    "audit",
+    "safety",
+    "security",
+    "password",
+    "access",
+    "verify",
+    "verification",
+    "review",
+    "check",
+    "inspect",
+    "quality",
+    "reconcile",
+    "consent",
+    "privacy",
+    "insurance",
+    "license",
+    "refund"
+  ],
+  "automate_words": [
+    "send",
+    "email",
+    "notify",
+    "notification",
+    "remind",
+    "reminder",
+    "copy",
+    "enter",
+    "re-enter",
+    "update",
+    "sync",
+    "schedule",
+    "book",
+    "invoice",
+    "receipt",
+    "confirm",
+    "confirmation",
+    "welcome",
+    "post",
+    "upload",
+    "download",
+    "export",
+    "import",
+    "log",
+    "record",
+    "create",
+    "file",
+    "tag",
+    "assign"
+  ],
+  "duplicate_words": [
+    "re-enter",
+    "reenter",
+    "copy",
+    "retype",
+    "double-check",
+    "duplicate",
+    "again",
+    "re-send",
+    "resend"
+  ],
+  "templates": [
+    {
+      "id": "lead_qualification",
+      "name": "Lead qualification",
+      "function": "sales",
+      "systems": [
+        "lead_generation"
+      ],
+      "trigger": "A new inquiry or lead comes in",
+      "outcome": "The lead is qualified or politely declined",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "New inquiry arrives"
+        ],
+        [
+          "action",
+          "Review the inquiry"
+        ],
+        [
+          "decision",
+          "Is it a good fit?"
+        ],
+        [
+          "action",
+          "Book a discovery call"
+        ],
+        [
+          "action",
+          "Send a polite decline"
+        ],
+        [
+          "end",
+          "Lead qualified or closed"
+        ]
+      ]
+    },
+    {
+      "id": "sales_conversion",
+      "name": "Sales conversion",
+      "function": "sales",
+      "systems": [
+        "sales_conversion"
+      ],
+      "trigger": "A qualified lead is ready for a sales conversation",
+      "outcome": "The client says yes and signs",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Discovery call booked"
+        ],
+        [
+          "action",
+          "Hold the discovery call"
+        ],
+        [
+          "action",
+          "Send a follow-up"
+        ],
+        [
+          "waiting",
+          "Wait for the client’s decision"
+        ],
+        [
+          "decision",
+          "Did they say yes?"
+        ],
+        [
+          "end",
+          "Client signs"
+        ]
+      ]
+    },
+    {
+      "id": "proposal_development",
+      "name": "Proposal development",
+      "function": "sales",
+      "systems": [
+        "proposals"
+      ],
+      "trigger": "A prospect asks for a proposal",
+      "outcome": "A proposal is sent on time",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Proposal requested"
+        ],
+        [
+          "action",
+          "Gather requirements"
+        ],
+        [
+          "action",
+          "Draft the proposal"
+        ],
+        [
+          "approval",
+          "Approve pricing"
+        ],
+        [
+          "action",
+          "Send the proposal"
+        ],
+        [
+          "end",
+          "Proposal sent"
+        ]
+      ]
+    },
+    {
+      "id": "client_onboarding",
+      "name": "Client onboarding",
+      "function": "customer_experience",
+      "systems": [
+        "client_onboarding"
+      ],
+      "trigger": "A client signs the agreement",
+      "outcome": "The client is set up and ready to start",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Client signs the agreement"
+        ],
+        [
+          "action",
+          "Send the welcome email"
+        ],
+        [
+          "action",
+          "Collect client information"
+        ],
+        [
+          "handoff",
+          "Set the client up in the project tool"
+        ],
+        [
+          "action",
+          "Hold the kickoff call"
+        ],
+        [
+          "end",
+          "Client is onboarded"
+        ]
+      ]
+    },
+    {
+      "id": "service_delivery",
+      "name": "Client service delivery",
+      "function": "delivery",
+      "systems": [
+        "project_management",
+        "order_fulfillment",
+        "program_delivery"
+      ],
+      "trigger": "A client project or order starts",
+      "outcome": "The work is delivered to the agreed standard",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Project starts"
+        ],
+        [
+          "action",
+          "Plan the work"
+        ],
+        [
+          "action",
+          "Do the work"
+        ],
+        [
+          "quality",
+          "Check against the standard"
+        ],
+        [
+          "action",
+          "Deliver to the client"
+        ],
+        [
+          "end",
+          "Work delivered"
+        ]
+      ]
+    },
+    {
+      "id": "customer_support",
+      "name": "Customer support",
+      "function": "customer_experience",
+      "systems": [
+        "customer_service",
+        "returns_and_refunds"
+      ],
+      "trigger": "A customer asks for help",
+      "outcome": "The customer’s issue is resolved",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Customer sends a request"
+        ],
+        [
+          "action",
+          "Acknowledge the request"
+        ],
+        [
+          "decision",
+          "Can it be solved right away?"
+        ],
+        [
+          "action",
+          "Resolve the issue"
+        ],
+        [
+          "handoff",
+          "Escalate to the right person"
+        ],
+        [
+          "end",
+          "Issue resolved"
+        ]
+      ]
+    },
+    {
+      "id": "content_creation",
+      "name": "Content creation",
+      "function": "marketing",
+      "systems": [
+        "marketing"
+      ],
+      "trigger": "Content is due on the calendar",
+      "outcome": "Content is published on schedule",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Content is due"
+        ],
+        [
+          "action",
+          "Draft the content"
+        ],
+        [
+          "approval",
+          "Review and approve"
+        ],
+        [
+          "action",
+          "Publish"
+        ],
+        [
+          "end",
+          "Content live"
+        ]
+      ]
+    },
+    {
+      "id": "invoice_processing",
+      "name": "Invoice processing",
+      "function": "finance",
+      "systems": [
+        "invoicing",
+        "collections"
+      ],
+      "trigger": "Work is completed or a billing date arrives",
+      "outcome": "The invoice is sent and paid",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Billing date arrives"
+        ],
+        [
+          "action",
+          "Create the invoice"
+        ],
+        [
+          "action",
+          "Send the invoice"
+        ],
+        [
+          "waiting",
+          "Wait for payment"
+        ],
+        [
+          "action",
+          "Record the payment"
+        ],
+        [
+          "end",
+          "Invoice paid"
+        ]
+      ]
+    },
+    {
+      "id": "expense_approval",
+      "name": "Expense approval",
+      "function": "finance",
+      "systems": [
+        "expense_management"
+      ],
+      "trigger": "Someone needs to spend money",
+      "outcome": "The expense is approved or declined and recorded",
+      "customer": "internal",
+      "steps": [
+        [
+          "start",
+          "Expense request"
+        ],
+        [
+          "approval",
+          "Approve the expense"
+        ],
+        [
+          "action",
+          "Make the purchase"
+        ],
+        [
+          "action",
+          "Record the receipt"
+        ],
+        [
+          "end",
+          "Expense recorded"
+        ]
+      ]
+    },
+    {
+      "id": "employee_onboarding",
+      "name": "Employee onboarding",
+      "function": "people",
+      "systems": [
+        "onboarding",
+        "hiring"
+      ],
+      "trigger": "A new hire accepts the offer",
+      "outcome": "The new team member is ready to work",
+      "customer": "internal",
+      "steps": [
+        [
+          "start",
+          "Offer accepted"
+        ],
+        [
+          "action",
+          "Send paperwork"
+        ],
+        [
+          "action",
+          "Set up accounts and access"
+        ],
+        [
+          "action",
+          "First-day orientation"
+        ],
+        [
+          "action",
+          "Training"
+        ],
+        [
+          "end",
+          "Team member ready"
+        ]
+      ]
+    },
+    {
+      "id": "contractor_management",
+      "name": "Contractor management",
+      "function": "people",
+      "systems": [
+        "contractor_management"
+      ],
+      "trigger": "You need outside help for a project",
+      "outcome": "The contractor delivers and is paid",
+      "customer": "internal",
+      "steps": [
+        [
+          "start",
+          "Need for a contractor"
+        ],
+        [
+          "action",
+          "Agree scope and rate"
+        ],
+        [
+          "action",
+          "Brief the contractor"
+        ],
+        [
+          "quality",
+          "Review the work"
+        ],
+        [
+          "action",
+          "Pay the contractor"
+        ],
+        [
+          "end",
+          "Work complete"
+        ]
+      ]
+    },
+    {
+      "id": "inventory_management",
+      "name": "Inventory management",
+      "function": "operations",
+      "systems": [
+        "inventory_management",
+        "purchasing"
+      ],
+      "trigger": "Stock runs low or a count is due",
+      "outcome": "Stock is counted and reordered on time",
+      "customer": "internal",
+      "steps": [
+        [
+          "start",
+          "Stock count is due"
+        ],
+        [
+          "action",
+          "Count stock"
+        ],
+        [
+          "decision",
+          "Below reorder level?"
+        ],
+        [
+          "action",
+          "Place the order"
+        ],
+        [
+          "waiting",
+          "Wait for delivery"
+        ],
+        [
+          "end",
+          "Stock replenished"
+        ]
+      ]
+    },
+    {
+      "id": "quality_assurance",
+      "name": "Quality assurance",
+      "function": "delivery",
+      "systems": [
+        "quality_assurance"
+      ],
+      "trigger": "Work is ready for review",
+      "outcome": "Only work that meets the standard goes out",
+      "customer": "external",
+      "steps": [
+        [
+          "start",
+          "Work ready for review"
+        ],
+        [
+          "quality",
+          "Check against the checklist"
+        ],
+        [
+          "decision",
+          "Does it meet the standard?"
+        ],
+        [
+          "action",
+          "Fix and recheck"
+        ],
+        [
+          "end",
+          "Approved to deliver"
+        ]
+      ]
+    }
+  ],
+  "limits": {
+    "processes": 15,
+    "nodes": 40,
+    "edges": 80,
+    "versions": 6,
+    "text": 300,
+    "name": 80,
+    "recs": 200
+  },
+  "disclaimer": "Findings describe what your map suggests. They aren’t verified measurements, and no savings or revenue are estimated for you.",
+  "sop_note": "Day 11’s SOP Builder can start from this process. A draft from the future state is for a proposed process, not one in place yet.",
+  "completion": {
+    "title": "Your process has a better way forward.",
+    "body": [
+      "You’ve mapped how this work really moves today, seen what it means for your customers and your capacity, designed a better way, and chosen the first improvement to make.",
+      "Your process map and commitment are saved to your Business Profile for your Business Systems Plan and Week Three scorecards."
+    ]
+  },
+  "intro_note": "Your Business Profile is already here: your functions, roles, decision rights, standards, systems and technology. You won’t need to enter them again."
+}

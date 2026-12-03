@@ -190,7 +190,7 @@ function defFor(tool, version) {
 function answersFrom(req, tool) {
   const b = H.body(req);
   if (!b || typeof b.answers !== 'object' || b.answers === null || Array.isArray(b.answers)) throw new HttpError(400, 'invalid_input', 'Answers are required.');
-  const max = Math.min(300000, (tool && tool.manifest && tool.manifest.max_answers_chars) || 20000);
+  const max = Math.min(1000000, (tool && tool.manifest && tool.manifest.max_answers_chars) || 20000);
   if (JSON.stringify(b.answers).length > max) throw new HttpError(400, 'too_long', 'That’s more than this tool accepts.');
   return b.answers;
 }
