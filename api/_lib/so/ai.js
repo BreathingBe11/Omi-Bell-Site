@@ -12,7 +12,8 @@ let client = null;
 function available() { return !!process.env.ANTHROPIC_API_KEY; }
 
 // { system, prompt, schema } → parsed JSON object, or null on any failure.
-async function structured({ system, prompt, schema }) {
+// Longer jobs (a milestone narrative) pass their own max_tokens and timeout_ms.
+async function structured({ system, prompt, schema, max_tokens: maxTokens, timeout_ms: timeoutMs }) {
   if (!available()) return null;
   if (!client) {
     const C = Anthropic.default || Anthropic;
@@ -21,13 +22,13 @@ async function structured({ system, prompt, schema }) {
   try {
     const res = await client.beta.messages.create({
       model: MODEL,
-      max_tokens: 4000,
+      max_tokens: maxTokens || 4000,
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low', format: { type: 'json_schema', schema } },
       system,
       messages: [{ role: 'user', content: prompt }],
-    });
+    }, timeoutMs ? { timeout: timeoutMs } : undefined);
     if (res.stop_reason !== 'end_turn') return null; // refusal, max_tokens, etc.
     const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
     return JSON.parse(text);

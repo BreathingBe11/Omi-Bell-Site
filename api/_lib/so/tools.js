@@ -76,6 +76,8 @@ async function relatedFor(sql, a) {
         current: { decisions: la.q.decisions.current, delegation: la.q.delegation.current, pressure: la.q.pressure.current } };
     }
   }
+  // The whole Business Profile (Days 1–6), for milestones such as the Week One Blueprint.
+  if (uses.includes('business-profile')) out.profile = await require('./business-profile').businessProfile(sql, a.user.id, a.cohort.id);
   // Day 4 roles and Day 5 decision rights, from the member's saved Role Architect.
   if (uses.includes('role-architect')) {
     const ra = toolkit.get('role-architect');
@@ -137,7 +139,7 @@ function stateOut(row, tool) {
 function cardOut(row, tool, def) {
   const E = tool.engine;
   const status = row && E.moduleStatus ? E.moduleStatus(def, row.answers, moduleOf(tool)) : row ? row.status : 'not_started';
-  const base = { id: tool.id, title: tool.module === 'decisions' ? tool.title.replace(/ \(Role Architect\)$/, '') : def.title, summary: tool.summary || def.summary || '', status,
+  const base = { id: tool.id, kind: (tool.manifest && tool.manifest.kind) || 'tool', title: tool.module === 'decisions' ? tool.title.replace(/ \(Role Architect\)$/, '') : def.title, summary: tool.summary || def.summary || '', status,
     submitted_at: row ? row.submitted_at : null, editable: editable(tool) };
   if (E.moduleProgress && tool.module && tool.module !== (tool.manifest && tool.manifest.module)) {
     const p = E.moduleProgress(def, row ? row.answers : {}, tool.module);
@@ -209,7 +211,9 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
   const modules = a.tool.module ? [...new Set([a.tool.module, ...days.filter(d => d.tool_id && C.dayState(a.cohort, d, now) === 'available')
     .map(d => toolkit.get(d.tool_id)).filter(t => t && storageId(t) === storageId(a.tool) && t.module).map(t => t.module)])] : null;
   return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, day_action, editable: editable(a.tool),
-    module: a.tool.module || null, modules, title: a.tool.module === 'decisions' ? 'Decision Rights & RACI' : def.title,
+    module: a.tool.module || null, modules, title: a.tool.module === 'decisions' ? 'Decision Rights & RACI' : def.title, kind: (a.tool.manifest && a.tool.manifest.kind) || 'tool',
+    // Milestones link back to the earlier days' tools so members can edit at the source.
+    tool_days: a.tool.manifest && a.tool.manifest.kind === 'milestone' ? days.filter(d => d.tool_id && d.day_number < a.day.day_number && C.dayState(a.cohort, d, now) === 'available').map(d => d.day_number) : undefined,
     day_completion: (a.tool.manifest && a.tool.manifest.day_completion) || null, day_completed: !!(prog && prog.completed_at), state: stateOut(row, a.tool) };
 };
 
@@ -279,6 +283,20 @@ routes['POST day/:n/tool/submit'] = async ({ sql, req, now, params }) => {
       const out = (await tx`update so_tool_assignments set answers = ${tx.json(answers)}, submitted_at = coalesce(submitted_at, ${now}), status = 'completed',
                             results = ${tx.json(results)}, updated_at = now() where id = ${r.id} returning *`)[0];
       if (completesDay(a.tool)) await markDayComplete(tx, a);
+      // Milestone reflections are also kept in My Journal (one entry, updated on later saves).
+      if (a.tool.manifest && a.tool.manifest.journal_note && E.journalNote) {
+        const note = E.journalNote(def, answers);
+        if (note) {
+          const existing = note.id ? (await tx`select id from so_journal_notes where id = ${note.id} and user_id = ${a.user.id} and cohort_id = ${a.cohort.id}`)[0] : null;
+          let id = existing && existing.id;
+          if (id) await tx`update so_journal_notes set title = ${note.title}, body = ${note.body}, revision = revision + 1, updated_at = now() where id = ${id}`;
+          else id = (await tx`insert into so_journal_notes (user_id, cohort_id, title, body) values (${a.user.id}, ${a.cohort.id}, ${note.title}, ${note.body}) returning id`)[0].id;
+          if (!existing) {
+            const withId = Object.assign({}, answers, { reflection: Object.assign({}, answers.reflection, { journal_note_id: id }) });
+            return (await tx`update so_tool_assignments set answers = ${tx.json(withId)}, updated_at = now() where id = ${r.id} returning *`)[0];
+          }
+        }
+      }
       return out;
     }
     if (r.submitted_at) return r;
@@ -341,14 +359,16 @@ routes['POST day/:n/tool/synthesize'] = async ({ sql, req, now, params }) => {
   if (!E.synthesisPrompt) throw new HttpError(404, 'not_found', 'This tool doesn’t offer an AI summary.');
   if (!ai.available() || req.soPreview) throw new HttpError(409, 'ai_unavailable', 'AI summaries aren’t turned on.');
   const row = await loadRow(sql, a);
-  if (!row) throw new HttpError(400, 'invalid_input', 'Save your work first.');
-  const def = defFor(a.tool, row.tool_version);
+  const milestone = !!(a.tool.manifest && a.tool.manifest.kind === 'milestone');
+  if (!row && !milestone) throw new HttpError(400, 'invalid_input', 'Save your work first.');
+  const def = defFor(a.tool, row ? row.tool_version : a.tool.current_version);
   const related = await relatedFor(sql, a);
-  const prompt = E.synthesisPrompt(def, row.answers, related);
+  const saved = row ? row.answers : {};
+  const prompt = E.synthesisPrompt(def, saved, related);
   if (!prompt) throw new HttpError(400, 'invalid_input', 'There’s nothing to summarize yet.');
   try { await H.rateLimit(sql, `assist:${a.user.id}`, 60, 3600); } catch (e) { if (e.code === 'rate_limited') throw new HttpError(409, 'ai_unavailable', 'AI summaries are paused for a bit.'); throw e; }
   const reply = await ai.structured(prompt);
-  const out = reply && E.cleanSynthesis(def, row.answers, related, reply);
+  const out = reply && E.cleanSynthesis(def, saved, related, reply);
   if (!out) throw new HttpError(409, 'ai_unavailable', 'The AI summary didn’t come through. Your written analysis is below.');
   return out;
 };

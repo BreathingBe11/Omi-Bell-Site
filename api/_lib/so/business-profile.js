@@ -36,9 +36,12 @@ const meta = r => (r ? { status: r.status, completed_at: r.submitted_at || null,
 async function operationsAudit(sql, userId, cohortId) {
   const tool = toolkit.get('operations-audit');
   const r = tool && await latest(sql, userId, cohortId, 'operations-audit');
-  if (!r || !r.submitted_at) return { ...meta(r), profile: null, gaps: [] };
+  if (!r || !r.submitted_at) return { ...meta(r), profile: null, gaps: [], strengths: [] };
   const def = toolkit.definition('operations-audit', r.tool_version);
+  const a = tool.engine.normalize(def, r.answers);
   return { ...meta(r), profile: r.results && r.results.profile ? r.results.profile.name : null,
+    // Checklist items already in place (answered "yes"), as strengths to build on.
+    strengths: tool.engine.checklistItems(def).filter(i => a.checklist[i.id] === 'yes').map(i => i.label),
     gaps: tool.engine.gaps(def, r.answers).map(g => ({ ref: g.ref, label: g.label, area: g.area, severity: g.severity })) };
 }
 

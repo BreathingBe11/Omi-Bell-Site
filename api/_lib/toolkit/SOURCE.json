@@ -20,6 +20,10 @@
     "working-standards": {
       "current_version": 1,
       "toolkit_commit": "790ce69"
+    },
+    "architecture-blueprint": {
+      "current_version": 1,
+      "toolkit_commit": "fb11e6c"
     }
   }
 }
