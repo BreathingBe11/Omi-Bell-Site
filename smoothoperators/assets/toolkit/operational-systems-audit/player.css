@@ -74,14 +74,31 @@
 .osa-x { all: unset; width: 36px; height: 36px; display: grid; place-items: center; color: var(--osa-muted); cursor: pointer; border-radius: 6px; font-size: 1.15rem; flex: none; }
 .osa-x:hover { color: var(--osa-error); background: var(--osa-missing-bg); }
 .osa-x:focus-visible { outline: 3px solid var(--osa-focus); }
-.osa-sug { border: 1px solid var(--osa-accent); background: var(--osa-accent-soft); border-radius: calc(var(--osa-radius) + 4px); padding: 1rem; margin-bottom: 1rem; }
-.osa-sug-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; }
-.osa-sug-head h3 { margin: 0; font-size: 1.05rem; color: var(--osa-ink); }
-.osa-sug-list { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .4rem; }
-.osa-sug-item { display: flex; justify-content: space-between; gap: .75rem; align-items: center; background: var(--osa-card); border-radius: var(--osa-radius); padding: .55rem .75rem; animation: osa-rise .35s ease-out both; }
-.osa-sug-item p { margin: 0; }
-.osa-sug-name { font-weight: 600; color: var(--osa-ink); }
-.osa-sug-btns { display: flex; gap: .6rem; align-items: center; flex: none; }
+.osa-steps-mini { margin: 0 0 1.25rem; padding: 0; list-style: none; counter-reset: m; display: grid; gap: .35rem; max-width: 46rem; }
+.osa-steps-mini li { counter-increment: m; display: flex; gap: .6rem; align-items: baseline; }
+.osa-steps-mini li::before { content: counter(m); flex: none; display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--osa-accent-soft); color: var(--osa-accent-deep); font-size: .8rem; font-weight: 600; }
+.osa-star { color: var(--osa-gold); }
+.osa-sug { border: 1px solid var(--osa-line); border-left: 4px solid var(--osa-gold); background: var(--osa-card); border-radius: calc(var(--osa-radius) + 4px); padding: 1rem 1.1rem; margin-bottom: 1rem; animation: osa-rise .35s ease-out both; }
+.osa-sug.is-done { border-left-color: var(--osa-accent); }
+.osa-sug-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem 1rem; flex-wrap: wrap; }
+.osa-sug-top > div { flex: 1 1 18rem; }
+.osa-sug h3 { margin: 0 0 .2rem; font-size: 1.05rem; color: var(--osa-ink); }
+.osa-sug h3:focus { outline: none; }
+.osa-sug p { margin: 0; }
+.osa-sug-areas { list-style: none; margin: .8rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.osa-sug-pill { font: inherit; font-size: .85rem; display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .25rem .75rem .25rem .35rem; border: 1px solid var(--osa-line); border-radius: 999px; background: var(--osa-bg); color: var(--osa-text); cursor: pointer; }
+.osa-sug-pill:hover { border-color: var(--osa-accent); }
+.osa-sug-pill:focus-visible { outline: 3px solid var(--osa-focus); outline-offset: 2px; }
+.osa-sug-ico { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--osa-accent-soft); color: var(--osa-accent-deep); }
+.osa-sug-ico svg { width: .95rem; height: .95rem; }
+.osa-sug-n { font-variant-numeric: tabular-nums; color: var(--osa-muted); font-size: .78rem; }
+.osa-fs-label { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--osa-accent-deep); font-weight: 600; padding: 0; display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; }
+.osa-fs-label .osa-link { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.osa-fs-sug { margin-bottom: .9rem; }
+.osa-chip.is-sug { border-color: var(--osa-gold); background: var(--osa-gold-soft); }
+.osa-why { margin: .4rem 0 .6rem; padding: .6rem .8rem .6rem 1.6rem; background: var(--osa-bg); border-radius: var(--osa-radius); font-size: .86rem; display: grid; gap: .25rem; }
+.osa-area-sug { color: var(--gold-ink, #85570C); }
+.osa-inv-toggle { display: none; }
 .osa-areas { display: grid; gap: .6rem; }
 .osa-area { border: 1px solid var(--osa-line); border-radius: calc(var(--osa-radius) + 4px); background: var(--osa-card); }
 .osa-area[open] { border-color: var(--osa-accent); }
@@ -220,18 +237,25 @@
 .osa-x-intro { margin: 0 0 1rem; max-width: 46rem; }
 .osa-x-note { margin: 1rem 0 0; font-size: .86rem; color: var(--osa-muted); max-width: 46rem; }
 
-@media (max-width: 900px) { .osa-inv { grid-template-columns: 1fr; } .osa-inv-side { position: static; max-height: none; } }
+@media (max-width: 900px) {
+  .osa-inv { grid-template-columns: 1fr; } .osa-inv-side { position: static; max-height: none; order: 2; padding: .5rem 1rem; }
+  .osa-inv-title { display: none; }
+  .osa-inv-toggle { display: flex; width: 100%; align-items: center; gap: .4rem; font: inherit; font-weight: 600; color: var(--osa-ink); background: none; border: 0; padding: .4rem 0; min-height: 44px; cursor: pointer; }
+  .osa-inv-toggle:focus-visible { outline: 3px solid var(--osa-focus); outline-offset: 2px; }
+  .osa-inv-caret { margin-left: auto; width: .55rem; height: .55rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
+  .osa-inv-toggle[aria-expanded="true"] .osa-inv-caret { transform: rotate(-135deg); }
+  .osa-inv-body { display: none; padding-bottom: .5rem; } .osa-inv-body.is-open { display: block; }
+}
 @media (max-width: 600px) {
   .osa-am-row { grid-template-columns: 1fr; gap: .2rem; }
   .osa-bars li { grid-template-columns: 6.5rem 1fr 2rem; }
   .osa-card-toggle { grid-template-columns: minmax(0, 1fr) auto; }
   .osa-card-meta { grid-column: 1 / -1; grid-row: 2; }
-  .osa-sug-item { flex-direction: column; align-items: flex-start; }
   .osa-explorer { padding: 1rem; }
   .osa-panel { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .osa-intro-stages li, .osa-sug-item, .osa-card-body, .osa-dash.is-revealing .osa-panel, .osa-dash.is-revealing .osa-dist span, .osa-dash.is-revealing .osa-track span, .osa-dot { animation: none; }
+  .osa-intro-stages li, .osa-sug, .osa-card-body, .osa-dash.is-revealing .osa-panel, .osa-dash.is-revealing .osa-dist span, .osa-dash.is-revealing .osa-track span, .osa-dot { animation: none; }
   .osa-bar span, .osa-chip, .osa-opt, .osa-pri-card { transition: none; }
 }
 @media print { .osa-steps, .osa-actions, .osa-export, .osa-next, .osa-other, .osa-progress { display: none !important; } .osa-panel { break-inside: avoid; } }

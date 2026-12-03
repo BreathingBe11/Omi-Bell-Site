@@ -136,25 +136,32 @@ ${connected ? '<p class="osa-note osa-measure">Your Business Profile from Week O
     const has = id => st.a.systems.some(s => s.id === id);
     function addSystem(s) { if (has(s.id) || st.a.systems.length >= def.limits.systems) return false; st.a.systems.push(s); st.a.dismissed = st.a.dismissed.filter(x => x !== s.id); return true; }
     function removeSystem(id) { st.a.systems = st.a.systems.filter(s => s.id !== id); delete st.a.status[id]; delete st.a.assess[id]; if (st.a.priority && st.a.priority.id === id) st.a.priority = null; }
+    // Every suggestion the Business Profile makes (added or not), so each area can mark its own.
+    function allSuggestions() { return E.suggestions(def, { systems: [], dismissed: [] }, related); }
     function renderInventory() {
-      const sug = E.suggestions(def, st.a, related);
-      frame('Stage 1 of 4', 'Build your systems inventory', 'Select the systems your business has or needs. Open each area, check what applies, and add anything that’s missing from the list. You’ll sort them next.',
-        `<div class="osa-inv">
+      const sugAll = allSuggestions();
+      const sugMap = new Map(sugAll.map(x => [x.id, x]));
+      const open = st.openAreas || (st.openAreas = new Set(!st.a.systems.length && !sugAll.length ? [def.areas[0].id] : []));
+      frame('Stage 1 of 4', 'Build your systems inventory', '',
+        `<ol class="osa-steps-mini"><li>${sugAll.length ? 'Start with the systems your Week One work points to.' : 'Open each business area.'}</li><li>${sugAll.length ? 'Open any area to tick what else you have or need.' : 'Tick the systems you have or need.'}</li><li>Add anything that’s missing in your own words.</li></ol>
+<div class="osa-inv">
 <div class="osa-inv-main">
-${sug.length ? `<section class="osa-sug" aria-labelledby="${pid}-sug"><div class="osa-sug-head"><h3 id="${pid}-sug">Suggested from your Business Profile</h3><button type="button" class="osa-btn osa-btn-sm osa-btn-secondary" data-sug-all>Add all ${sug.length}</button></div>
-<p class="osa-small osa-muted">Based on your Week One work. Add the ones that fit; dismiss the rest.</p>
-<ul class="osa-sug-list">${sug.map(s => `<li class="osa-sug-item" data-sug-li="${esc(s.id)}"><div><p class="osa-sug-name">${esc(s.name)} <span class="osa-small osa-muted">· ${esc(areaOf(s.area).short)}</span></p><p class="osa-small osa-muted">${esc(s.why.join(' · '))}</p></div>
-<div class="osa-sug-btns"><button type="button" class="osa-btn osa-btn-sm osa-btn-primary" data-sug-add="${esc(s.id)}" aria-label="Add: ${esc(s.name)}">Add</button><button type="button" class="osa-link" data-sug-no="${esc(s.id)}" aria-label="Dismiss: ${esc(s.name)}">Dismiss</button></div></li>`).join('')}</ul></section>` : ''}
-<div class="osa-areas">${def.areas.map((a, k) => areaBlock(a, k)).join('')}</div>
+<div data-sug-card></div>
+<div class="osa-areas">${def.areas.map(a => areaBlock(a, open.has(a.id), sugMap)).join('')}</div>
 </div>
 <aside class="osa-inv-side" aria-labelledby="${pid}-inv"><div data-inventory></div></aside></div>`,
         `<button type="button" class="osa-btn osa-btn-primary" data-next>Next: sort your systems</button>`);
+      paintSuggestCard(sugAll);
       paintInventory();
+      el.querySelectorAll('details.osa-area').forEach(d => d.addEventListener('toggle', () => { if (d.open) open.add(d.dataset.area); else open.delete(d.dataset.area); }));
       el.querySelectorAll('[data-sys]').forEach(c => c.addEventListener('change', () => {
         const s = E.libSystem(def, c.value);
-        if (c.checked) { if (!addSystem({ id: s.id, area: s.area, name: s.name, custom: false, from: 'library' })) c.checked = has(s.id); }
+        if (c.checked) { if (!addSystem({ id: s.id, area: s.area, name: s.name, custom: false, from: sugMap.has(s.id) ? 'profile' : 'library' })) c.checked = has(s.id); }
         else removeSystem(s.id);
-        paintInventory(); changed({ wait: 500 });
+        paintInventory(); paintSuggestCard(sugAll); changed({ wait: 500 });
+      }));
+      el.querySelectorAll('[data-why]').forEach(b => b.addEventListener('click', () => {
+        const box = el.querySelector(`[data-why-box="${b.dataset.why}"]`); const on = box.hidden; box.hidden = !on; b.setAttribute('aria-expanded', String(on));
       }));
       el.querySelectorAll('[data-add-custom]').forEach(f => f.addEventListener('submit', e => {
         e.preventDefault();
@@ -168,28 +175,50 @@ ${sug.length ? `<section class="osa-sug" aria-labelledby="${pid}-sug"><div class
         input.focus();
       }));
       el.querySelectorAll('[data-add-custom] input').forEach(i => i.addEventListener('input', () => i.setCustomValidity('')));
-      el.querySelectorAll('[data-sug-add]').forEach(b => b.addEventListener('click', () => {
-        const s = E.libSystem(def, b.dataset.sugAdd);
-        addSystem({ id: s.id, area: s.area, name: s.name, custom: false, from: 'profile' });
-        changed(); renderInventory(); announce(`${s.name} added to your inventory.`);
-      }));
-      el.querySelectorAll('[data-sug-no]').forEach(b => b.addEventListener('click', () => { st.a.dismissed.push(b.dataset.sugNo); changed(); renderInventory(); announce('Suggestion dismissed.'); }));
-      const all = el.querySelector('[data-sug-all]');
-      if (all) all.addEventListener('click', () => { for (const s of sug) addSystem({ id: s.id, area: s.area, name: s.name, custom: false, from: 'profile' }); changed(); renderInventory(); announce(`${plural(sug.length, 'suggestion')} added.`); });
       el.querySelector('[data-next]').addEventListener('click', () => {
         if (!st.a.systems.length) { showMissing([{ label: 'Select at least one system.' }]); return; }
         go('sort');
       });
     }
-    function areaBlock(a, k) {
+    // The short summary card: how many suggestions, where they fall, one button to add them all.
+    function paintSuggestCard(sugAll) {
+      const box = el.querySelector('[data-sug-card]');
+      if (!box || !sugAll.length) return;
+      const left = sugAll.filter(x => !has(x.id));
+      const areas = def.areas.map(a => ({ a, n: sugAll.filter(x => x.area === a.id).length, left: left.filter(x => x.area === a.id).length })).filter(r => r.n);
+      const done = !left.length;
+      box.innerHTML = `<section class="osa-sug${done ? ' is-done' : ''}" aria-labelledby="${pid}-sug">
+<div class="osa-sug-top"><div><h3 id="${pid}-sug">${done ? `All ${sugAll.length} suggestions are in your inventory` : `Your Week One work points to ${plural(sugAll.length, 'system')} across ${plural(areas.length, 'area')}`}</h3>
+<p class="osa-small osa-muted">${done ? 'Untick any that don’t fit inside its area below.' : 'They’re marked <span class="osa-star" aria-hidden="true">★</span> inside each area, with the reason. Nothing is added until you say so.'}</p></div>
+${done ? '' : `<button type="button" class="osa-btn osa-btn-sm osa-btn-primary" data-sug-all>${left.length === sugAll.length ? `Add all ${sugAll.length}` : `Add the other ${left.length}`}</button>`}</div>
+${done ? '' : `<ul class="osa-sug-areas">${areas.map(r => `<li><button type="button" class="osa-sug-pill" data-jump="${esc(r.a.id)}"><span class="osa-sug-ico" aria-hidden="true">${icon(r.a.icon)}</span>${esc(r.a.short)} <span class="osa-sug-n">${r.n - r.left}/${r.n}</span></button></li>`).join('')}</ul>`}</section>`;
+      const all = box.querySelector('[data-sug-all]');
+      if (all) all.addEventListener('click', () => {
+        for (const x of left) addSystem({ id: x.id, area: x.area, name: x.name, custom: false, from: 'profile' });
+        for (const x of left) { const c = el.querySelector(`[data-sys][value="${CSS.escape(x.id)}"]`); if (c) c.checked = true; }
+        changed(); paintInventory(); paintSuggestCard(sugAll); announce(`${plural(left.length, 'suggestion')} added. Untick any that don’t fit.`);
+        const h = box.querySelector('h3'); if (h) { h.tabIndex = -1; h.focus(); }
+      });
+      box.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+        const d = el.querySelector(`details.osa-area[data-area="${b.dataset.jump}"]`); if (!d) return;
+        d.open = true; d.scrollIntoView({ behavior: T.ui && T.ui.reduced && T.ui.reduced() ? 'auto' : 'smooth', block: 'start' }); d.querySelector('summary').focus({ preventScroll: true });
+      }));
+    }
+    function areaBlock(a, isOpen, sugMap) {
       const mine = st.a.systems.filter(s => s.area === a.id);
       const custom = mine.filter(s => s.custom);
-      return `<details class="osa-area" data-area="${esc(a.id)}"${mine.length || (!st.a.systems.length && k === 0) ? ' open' : ''}>
-<summary><span class="osa-area-icon">${icon(a.icon)}</span><span class="osa-area-name">${esc(a.name)}</span><span class="osa-area-n" data-area-n="${esc(a.id)}">${mine.length ? `${mine.length} selected` : ''}</span></summary>
+      const sug = a.systems.filter(s => sugMap.has(s.id));
+      const rest = a.systems.filter(s => !sugMap.has(s.id));
+      const chip = (s, star) => `<label class="osa-chip${star ? ' is-sug' : ''}"><input type="checkbox" value="${esc(s.id)}" data-sys${has(s.id) ? ' checked' : ''}><span>${star ? '<span class="osa-star" aria-hidden="true">★</span> ' : ''}${esc(s.name)}${star ? '<span class="osa-sr"> (suggested)</span>' : ''}</span></label>`;
+      return `<details class="osa-area" data-area="${esc(a.id)}"${isOpen ? ' open' : ''}>
+<summary><span class="osa-area-icon">${icon(a.icon)}</span><span class="osa-area-name">${esc(a.name)}</span><span class="osa-area-n" data-area-n="${esc(a.id)}"></span></summary>
 <div class="osa-area-body"><p class="osa-small osa-muted">${esc(a.tagline)}</p>
-<fieldset class="osa-fs"><legend class="osa-sr">${esc(a.name)} systems</legend><div class="osa-chips">${a.systems.map(s => `<label class="osa-chip"><input type="checkbox" value="${esc(s.id)}" data-sys${has(s.id) ? ' checked' : ''}><span>${esc(s.name)}</span></label>`).join('')}</div></fieldset>
+${sug.length ? `<fieldset class="osa-fs osa-fs-sug"><legend class="osa-fs-label">Suggested from Week One <button type="button" class="osa-link osa-small" data-why="${esc(a.id)}" aria-expanded="false">Why these?</button></legend>
+<ul class="osa-why" data-why-box="${esc(a.id)}" hidden>${sug.map(s => `<li><strong>${esc(s.name)}:</strong> ${esc(sugMap.get(s.id).why.join(' · '))}</li>`).join('')}</ul>
+<div class="osa-chips">${sug.map(s => chip(s, true)).join('')}</div></fieldset>` : ''}
+<fieldset class="osa-fs"><legend class="${sug.length ? 'osa-fs-label' : 'osa-sr'}">${sug.length ? 'More in this area' : `${esc(a.name)} systems`}</legend><div class="osa-chips">${rest.map(s => chip(s, false)).join('')}</div></fieldset>
 <div data-custom-list="${esc(a.id)}">${customList(custom)}</div>
-<form class="osa-add" data-add-custom="${esc(a.id)}"><label class="osa-sr" for="${pid}-c-${esc(a.id)}">Add your own ${esc(a.short)} system</label><input id="${pid}-c-${esc(a.id)}" type="text" maxlength="${def.limits.name}" placeholder="Add your own (e.g., a system with your own name for it)" autocomplete="off"><button type="submit" class="osa-btn osa-btn-sm osa-btn-secondary">Add</button></form>
+<form class="osa-add" data-add-custom="${esc(a.id)}"><label class="osa-sr" for="${pid}-c-${esc(a.id)}">Add your own ${esc(a.short)} system</label><input id="${pid}-c-${esc(a.id)}" type="text" maxlength="${def.limits.name}" placeholder="Add your own system" autocomplete="off"><button type="submit" class="osa-btn osa-btn-sm osa-btn-secondary">Add</button></form>
 </div></details>`;
     }
     function customList(custom) { return custom.length ? `<ul class="osa-custom">${custom.map(s => `<li><span>${esc(s.name)}</span> <span class="osa-tag">Your own</span></li>`).join('')}</ul>` : ''; }
@@ -201,19 +230,21 @@ ${sug.length ? `<section class="osa-sug" aria-labelledby="${pid}-sug"><div class
       const box = el.querySelector('[data-inventory]');
       if (!box) return;
       const n = st.a.systems.length;
-      box.innerHTML = `<h3 id="${pid}-inv">Your inventory <span class="osa-count">${n}</span></h3>
+      box.innerHTML = `<h3 id="${pid}-inv"><button type="button" class="osa-inv-toggle" data-inv-toggle aria-expanded="${st.invOpen ? 'true' : 'false'}">Your inventory <span class="osa-count">${n}</span><span class="osa-inv-caret" aria-hidden="true"></span></button><span class="osa-inv-title">Your inventory <span class="osa-count">${n}</span></span></h3><div class="osa-inv-body${st.invOpen ? ' is-open' : ''}">
 ${n ? def.areas.filter(a => st.a.systems.some(s => s.area === a.id)).map(a => `<p class="osa-inv-area">${esc(a.short)}</p><ul class="osa-inv-list">${st.a.systems.filter(s => s.area === a.id).map(s => `<li><span>${esc(s.name)}${s.from === 'profile' ? ' <span class="osa-small osa-muted">(suggested)</span>' : ''}</span><button type="button" class="osa-x" data-inv-x="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">×</button></li>`).join('')}</ul>`).join('') : '<p class="osa-small osa-muted">Nothing yet. Check systems on the left, or add your own.</p>'}
-${n >= def.limits.systems ? `<p class="osa-small">That’s the most this audit holds (${def.limits.systems}).</p>` : ''}`;
+${n >= def.limits.systems ? `<p class="osa-small">That’s the most this audit holds (${def.limits.systems}).</p>` : ''}</div>`;
+      box.querySelector('[data-inv-toggle]').addEventListener('click', e => { st.invOpen = !st.invOpen; e.currentTarget.setAttribute('aria-expanded', String(st.invOpen)); box.querySelector('.osa-inv-body').classList.toggle('is-open', st.invOpen); });
       box.querySelectorAll('[data-inv-x]').forEach(b => b.addEventListener('click', () => {
         const s = st.a.systems.find(x => x.id === b.dataset.invX);
         removeSystem(b.dataset.invX);
         const c = el.querySelector(`[data-sys][value="${CSS.escape(b.dataset.invX)}"]`);
         if (c) c.checked = false;
         if (s && s.custom) paintArea(s.area);
-        paintInventory(); changed(); announce(`${s ? s.name : 'System'} removed.`);
+        paintInventory(); paintSuggestCard(allSuggestions()); changed(); announce(`${s ? s.name : 'System'} removed.`);
         (el.querySelector('[data-inv-x]') || el.querySelector('[data-next]')).focus();
       }));
-      def.areas.forEach(a => { const c = el.querySelector(`[data-area-n="${a.id}"]`); if (c) { const m = st.a.systems.filter(s => s.area === a.id).length; c.textContent = m ? `${m} selected` : ''; } });
+      const sugN = {}; for (const x of allSuggestions()) if (!has(x.id)) sugN[x.area] = (sugN[x.area] || 0) + 1;
+      def.areas.forEach(a => { const c = el.querySelector(`[data-area-n="${a.id}"]`); if (c) { const m = st.a.systems.filter(s => s.area === a.id).length; c.innerHTML = [sugN[a.id] ? `<span class="osa-area-sug">★ ${sugN[a.id]} suggested</span>` : '', m ? `${m} selected` : ''].filter(Boolean).join('<span aria-hidden="true"> · </span>'); } });
     }
     function announce(msg) { let l = el.querySelector('[data-announce]'); if (!l) { el.insertAdjacentHTML('beforeend', '<p class="osa-sr" role="status" aria-live="polite" data-announce></p>'); l = el.querySelector('[data-announce]'); } l.textContent = ''; setTimeout(() => { if (!destroyed) l.textContent = msg; }, 30); }
 
