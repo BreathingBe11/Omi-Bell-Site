@@ -303,3 +303,4 @@
   .sop-done.is-revealing .sop-done-mark path { animation: none; stroke-dashoffset: 0; }
 }
 .sop-score > div { flex: 1 1 16rem; min-width: 0; }
+.sop-create .sop-field { max-width: 40rem; }

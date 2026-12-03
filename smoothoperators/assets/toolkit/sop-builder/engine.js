@@ -119,7 +119,7 @@
     const pr = obj(g.process);
     return {
       general: { title: str(g.title, 140), purpose: txt(g.purpose, 1200), scope: txt(g.scope, 1200), function: fn,
-        process: RID.test(pr.id || '') ? { id: pr.id, name: str(pr.name, 160), version: pr.version === 'future' ? 'future' : 'current' } : null,
+        process: RID.test(pr.id || '') ? { id: pr.id, name: str(pr.name, 160), version: pr.version === 'future' ? 'future' : pr.version === 'unmapped' ? 'unmapped' : 'current' } : null,
         owner: normWho(g.owner), roles: arr(g.roles).map(normWho).filter(hasWho).slice(0, 20), future: normWho(g.future) },
       start: { trigger: txt(st.trigger, 800), prereqs: txt(st.prereqs, 1200), resources: txt(st.resources, 1200), techs: refs(st.techs, [], 20), access: txt(st.access, 1200),
         no_tech: st.no_tech === true, no_access: st.no_access === true },
@@ -172,7 +172,7 @@
     const dr = obj(a.draft);
     return { view: ['library', 'create', 'talk', 'import', 'process', 'sop', 'done'].includes(a.view) ? a.view : 'library', tab: a.tab === 'needs' ? 'needs' : 'library',
       active: sops.some(s => s.id === a.active) ? a.active : null, sops,
-      added: { roles: added(ad.roles, 'title'), techs: added(ad.techs, 'name'), functions: added(ad.functions, 'name') },
+      added: { roles: added(ad.roles, 'title'), techs: added(ad.techs, 'name'), functions: added(ad.functions, 'name'), processes: added(ad.processes, 'name') },
       day11: sops.some(s => s.id === d11.sop_id) ? { sop_id: d11.sop_id, at: ISO.test(d11.at || '') ? d11.at : null } : null,
       draft: dr.kind === 'talk' || dr.kind === 'import' ? { kind: dr.kind, text: txt(dr.text, def.limits.source_chars), name: str(dr.name, 160) } : null };
   }
@@ -224,6 +224,12 @@
     const n = str(name, 120); if (!n) return null;
     const ex = a.added.functions.find(t => lc(t.name) === lc(n)); if (ex) return { id: ex.id, name: ex.name };
     const t = { id: newId('xf'), name: n }; a.added.functions.push(t); return { id: t.id, name: t.name };
+  }
+  // A process the member hasn't mapped in the Business Process Mapper yet. Kept with their SOPs (never written into Day 10).
+  function addProcess(def, a, name) {
+    const n = str(name, 160); if (!n) return null;
+    const ex = a.added.processes.find(t => lc(t.name) === lc(n)); if (ex) return { id: ex.id, name: ex.name, version: 'unmapped' };
+    const t = { id: newId('xp'), name: n }; a.added.processes.push(t); return { id: t.id, name: t.name, version: 'unmapped' };
   }
 
   // ------------------------------------------------------------ creating SOPs
@@ -1143,7 +1149,7 @@
         undocumented_processes: needs.map(n => ({ id: n.id, name: n.name, function: n.function, recommended: n.recommended, reasons: n.why.map(w => w.text), draft_sop_id: n.draft_sop_id })),
         priorities: needs.filter(n => n.recommended).map(n => ({ id: n.id, name: n.name, reasons: n.why.map(w => w.text) })),
         counts: dashboard(def, a, related), functions: uniq(live.map(s => s.general.function && s.general.function.name).filter(Boolean)),
-        technology: uniq(rows.flatMap(r => r.shareable.technology)), proposed_additions: { roles: a.added.roles, technologies: a.added.techs, functions: a.added.functions } },
+        technology: uniq(rows.flatMap(r => r.shareable.technology)), proposed_additions: { roles: a.added.roles, technologies: a.added.techs, functions: a.added.functions, processes: a.added.processes } },
       private: { sops: rows.map(r => r.private), average_transferability: scored.length ? Math.round(scored.reduce((n, r) => n + r.private.overall, 0) / scored.length) : null,
         owner_dependent_steps: rows.reduce((n, r) => n + r.private.dependencies.length, 0), critical_issues: rows.reduce((n, r) => n + r.private.critical.length, 0) },
     };
@@ -1159,7 +1165,7 @@
   }
 
   return { TOOL_ID, SCHEMA_VERSION, STATUSES, DIMS, CONTENT_KEYS, TEXT_FIELDS, roles, techs, functions, standards, decisions, processes, normalize, normStep, newId, blank, newSop, fromProcess, fromTalk,
-    followupsFor, answerFollowup, fromImport, splitClauses, techNamesIn, matchWho, matchTechs, addTech, addRole, addFunction, roleWho, whoText, whoKey, hasWho, responsible,
+    followupsFor, answerFollowup, fromImport, splitClauses, techNamesIn, matchWho, matchTechs, addTech, addRole, addFunction, addProcess, roleWho, whoText, whoKey, hasWho, responsible,
     addStep, duplicateStep, removeStep, moveStep, duplicateSop, saveVersion, restoreVersion, changedSections, setStatus, markReviewed, nextReview, versionLabel, minimum, actionable, sectionState,
     spec, scores, assess, bandOf, recordAssessment, improveFields, summary, dashboard, processesNeeding, changes, acceptChange, keepChange, docData,
     assistValid, assistPrompt, cleanAssist, assistLocal, sopFromAi, facts, synthesisPrompt, groundedCheck, cleanSynthesis,

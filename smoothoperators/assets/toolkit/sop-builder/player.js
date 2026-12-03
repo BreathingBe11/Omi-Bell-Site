@@ -6,6 +6,7 @@
    leads with today's one-SOP assignment; opened from the Toolkit it leads with the library.
 
    OmiToolkit.tools['sop-builder'].mount(el, { definition, adapter, related, next, loadPdf, entry: 'day' | 'toolkit' })
+     speech? : a SpeechRecognition-compatible constructor to use instead of the browser's (e.g. a host's own dictation)
      adapter: load() · save(answers) · submit(answers) · assist(req)? · synthesize()?
    OmiToolkit.tools['sop-builder'].mountReadOnly(el, { definition, response, related }) */
 (function (root) {
@@ -206,22 +207,30 @@ ${entry === 'day' && day11Done && opts.next ? nextHtml(opts.next) : ''}
       const P = E.processes(related);
       el.innerHTML = `<section class="sop-create"><p class="sop-crumb"><button type="button" class="sop-link" data-act="library" data-k="lib">← SOP Library</button></p>
 <p class="sop-kicker">Create an SOP</p><h2 class="sop-title" tabindex="-1">How would you like to start?</h2><p class="sop-lead">Choose the way that’s easiest for you. Whichever you pick, you’ll review and edit everything before it’s saved as your SOP.</p>
-<ul class="sop-paths">${def.pathways.map(p => { const off = p.needs === 'processes' && !P.length; return `<li class="sop-path${off ? ' is-off' : ''}"><p class="sop-kicker">${esc(p.kicker)}</p><h3>${icon({ process: 'map', talk: 'mic', import: 'doc' }[p.id])} ${esc(p.label)}</h3><p>${esc(p.body)}</p>
+<ul class="sop-paths">${def.pathways.map(p => { const off = false; return `<li class="sop-path${off ? ' is-off' : ''}"><p class="sop-kicker">${esc(p.kicker)}</p><h3>${icon({ process: 'map', talk: 'mic', import: 'doc' }[p.id])} ${esc(p.label)}</h3><p>${esc(p.body)}</p>
 ${off ? `<p class="sop-small sop-muted">${connected ? 'You haven’t mapped a process yet. Map one in the Business Process Mapper (Day 10), or choose another way.' : 'Available when your Business Process Mapper is connected.'}</p>` : `<button type="button" class="sop-btn sop-btn-secondary" data-act="path" data-path="${p.id}" data-k="path-${p.id}">${esc(p.label)}</button>`}</li>`; }).join('')}</ul>
 <p class="sop-scratch"><button type="button" class="sop-link" data-act="path" data-path="scratch" data-k="path-scratch">${esc(def.scratch.label)}</button> <span class="sop-muted sop-small">${esc(def.scratch.body)}</span></p></section>${sr}`;
     }
     function renderProcessPick() {
       const P = E.processes(related);
+      if (!P.length) st.pickProc = '__new';
       const sel = st.pickProc && P.find(p => p.id === st.pickProc);
+      const isNew = st.pickProc === '__new';
       el.innerHTML = `<section class="sop-create"><p class="sop-crumb"><button type="button" class="sop-link" data-act="create" data-k="back-create">← Ways to start</button></p>
-<p class="sop-kicker">Option A · Build From a Process</p><h2 class="sop-title" tabindex="-1">Which process should become an SOP?</h2><p class="sop-lead">Your steps, roles, technology, handoffs and decision points come with it. You’ll then turn each step into instructions someone else could follow.</p>
-<fieldset class="sop-field"><legend>Your mapped processes</legend><div class="sop-radios">${P.map(p => `<label class="sop-radio"><input type="radio" name="${uid}-proc" value="${esc(p.id)}" data-pick-proc${st.pickProc === p.id ? ' checked' : ''} data-k="pp-${esc(p.id)}"><span><strong>${esc(p.name)}</strong><span class="sop-small sop-muted"> ${esc([p.function && p.function.name, p.current_steps ? plural(p.current_steps, 'step') : '', p.status_label].filter(Boolean).join(' · '))}</span></span></label>`).join('')}</div></fieldset>
+<p class="sop-kicker">Option A · Build From a Process</p><h2 class="sop-title" tabindex="-1">Which process should become an SOP?</h2><p class="sop-lead">${P.length ? 'Choose a process you mapped and its steps, roles, technology, handoffs and decision points come with it. Or add one you haven’t mapped yet.' : 'You haven’t mapped a process in the Business Process Mapper yet. Name the process you want to document and start from there.'}</p>
+<fieldset class="sop-field"><legend>${P.length ? 'Your processes' : 'Your process'}</legend><div class="sop-radios">${P.map(p => `<label class="sop-radio"><input type="radio" name="${uid}-proc" value="${esc(p.id)}" data-pick-proc${st.pickProc === p.id ? ' checked' : ''} data-k="pp-${esc(p.id)}"><span><strong>${esc(p.name)}</strong><span class="sop-small sop-muted"> ${esc([p.function && p.function.name, p.current_steps ? plural(p.current_steps, 'step') : '', p.status_label].filter(Boolean).join(' · '))}</span></span></label>`).join('')}
+<label class="sop-radio"><input type="radio" name="${uid}-proc" value="__new" data-pick-proc${isNew ? ' checked' : ''} data-k="pp-new"><span><strong>A process I haven’t mapped yet</strong><span class="sop-small sop-muted"> Not on the list? Add it here.</span></span></label></div></fieldset>
+${isNew ? `<div class="sop-field"><label for="${uid}-np">What’s the process called?</label><span class="sop-help" id="${uid}-np-h">For example: Weekly payroll, Refund requests, Posting to social media. It’s saved with your SOPs; you can map it in the Business Process Mapper anytime.</span><input id="${uid}-np" type="text" value="${esc(st.draft.procName || '')}" data-new-proc data-k="np" aria-describedby="${uid}-np-h" placeholder="Name the process"></div>
+<p class="sop-error" data-error role="alert" hidden></p>
+<p class="sop-small">How would you like to write it?</p>
+<div class="sop-actions"><button type="button" class="sop-btn sop-btn-primary" data-act="new-proc" data-how="talk" data-k="npt">${icon('mic')} Talk it through</button><button type="button" class="sop-btn sop-btn-secondary" data-act="new-proc" data-how="blank" data-k="npb">Start with a blank SOP</button></div></section>${sr}` : ''}
 ${sel && sel.sop && sel.sop.future ? `<fieldset class="sop-field"><legend>Which version?</legend><div class="sop-radios"><label class="sop-radio"><input type="radio" name="${uid}-ver" value="current" data-pick-ver${st.pickVersion === 'current' ? ' checked' : ''} data-k="pv-c"><span><strong>The way it runs today</strong> <span class="sop-small sop-muted">(current state)</span></span></label><label class="sop-radio"><input type="radio" name="${uid}-ver" value="future" data-pick-ver${st.pickVersion === 'future' ? ' checked' : ''} data-k="pv-f"><span><strong>Your improved design</strong> <span class="sop-small sop-muted">(future state; keep the SOP in Draft until it’s in place)</span></span></label></div></fieldset>` : ''}
 ${sel && !(sel.sop && (sel.sop.current || sel.sop.future)) ? '<p class="sop-warn">This process’s map isn’t finished yet, so there are no steps to bring over. Finish it on Day 10, or start this SOP another way.</p>' : ''}
-<div class="sop-actions"><button type="button" class="sop-btn sop-btn-primary" data-act="build-process" data-k="build"${sel && sel.sop && (sel.sop.current || sel.sop.future) ? '' : ' disabled'}>Build my SOP draft</button></div></section>${sr}`;
+${isNew ? '' : `<div class="sop-actions"><button type="button" class="sop-btn sop-btn-primary" data-act="build-process" data-k="build"${sel && sel.sop && (sel.sop.current || sel.sop.future) ? '' : ' disabled'}>Build my SOP draft</button></div></section>${sr}`}`;
     }
     // Voice typing needs the browser's speech recognition and a page that's allowed to use the microphone.
     function speechOk() {
+      if (opts.speech) return true;
       if (!(root.SpeechRecognition || root.webkitSpeechRecognition)) return false;
       try { const fp = document.permissionsPolicy || document.featurePolicy; if (fp && fp.allowsFeature && !fp.allowsFeature('microphone')) return false; } catch { /* unknown: offer it */ }
       return true;
@@ -229,7 +238,7 @@ ${sel && !(sel.sop && (sel.sop.current || sel.sop.future)) ? '<p class="sop-warn
     function renderTalk() {
       const t = def.talk;
       el.innerHTML = `<section class="sop-create"><p class="sop-crumb"><button type="button" class="sop-link" data-act="create" data-k="back-create">← Ways to start</button></p>
-<p class="sop-kicker">Option B · Talk It Out</p><h2 class="sop-title" tabindex="-1">Tell me how it’s done.</h2><p class="sop-lead">${esc(t.lead)}</p>
+<p class="sop-kicker">Option B · Talk It Out</p><h2 class="sop-title" tabindex="-1">Tell me how it’s done.</h2><p class="sop-lead">${esc(t.lead)}</p>${st.pendingProc ? `<p class="sop-note">Process: <strong>${esc(st.pendingProc.name)}</strong></p>` : ''}
 <div class="sop-bubble sop-bubble-them"><p>For example: “${esc(t.example)}”</p></div>
 <div class="sop-field"><label for="${uid}-talk">Your description</label><textarea id="${uid}-talk" rows="8" data-draft="talk" data-k="talk" placeholder="Start with what kicks it off, then walk through what you do.">${esc(st.draft.talk)}</textarea></div>
 <div class="sop-row">${speechOk() ? `<button type="button" class="sop-btn sop-btn-secondary" data-act="mic" data-k="mic" aria-pressed="${st.listening}">${icon('mic')} ${st.listening ? 'Stop voice typing' : 'Speak instead'}</button>` : ''}<span class="sop-small sop-muted" data-mic-state role="status" aria-live="polite">${st.listening ? 'Listening… speak naturally.' : ''}</span></div>
@@ -296,6 +305,7 @@ ${speechOk() ? `<p class="sop-small sop-muted">${esc(t.voice_note)}</p>` : '<p c
       st.busy = null;
       st.a.added = result.added;
       const s = result.sop;
+      if (kind === 'talk' && st.pendingProc) { s.general.process = st.pendingProc; if (!s.general.title || s.general.title === 'New procedure') s.general.title = st.pendingProc.name; st.pendingProc = null; }
       st.a.sops.push(s); st.a.active = s.id; st.a.draft = null;
       st.draft[kind] = ''; if (kind === 'import') st.draft.name = '';
       st.sopTab = kind === 'talk' && s.followups.some(q => q.state === 'open') ? 'talk' : 'edit';
@@ -345,7 +355,7 @@ ${s.draft_from === 'ai' && Object.keys(s.ai).length + s.steps.reduce((n, x) => n
     }
     function editTab(s) {
       const fns = E.functions(def, st.a, related);
-      const P = E.processes(related);
+      const P = [...E.processes(related), ...st.a.added.processes.map(x => ({ id: x.id, name: `${x.name} (not mapped yet)`, unmapped: true }))];
       const S = E.standards(related); const D = E.decisions(related);
       const general = `${textField(s, 'general.title', { area: false })}${textField(s, 'general.purpose')}${textField(s, 'general.scope', { rows: 2 })}
 <div class="sop-grid2"><div class="sop-field"><label for="${uid}-fn">${esc(lab('general.function'))}</label><select id="${uid}-fn" data-fn data-k="fn"><option value="">Not set</option>${fns.map(f => `<option value="${esc(f.id)}"${s.general.function && s.general.function.id === f.id ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}${s.general.function && !fns.some(f => f.id === s.general.function.id) ? `<option value="${esc(s.general.function.id)}" selected>${esc(s.general.function.name)}</option>` : ''}<option value="__new"${st.whoMode.fn === 'new' ? ' selected' : ''}>+ Add a function…</option></select>
@@ -626,7 +636,7 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
     function stopMic() { if (recog) { try { recog.stop(); } catch { /* already stopped */ } recog = null; } st.listening = false; }
     function toggleMic() {
       if (st.listening) { stopMic(); rerender(); return; }
-      const R = root.SpeechRecognition || root.webkitSpeechRecognition; if (!R) return;
+      const R = opts.speech || root.SpeechRecognition || root.webkitSpeechRecognition; if (!R) return;
       recog = new R(); recog.continuous = true; recog.interimResults = false; recog.lang = (root.navigator && root.navigator.language) || 'en-US';
       const base = st.draft.talk;
       let heard = '';
@@ -651,6 +661,7 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
       const t = e.target; const s = sop(); const d = t.dataset;
       if (d.filter !== undefined && t.type !== 'checkbox') { st.filter[d.filter] = t.value; if (t.tagName === 'SELECT') rerender(); else rerender(); return; }
       if (d.draft) { st.draft[d.draft] = t.value; st.a.draft = { kind: d.draft, text: t.value.slice(0, def.limits.source_chars), name: st.draft.name }; changed({ wait: 1200, touch: false }); return; }
+      if (d.newProc !== undefined) { st.draft.procName = t.value; return; }
       if (d.iq && st.improve) { st.improve.answers[d.iq] = t.value; return; }
       if (!s) return;
       if (d.f) { setPath(s, d.f, t.value); if (d.f === 'general.title') { const h = el.querySelector('.sop-title'); if (h) h.textContent = t.value || 'Untitled SOP'; } changed({ wait: 600 }); refreshMeta(); const fld = t.closest('.sop-field'); if (fld) fld.classList.remove('is-ai'); return; }
@@ -685,7 +696,8 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
         if (d.tech === 'start') delete s.src['start.techs']; changed(); refreshMeta(); return; }
       if (d.check) { setPath(s, d.check, t.checked); changed(); refreshMeta(); return; }
       if (d.fn !== undefined) { if (t.value === '__new') { st.whoMode.fn = 'new'; rerender(); const n = el.querySelector('[data-fn-new]'); if (n) n.focus(); return; } delete st.whoMode.fn; const f = E.functions(def, st.a, related).find(x => x.id === t.value); s.general.function = f ? { id: f.id, name: f.name } : null; delete s.src['general.function']; changed(); rerender(); return; }
-      if (d.proc !== undefined) { const p = E.processes(related).find(x => x.id === t.value); s.general.process = p ? { id: p.id, name: p.name, version: 'current' } : null; delete s.src['general.process']; changed(); return; }
+      if (d.proc !== undefined) { const p = E.processes(related).find(x => x.id === t.value); const u = st.a.added.processes.find(x => x.id === t.value);
+        s.general.process = p ? { id: p.id, name: p.name, version: 'current' } : u ? { id: u.id, name: u.name, version: 'unmapped' } : null; delete s.src['general.process']; changed(); return; }
       if (d.std !== undefined) { const x = uniqBy([...s.quality.standards, ...E.standards(related)], 'id').find(y => y.id === t.value); if (t.checked && x && !s.quality.standards.some(y => y.id === x.id)) s.quality.standards.push({ id: x.id, name: x.name, text: x.text || '' }); if (!t.checked) s.quality.standards = s.quality.standards.filter(y => y.id !== t.value); changed(); refreshMeta(); return; }
       if (d.dec !== undefined) { const x = uniqBy([...s.rules.decisions, ...E.decisions(related)], 'id').find(y => y.id === t.value); if (t.checked && x && !s.rules.decisions.some(y => y.id === x.id)) s.rules.decisions.push({ id: x.id, name: x.name, summary: x.summary || '' }); if (!t.checked) s.rules.decisions = s.rules.decisions.filter(y => y.id !== t.value); changed(); return; }
       if (d.review !== undefined) { s.maint.review = t.value; changed(); rerender(); return; }
@@ -704,8 +716,16 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
         case 'library': stopMic(); if (b.dataset.tab) { st.tab = 'library'; st.a.tab = 'library'; } go('library'); return;
         case 'tab': st.tab = b.dataset.tab; st.a.tab = st.tab; changed({ touch: false, wait: 400 }); rerender(); return;
         case 'lv': st.libView = b.dataset.v; rerender(); return;
-        case 'create': stopMic(); go('create'); return;
+        case 'create': stopMic(); st.pendingProc = null; go('create'); return;
         case 'path': { const p = b.dataset.path; if (p === 'scratch') { const n = E.newSop(def, st.a, related, 'scratch'); st.a.sops.push(n); st.a.active = n.id; st.open = new Set(['general', 'steps']); changed(); openSop(n.id); return; } go(p === 'process' ? 'process' : p); return; }
+        case 'new-proc': {
+          const name = (st.draft.procName || '').trim();
+          if (!name) { const er = el.querySelector('[data-error]'); er.hidden = false; er.textContent = 'Name the process first.'; const n = el.querySelector('[data-new-proc]'); if (n) n.focus(); return; }
+          const proc = E.addProcess(def, st.a, name); st.draft.procName = '';
+          if (b.dataset.how === 'talk') { st.pendingProc = proc; go('talk'); return; }
+          const n = E.newSop(def, st.a, related, 'scratch'); n.general.title = proc.name; n.general.process = proc;
+          st.a.sops.push(n); st.open = new Set(['general', 'steps']); changed(); openSop(n.id); return;
+        }
         case 'from-process': st.pickProc = id; st.pickVersion = 'current'; go('process'); return;
         case 'build-process': { const n = E.fromProcess(def, st.a, related, st.pickProc, st.pickVersion); if (!n) return; st.a.sops.push(n); st.open = new Set(['general', 'steps']); st.openSteps = new Set(n.steps.slice(0, 1).map(x => x.id)); changed(); openSop(n.id); announce(`Draft built with ${plural(n.steps.length, 'step')}.`); return; }
         case 'organize': organize(b.dataset.kind); return;
