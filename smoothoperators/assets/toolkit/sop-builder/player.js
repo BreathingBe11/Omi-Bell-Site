@@ -220,7 +220,12 @@ ${sel && sel.sop && sel.sop.future ? `<fieldset class="sop-field"><legend>Which 
 ${sel && !(sel.sop && (sel.sop.current || sel.sop.future)) ? '<p class="sop-warn">This process’s map isn’t finished yet, so there are no steps to bring over. Finish it on Day 10, or start this SOP another way.</p>' : ''}
 <div class="sop-actions"><button type="button" class="sop-btn sop-btn-primary" data-act="build-process" data-k="build"${sel && sel.sop && (sel.sop.current || sel.sop.future) ? '' : ' disabled'}>Build my SOP draft</button></div></section>${sr}`;
     }
-    function speechOk() { return !!(root.SpeechRecognition || root.webkitSpeechRecognition); }
+    // Voice typing needs the browser's speech recognition and a page that's allowed to use the microphone.
+    function speechOk() {
+      if (!(root.SpeechRecognition || root.webkitSpeechRecognition)) return false;
+      try { const fp = document.permissionsPolicy || document.featurePolicy; if (fp && fp.allowsFeature && !fp.allowsFeature('microphone')) return false; } catch { /* unknown: offer it */ }
+      return true;
+    }
     function renderTalk() {
       const t = def.talk;
       el.innerHTML = `<section class="sop-create"><p class="sop-crumb"><button type="button" class="sop-link" data-act="create" data-k="back-create">← Ways to start</button></p>
@@ -626,8 +631,17 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
       const base = st.draft.talk;
       let heard = '';
       recog.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) heard += `${ev.results[i][0].transcript.trim()} `; st.draft.talk = `${base}${base && !/\s$/.test(base) ? ' ' : ''}${heard}`.trimStart(); const ta = el.querySelector('[data-draft="talk"]'); if (ta) ta.value = st.draft.talk; };
-      recog.onerror = () => { const s2 = el.querySelector('[data-mic-state]'); if (s2) s2.textContent = 'Voice typing stopped. Check microphone permission, or type instead.'; };
-      recog.onend = () => { if (st.listening) { st.listening = false; recog = null; if (!destroyed && st.view === 'talk') rerender(); } };
+      recog.onerror = ev => {
+        const why = ev && ev.error;
+        const msg = why === 'not-allowed' || why === 'service-not-allowed' ? 'Your browser didn’t allow the microphone. Allow it in the address bar, or use your keyboard’s microphone key, or type instead.'
+          : why === 'no-speech' ? 'I didn’t hear anything. Try again, a little closer to the microphone.'
+          : why === 'audio-capture' ? 'No microphone was found. Use your keyboard’s microphone key, or type instead.'
+          : why === 'network' ? 'Voice typing needs an internet connection. Try again, or type instead.'
+          : 'Voice typing stopped. Try again, or type instead.';
+        st.listening = false; recog = null;
+        if (!destroyed && st.view === 'talk') { rerender(); const s2 = el.querySelector('[data-mic-state]'); if (s2) s2.textContent = msg; }
+      };
+      recog.onend = () => { if (st.listening && recog) { st.listening = false; recog = null; if (!destroyed && st.view === 'talk') rerender(); } };
       try { recog.start(); st.listening = true; } catch { st.listening = false; }
       rerender();
     }
