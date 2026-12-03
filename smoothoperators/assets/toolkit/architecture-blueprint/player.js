@@ -197,7 +197,9 @@ ${sec ? `<p class="abp-small"><a class="abp-link" href="#${pid}-s-${esc(sec.id)}
       const doc = E.blueprint(def, st.a, related);
       el.innerHTML = `<section class="abp-bp" aria-labelledby="${pid}-bh">
 <header class="abp-bp-head"><p class="abp-kicker">${esc(def.document.brand)} · Week One</p><h2 id="${pid}-bh" class="abp-title" tabindex="-1">${esc(doc.title)}</h2>
-<p class="abp-bp-biz">${esc(doc.business || 'Your business')}</p><p class="abp-small abp-muted">Generated ${esc(fmtDate(doc.generated_at))} · Version ${esc(doc.version)}${doc.updated_at ? ` · Last updated ${esc(fmtDate(doc.updated_at))}` : ''}</p>
+${st.editingName || !doc.business ? `<div class="abp-namebox"><label for="${pid}-bn">Business name on your Blueprint</label><div class="abp-row"><input id="${pid}-bn" type="text" maxlength="160" value="${esc(doc.business)}" placeholder="Your business name" data-bname><button type="button" class="abp-btn abp-btn-sm abp-btn-primary" data-bnsave>Save name</button>${doc.business ? '<button type="button" class="abp-link" data-bncancel>Cancel</button>' : ''}</div>
+<p class="abp-small abp-muted">Used on your Blueprint, PDF and presentation prompt. It doesn’t change your application.</p></div>`
+  : `<p class="abp-bp-biz">${esc(doc.business)} <button type="button" class="abp-link abp-small" data-bnedit>Edit business name</button></p>`}<p class="abp-small abp-muted">Generated ${esc(fmtDate(doc.generated_at))} · Version ${esc(doc.version)}${doc.updated_at ? ` · Last updated ${esc(fmtDate(doc.updated_at))}` : ''}</p>
 <p class="abp-small abp-muted" data-ai-status aria-live="polite"></p></header>
 <div class="abp-review"><h3>${esc(def.review.headline)}</h3><p>${esc(def.review.body)}</p><p class="abp-legend"><span class="abp-src abp-src-input">Your input</span> <span class="abp-src abp-src-ai">AI interpretation</span> <span class="abp-src abp-src-rec">Recommendation</span></p></div>
 <div class="abp-actions-bar" role="group" aria-label="Blueprint actions"><button type="button" class="abp-btn abp-btn-secondary" data-pdf>Download PDF</button><button type="button" class="abp-btn abp-btn-secondary" data-print>Print Blueprint</button><button type="button" class="abp-btn abp-btn-secondary" data-present>Create a Presentation</button><button type="button" class="abp-btn abp-btn-quiet" data-replay>Replay My Week in Review</button><span class="abp-small abp-muted" data-act-msg aria-live="polite"></span></div>
@@ -210,6 +212,15 @@ ${doc.sections.map(s => `<section class="abp-sec" id="${pid}-s-${esc(s.id)}" ari
       q('[data-present]').addEventListener('click', openPresentation);
       q('[data-replay]').addEventListener('click', () => startStory(0));
       q('[data-closing]').addEventListener('click', () => go('closing'));
+      const be = q('[data-bnedit]');
+      if (be) be.addEventListener('click', () => { st.editingName = true; render(true); q('[data-bname]').focus(); });
+      const bs = q('[data-bnsave]');
+      if (bs) {
+        const saveName = () => { const v = q('[data-bname]').value.trim(); if (!v) { q('[data-bname]').focus(); return; } st.a.business_name = v; st.editingName = false; changed(); render(true); const e2 = el.querySelector('[data-bnedit]'); if (e2) e2.focus(); };
+        bs.addEventListener('click', saveName);
+        q('[data-bname]').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveName(); } });
+        const bc = q('[data-bncancel]'); if (bc) bc.addEventListener('click', () => { st.editingName = false; render(true); });
+      }
       el.querySelectorAll('[data-rec]').forEach(b => b.addEventListener('click', () => {
         const id = b.dataset.oid;
         if (b.dataset.rec === 'clear') delete st.a.recs[id]; else st.a.recs[id] = { status: b.dataset.rec, text: '' };
@@ -257,7 +268,7 @@ ${doc.sections.map(s => `<section class="abp-sec" id="${pid}-s-${esc(s.id)}" ari
       if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
       q('[data-close]').focus();
     }
-    const slug = () => ((related && related.profile && related.profile.business && related.profile.business.name) || 'business').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'business';
+    const slug = () => (E.blueprint(def, st.a, related).business || 'business').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'business';
     function saveFile(blob, name) { const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = name; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(a2.href), 2000); }
 
     // ------------------------------------------------------------ PDF (host loads jsPDF on demand)

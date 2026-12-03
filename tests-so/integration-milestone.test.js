@@ -39,6 +39,11 @@ test('Day 7 opens the milestone with the member’s Business Profile and links t
   assert.equal(p.days[1].status, 'completed');
   assert.ok(p.private.operations_audit.strengths.includes('Mission'), 'strengths come through');
   assert.ok(p.shareable.business_structure.functions.length > 5);
+  // A name typed on the Day 6 document flows into the profile for the Blueprint.
+  await h.sql`update so_days set tool_id = 'working-standards' where day_number = 6`;
+  await h.api('PUT', 'day/6/tool', { token: m.token, body: { answers: { doc: { company_name: 'Bright Path' } } } });
+  assert.equal((await h.api('GET', 'day/7/tool', { token: m.token })).body.related.profile.business.document_names.standards, 'Bright Path');
+  await h.sql`update so_days set tool_id = null where day_number = 6`;
   const card = (await h.api('GET', 'tools', { token: m.token })).body.tools.find(t => t.day_number === 7);
   assert.equal(card.kind, 'milestone');
 });

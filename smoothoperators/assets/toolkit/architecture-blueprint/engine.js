@@ -51,6 +51,7 @@
       reflection: { text: para(r.text, L.text), commitment: str(r.commitment, L.short), saved_at: iso(r.saved_at),
         journal_note_id: typeof r.journal_note_id === 'string' && /^[0-9a-f-]{36}$/i.test(r.journal_note_id) ? r.journal_note_id : null },
       story_seen_at: iso(a.story_seen_at),
+      business_name: str(a.business_name, 160),
       step: ['opening', 'story', 'blueprint', 'closing'].includes(a.step) ? a.step : 'opening',
     };
   }
@@ -62,6 +63,8 @@
 
   // ------------------------------------------------------------ facts from the Business Profile
   // One compact, deterministic reading of Days 1–6 that scenes, sections and the alignment review share.
+  // Apply the member's own blueprint name (saved with the milestone) on top of the related data.
+  const withName = (answers, related) => { const n = answers && typeof answers.business_name === 'string' ? answers.business_name.trim() : ''; return n ? Object.assign({}, related, { business_name_override: n.slice(0, 160) }) : related; };
   function facts(def, related) {
     const P = (related && related.profile) || {};
     const sh = P.shareable || {}, pr = P.private || {};
@@ -86,8 +89,10 @@
     const d3values = lead ? arr(lead.values) : [];
     const valueNames = uniq([...d3values.map(v => v.name), ...standards.map(s => s.value).filter(Boolean)]);
     const audit = pr.operations_audit || {};
+    // The name on documents: what they set here, else what they typed on Day 6 or Day 3, else their application.
+    const names = (P.business && P.business.document_names) || {};
     return {
-      business: (P.business && P.business.name) || '', days, done, started,
+      business: (related && related.business_name_override) || names.standards || names.leadership || (P.business && P.business.name) || '', application_name: (P.business && P.business.name) || '', days, done, started,
       completed_days: [1, 2, 3, 4, 5, 6].filter(done), started_days: [1, 2, 3, 4, 5, 6].filter(started),
       audit: { profile: audit.profile || null, gaps: arr(audit.gaps), strengths: arr(audit.strengths) },
       objective: bs && bs.objective ? bs.objective.label : '', objectives: bs ? arr(bs.objectives).map(o => o.label) : [],
@@ -112,6 +117,7 @@
 
   // ------------------------------------------------------------ the story (eight scenes)
   function scenes(def, answers, related) {
+    related = withName(answers, related);
     const F = facts(def, related);
     const a = normalize(def, answers);
     const ai = a.ai && a.ai.sig === signature(def, related) ? a.ai : null;
@@ -269,6 +275,7 @@
   function signature(def, related) { return hash(JSON.stringify([facts(def, related).business, observations(def, related).map(o => [o.id, o.observed]), scenesInput(def, related)])); }
   function scenesInput(def, related) { const F = facts(def, related); return [F.completed_days, F.functions.length, F.roles.length, F.decisions.length, F.standards.length, F.philosophy.slice(0, 200)]; }
   function executiveSummary(def, answers, related) {
+    related = withName(answers, related);
     const a = normalize(def, answers);
     if (a.ai && a.ai.sig === signature(def, related) && a.ai.executive_summary) return { text: a.ai.executive_summary, ai: true };
     const F = facts(def, related);
@@ -302,6 +309,7 @@
   // ------------------------------------------------------------ the document (ten sections of typed blocks)
   // Block sources: 'input' (the member's own words or choices), 'ai' (AI interpretation), 'rec' (recommendation), 'rule'.
   function blueprint(def, answers, related, nowIso) {
+    related = withName(answers, related);
     const a = normalize(def, answers);
     const F = facts(def, related);
     const O = observations(def, related);
@@ -387,6 +395,7 @@
     return L.join('\n').trim();
   }
   function presentationPrompt(def, answers, related, o) {
+    related = withName(answers, related);
     const opts = o || {};
     const doc = blueprint(def, answers, related);
     const purpose = (def.presentation.purposes.find(p => p.id === opts.purpose) || def.presentation.purposes[def.presentation.purposes.length - 1]);
@@ -404,6 +413,7 @@ ${blueprintText(doc, { includePrivate })}`;
 
   // ------------------------------------------------------------ AI synthesis (host-provided)
   function synthesisPrompt(def, answers, related) {
+    related = withName(answers, related);
     const F = facts(def, related);
     const O = observations(def, related);
     const S = scenes(def, {}, related);
@@ -434,13 +444,46 @@ Write: "executive_summary" (4–6 sentences), "scenes" (one narrative per scene 
     return { system, prompt, schema, sig: signature(def, related), max_tokens: 8000, timeout_ms: 55000 };
   }
   function cleanSynthesis(def, answers, related, reply) {
+    related = withName(answers, related);
     if (!reply || typeof reply.executive_summary !== 'string') return null;
+    const ok = groundedCheck(def, related);
     const sceneIds = new Set(def.scenes.map(s => s.id).filter(id => id !== 'built'));
     const obs = new Set(observations(def, related).map(o => o.id));
     const L = def.limits;
-    return { sig: signature(def, related), generated_at: new Date().toISOString(), executive_summary: para(reply.executive_summary, L.text),
-      scenes: Object.fromEntries(arr(reply.scenes).filter(x => x && sceneIds.has(x.id) && typeof x.narrative === 'string').map(x => [x.id, para(x.narrative, 900)])),
-      alignment: Object.fromEntries(arr(reply.alignment).filter(x => x && obs.has(x.id)).map(x => [x.id, { observed: para(x.observed, 800), why: para(x.why, 800), meaning: para(x.meaning, 800), adjustment: para(x.adjustment, 800) }])) };
+    // Anything that fails the fact-check is dropped, and the rule-based wording shows instead.
+    const keep = (t, max) => { const v = para(t, max); return v && ok(v) ? v : ''; };
+    return { sig: signature(def, related), generated_at: new Date().toISOString(), executive_summary: keep(reply.executive_summary, L.text),
+      scenes: Object.fromEntries(arr(reply.scenes).filter(x => x && sceneIds.has(x.id) && typeof x.narrative === 'string').map(x => [x.id, keep(x.narrative, 900)]).filter(([, v]) => v)),
+      alignment: Object.fromEntries(arr(reply.alignment).filter(x => x && obs.has(x.id)).map(x => { const f = { observed: keep(x.observed, 800), why: keep(x.why, 800), meaning: keep(x.meaning, 800), adjustment: keep(x.adjustment, 800) };
+        return [x.id, f.observed ? f : null]; }).filter(([, v]) => v)) };
+  }
+
+  // ------------------------------------------------------------ fact-check for AI wording
+  // AI text may only restate the member's data. It fails if it brings in a number that isn't in their data,
+  // claims outside evidence (research, statistics, benchmarks, experts), or says a documented plan is done.
+  const OUTSIDE = /\b(research|studies|study|surveys?|data)\s+(shows?|suggests?|finds?|found|indicates?|proves?)\b|\baccording to\b|\bstatistic(s|ally)?\b|\bon average\b|\bindustry (average|benchmark|standard)s?\b|\bbenchmarks?\b|\bexperts? (say|agree|recommend)\b|\b(most|many|the majority of|\d+% of) (businesses|companies|owners|leaders|founders|organizations)\b|\bproven\b|\bscientific/i;
+  const DONE = /\byou(’|')?ve (already )?(implemented|rolled out|put in place|transformed|eliminated|fixed|solved)\b|\byou have (already )?(implemented|rolled out|put in place|transformed|eliminated|fixed|solved)\b|\bis now (fully )?(running|in place|implemented|operating)\b|\bnow runs without you\b/i;
+  function groundedCheck(def, related) {
+    const F = facts(def, related);
+    const source = JSON.stringify([F, observations(def, related).map(o => [o.observed, o.why, o.meaning, o.adjustment]), scenes(def, {}, related).map(s => [s.narrative, s.insights])]);
+    const known = new Set((source.match(/\d+(?:\.\d+)?/g) || []).map(n => String(Number(n))));
+    const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+    // The most of each thing this member has: a number next to the noun can't exceed it.
+    const MAX = { function: F.functions.length, role: F.roles.length, decision: F.decisions.length, standard: F.standards.length, value: F.valueNames.length,
+      outcome: F.outcomes.length, exercise: 6, day: 7, activity: F.raci.length, gap: F.audit.gaps.length, strength: F.audit.strengths.length };
+    const NOUN = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?:\w+\s+){0,2}?(functions?|roles?|decisions?|standards?|values?|outcomes?|exercises?|days?|activit(?:y|ies)|gaps?|strengths?)\b/gi;
+    return text => {
+      if (OUTSIDE.test(text) || DONE.test(text)) return false;
+      for (const n of (text.match(/\d+(?:\.\d+)?/g) || [])) if (!known.has(String(Number(n)))) return false;
+      let m;
+      NOUN.lastIndex = 0;
+      while ((m = NOUN.exec(text))) {
+        const n = /\d/.test(m[1]) ? Number(m[1]) : WORDNUM[m[1].toLowerCase()];
+        const noun = m[2].toLowerCase().replace(/ies$/, 'y').replace(/s$/, '');
+        if (noun in MAX && n > MAX[noun]) return false;
+      }
+      return true;
+    };
   }
 
   // ------------------------------------------------------------ completion & host hooks
@@ -473,6 +516,6 @@ Write: "executive_summary" (4–6 sentences), "scenes" (one narrative per scene 
     return p;
   }
 
-  return { TOOL_ID, SCHEMA_VERSION, normalize, facts, scenes, observations, signature, executiveSummary, priorities, blueprint, blueprintText, presentationPrompt,
+  return { TOOL_ID, SCHEMA_VERSION, normalize, facts, groundedCheck, withName, scenes, observations, signature, executiveSummary, priorities, blueprint, blueprintText, presentationPrompt,
     synthesisPrompt, cleanSynthesis, validateSubmit, hasAnyAnswer, deriveStatus, progress, computeResults, resultLabel, journalNote, blueprintSection, checkDefinition };
 });

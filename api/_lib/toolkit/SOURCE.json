@@ -15,15 +15,15 @@
     },
     "role-architect": {
       "current_version": 1,
-      "toolkit_commit": "1ba1161"
+      "toolkit_commit": "1b445ef"
     },
     "working-standards": {
       "current_version": 1,
-      "toolkit_commit": "790ce69"
+      "toolkit_commit": "1b445ef"
     },
     "architecture-blueprint": {
       "current_version": 1,
-      "toolkit_commit": "fb11e6c"
+      "toolkit_commit": "1b445ef"
     }
   }
 }

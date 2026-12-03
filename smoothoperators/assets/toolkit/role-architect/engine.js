@@ -1183,12 +1183,22 @@ Write: "summary" (an executive summary, 3–4 sentences), "implications" (one pe
       recommendations: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['finding_id', 'text'], properties: { finding_id: { type: 'string' }, text: { type: 'string' } } } } } };
     return { system, prompt, schema, sig: an.sig };
   }
+
+  // Fact-check for AI wording: drop any text that adds numbers not in the findings, claims outside evidence
+  // (research, statistics, benchmarks, experts) or says a documented plan is already done.
+  const AI_OUTSIDE = /\b(research|studies|study|surveys?|data)\s+(shows?|suggests?|finds?|found|indicates?|proves?)\b|\baccording to\b|\bstatistic(s|ally)?\b|\bon average\b|\bindustry (average|benchmark|standard)s?\b|\bbenchmarks?\b|\bexperts? (say|agree|recommend)\b|\b(most|many|the majority of|\d+% of) (businesses|companies|owners|leaders|founders|organizations)\b|\bproven\b|\bscientific/i;
+  const AI_DONE = /\byou(’|')?ve (already )?(implemented|rolled out|put in place|transformed|eliminated|fixed|solved)\b|\byou have (already )?(implemented|rolled out|put in place|transformed|eliminated|fixed|solved)\b/i;
+  function aiGrounded(sourceJson) {
+    const known = new Set((String(sourceJson).match(/\d+(?:\.\d+)?/g) || []).map(n => String(Number(n))));
+    return t => !AI_OUTSIDE.test(t) && !AI_DONE.test(t) && (String(t).match(/\d+(?:\.\d+)?/g) || []).every(n => known.has(String(Number(n))));
+  }
   function cleanSynthesis(def, answers, related, reply) {
     const an = decisionAnalysis(def, answers, related);
     const ids = new Set(an.findings.map(f => f.id));
     if (!reply || typeof reply.summary !== 'string') return null;
-    const pick = list => Object.fromEntries(arr(list).filter(x => x && ids.has(x.finding_id) && typeof x.text === 'string').map(x => [x.finding_id, para(x.text, 800)]));
-    return { sig: an.sig, summary: para(reply.summary, 1500), implications: pick(reply.implications), recommendations: pick(reply.recommendations), generated_at: new Date().toISOString() };
+    const ok = aiGrounded(JSON.stringify(an));
+    const pick = list => Object.fromEntries(arr(list).filter(x => x && ids.has(x.finding_id) && typeof x.text === 'string' && ok(x.text)).map(x => [x.finding_id, para(x.text, 800)]));
+    return { sig: an.sig, summary: ok(reply.summary) ? para(reply.summary, 1500) : '', implications: pick(reply.implications), recommendations: pick(reply.recommendations), generated_at: new Date().toISOString() };
   }
 
   return { TOOL_ID, SCHEMA_VERSION, STEPS, ACTIONS, uid, normalize, blankRole, roleFromFunction, duplicateRole, canDelete, validateStep, roleValidation, isComplete,

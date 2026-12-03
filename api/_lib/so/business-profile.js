@@ -68,7 +68,10 @@ async function businessProfile(sql, userId, cohortId) {
   const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   return {
     profile_version: PROFILE_VERSION,
-    business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null },
+    business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
+      // Names the member typed on their Day 3 and Day 6 documents (they may prefer a shorter brand name).
+      document_names: { leadership: leadership && leadership.business_name && leadership.business_name !== (intake && intake.business_name) ? leadership.business_name : null,
+        standards: standards && standards.company_name ? standards.company_name : null } },
     updated_at: stamps.length ? new Date(Math.max(...stamps)).toISOString() : null,
     days,
     shareable: {
