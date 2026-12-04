@@ -66,11 +66,15 @@
   .ht-keep-h { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; margin: 0 0 .5rem; color: var(--ink); }
   .ht-keep p { margin: 0 0 1.2rem; color: var(--text); }
   .ht-print-head { display: none; }
+  /* While printing, the map is laid out at paper width so its lines line up. */
+  body.ht-printing .bfm-final { width: 680px; max-width: none; }
   [hidden] { display: none !important; }
   /* Printing keeps only the finished map (or, before it's finished, the tool). */
   @media print {
     @page { margin: 14mm; }
     body { background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bfm-final { width: 680px; max-width: none; }
     .skip, #ht-welcome, #ht-intro, #ht-close, .ht-foot, .ht-pill, .ht-tool-note, .ht-noprint, .bfm-maptools, .bfm-next, .bfm-edit-h { display: none !important; }
     .ht-tool { background: #fff; border: 0; }
     .ht-tool .ht-wrap { padding: 0; max-width: none; }
@@ -138,7 +142,7 @@
     <div class="ht-wrap ht-wide">
       <div class="ht-tool-head"><h2 id="ht-tool-h" tabindex="-1">Business Function Map</h2><span class="ht-pill">Trial · nothing is saved</span></div>
       <p class="ht-tool-note">Reminder: this sample isn’t saved anywhere. When you finish, you can print your map to keep it.</p>
-      <p class="ht-print-head" aria-hidden="true">Business Function Map · prepared for <span data-print-who></span> · <span data-print-date></span></p>
+      <p class="ht-print-head" aria-hidden="true">Prepared for <span data-print-who></span> · <span data-print-date></span></p>
       <div id="ht-map"><p class="loading" role="status">Loading the Business Function Map…</p></div>
     </div>
   </section>
@@ -203,7 +207,13 @@
   function unmarkPrint() { document.querySelectorAll('.ht-noprint').forEach(n => n.classList.remove('ht-noprint')); }
   addEventListener('beforeprint', markPrint);
   addEventListener('afterprint', unmarkPrint);
-  $('ht-print').addEventListener('click', () => { markPrint(); print(); });
+  $('ht-print').addEventListener('click', () => {
+    markPrint();
+    document.body.classList.add('ht-printing');
+    dispatchEvent(new Event('resize')); // the map redraws its lines for the narrower width
+    setTimeout(() => print(), 400);
+  });
+  addEventListener('afterprint', () => { if (document.body.classList.contains('ht-printing')) { document.body.classList.remove('ht-printing'); dispatchEvent(new Event('resize')); } });
 
   // 2 → 3: mount the tool with an adapter that keeps everything in memory.
   let mounted = false;

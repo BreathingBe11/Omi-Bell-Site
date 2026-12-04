@@ -49,6 +49,20 @@ test('HUED trial: welcome → goals → Business Function Map with nothing saved
 
   await expect(page.getByRole('heading', { name: 'Omi would love to work with you, Jordan.' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Talk with Omi' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your map isn’t saved' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print my map' })).toBeVisible();
+  // Printing keeps only the finished map and who it was prepared for.
+  await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+  await page.getByRole('button', { name: 'Print my map' }).click();
+  await page.waitForFunction(() => window.__printed === 1);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.bfm-final')).toBeVisible();
+  await expect(page.locator('.ht-print-head')).toContainText('Prepared for Jordan Rivers, Founder');
+  await expect(page.locator('#ht-close')).toBeHidden();
+  await expect(page.locator('#ht-intro')).toBeHidden();
+  if (process.env.HUED_SHOT) { await page.screenshot({ path: `${process.env.HUED_SHOT}-${test.info().project.name}-print.png`, fullPage: true }); await page.pdf({ path: `${process.env.HUED_SHOT}-${test.info().project.name}.pdf`, format: 'Letter' }); }
+  await page.emulateMedia({ media: 'screen' });
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
   expect(await axe(page)).toEqual([]);
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
