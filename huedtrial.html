@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HUED Smooth Operator Portal</title>
+<meta name="description" content="A private trial of the Smooth Operators toolkit, prepared by Omi Bell for HUED.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/smoothoperators/assets/so.css">
+<link rel="stylesheet" href="/smoothoperators/assets/toolkit/_components/components.css">
+<link rel="stylesheet" href="/smoothoperators/assets/toolkit/business-function-map/player.css">
+<style>
+  /* HUED trial: one centered column, Smooth Operators' light look (cream, ink, teal, gold). */
+  body { background: var(--cream); color: var(--text); margin: 0; }
+  .ht-wrap { max-width: 46rem; margin: 0 auto; padding: clamp(2.5rem, 8vw, 5.5rem) 16px 4rem; }
+  .ht-wide { max-width: 72rem; }
+  .ht-brand { display: flex; align-items: center; gap: .6rem; font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--teal-deep); font-weight: 500; margin: 0 0 1.6rem; }
+  .ht-brand::before { content: ""; width: 2.2rem; height: 1px; background: var(--gold); }
+  .ht-h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.3rem, 6.5vw, 3.8rem); line-height: 1.05; margin: 0 0 1.2rem; color: var(--ink); }
+  .ht-h1 em { font-style: italic; color: var(--teal-deep); }
+  .ht-lead { font-size: 1.12rem; color: var(--muted); margin: 0 0 2rem; max-width: 34rem; }
+  .ht-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: clamp(1.25rem, 4vw, 2rem); box-shadow: 0 1px 0 rgba(14, 43, 58, .03), 0 18px 40px -28px rgba(14, 43, 58, .25); }
+  .ht-q { font-family: var(--serif); font-size: clamp(1.5rem, 4vw, 1.9rem); font-weight: 500; color: var(--ink); margin: 0 0 1.1rem; line-height: 1.2; }
+  .ht-field { display: grid; gap: .35rem; margin: 0 0 1.1rem; }
+  .ht-field label { font-weight: 600; font-size: .92rem; color: var(--ink); }
+  .ht-field input { font: inherit; font-size: 1.02rem; padding: .8rem .9rem; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; color: var(--ink); min-height: 48px; width: 100%; box-sizing: border-box; }
+  .ht-field input:focus-visible { outline: 3px solid rgba(0, 123, 143, .35); outline-offset: 1px; border-color: var(--teal); }
+  .ht-err { color: #A23838; font-size: .9rem; margin: -.4rem 0 1rem; }
+  .ht-small { font-size: .86rem; color: var(--muted); margin: 1rem 0 0; }
+  .ht-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+
+  /* The reveal: each line arrives in turn. */
+  .ht-step { opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s ease; }
+  .ht-step.is-in { opacity: 1; transform: none; }
+  .ht-hello { font-family: var(--serif); font-weight: 400; font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1.05; margin: 0 0 1.4rem; color: var(--ink); }
+  .ht-hello span { color: var(--teal-deep); font-style: italic; }
+  .ht-says { font-size: clamp(1.1rem, 2.6vw, 1.3rem); line-height: 1.6; color: var(--text); margin: 0 0 2.4rem; max-width: 38rem; }
+  .ht-says strong { color: var(--ink); font-weight: 600; }
+  .ht-sec-h { font-family: var(--serif); font-weight: 500; font-size: clamp(1.6rem, 4.2vw, 2.2rem); color: var(--ink); margin: 0 0 .6rem; line-height: 1.15; }
+  .ht-goals { list-style: none; padding: 0; margin: 1.4rem 0 2.6rem; display: grid; gap: .75rem; counter-reset: g; }
+  .ht-goal { display: grid; grid-template-columns: 2.4rem 1fr; gap: .9rem; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; counter-increment: g; }
+  .ht-goal::before { content: counter(g); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--gold-wash); color: var(--gold-ink); font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+  .ht-goal h3 { font-family: var(--sans); font-size: 1rem; font-weight: 600; color: var(--ink); margin: .15rem 0 .2rem; letter-spacing: 0; }
+  .ht-goal p { margin: 0; color: var(--muted); font-size: .96rem; }
+  .ht-tool-intro { border-left: 3px solid var(--gold); padding: .2rem 0 .2rem 1.2rem; margin: 0 0 1.6rem; }
+  .ht-tool-intro p { margin: 0 0 .7rem; }
+  .ht-trial { display: flex; gap: .75rem; align-items: flex-start; background: var(--teal-wash); border-radius: 10px; padding: .95rem 1.1rem; color: var(--ink); font-size: .95rem; margin: 0 0 1.6rem; }
+  .ht-trial svg { flex: none; margin-top: .15rem; color: var(--teal-deep); }
+  .ht-trial p { margin: 0; }
+
+  /* The tool */
+  .ht-tool { border-top: 1px solid var(--line); background: var(--sand-wash); }
+  .ht-tool-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.4rem; }
+  .ht-tool-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 5vw, 2.8rem); margin: 0; color: var(--ink); }
+  .ht-pill { font-size: .8rem; font-weight: 600; color: var(--gold-ink); background: var(--gold-wash); border-radius: 999px; padding: .35rem .8rem; }
+  .ht-close { text-align: center; }
+  .ht-close .ht-h1 { font-size: clamp(2rem, 5.5vw, 3rem); }
+  .ht-close .ht-lead { margin-left: auto; margin-right: auto; }
+  .ht-close .ht-actions { justify-content: center; }
+  .ht-foot { text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 2.5rem; }
+  .ht-tool-note { margin: -.6rem 0 1.4rem; font-size: .92rem; color: var(--ink); background: var(--gold-wash); border-radius: 8px; padding: .65rem .9rem; }
+  .ht-keep { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; margin: 0 auto 3rem; max-width: 36rem; }
+  .ht-keep-h { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; margin: 0 0 .5rem; color: var(--ink); }
+  .ht-keep p { margin: 0 0 1.2rem; color: var(--text); }
+  .ht-print-head { display: none; }
+  /* While printing, the map is laid out at paper width so its lines line up. */
+  body.ht-printing .bfm-final { width: 680px; max-width: none; }
+  [hidden] { display: none !important; }
+  /* Printing keeps only the finished map (or, before it's finished, the tool). */
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bfm-final { width: 680px; max-width: none; }
+    .skip, #ht-welcome, #ht-intro, #ht-close, .ht-foot, .ht-pill, .ht-tool-note, .ht-noprint, .bfm-maptools, .bfm-next, .bfm-edit-h { display: none !important; }
+    .ht-tool { background: #fff; border: 0; }
+    .ht-tool .ht-wrap { padding: 0; max-width: none; }
+    .ht-tool-head { margin-bottom: .4rem; }
+    .ht-print-head { display: block; font-size: .85rem; color: #5A6872; margin: 0 0 1rem; }
+    .bfm-final { break-inside: avoid; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ht-step { transition: none; opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+
+  <!-- 1. Who am I working with today? -->
+  <section class="ht-wrap" id="ht-welcome" aria-labelledby="ht-welcome-h">
+    <p class="ht-brand">HUED × Smooth Operators</p>
+    <h1 class="ht-h1" id="ht-welcome-h">Welcome to the HUED <em>Smooth Operator</em> Portal.</h1>
+    <p class="ht-lead">A private preview, prepared by Omi Bell.</p>
+    <form class="ht-card" id="ht-form" novalidate>
+      <h2 class="ht-q">Who am I working with today?</h2>
+      <div class="ht-field"><label for="ht-name">Your name</label><input id="ht-name" name="name" type="text" autocomplete="name" maxlength="80" required></div>
+      <div class="ht-field"><label for="ht-title">Your title at the company</label><input id="ht-title" name="title" type="text" autocomplete="organization-title" maxlength="80" placeholder="e.g. Founder &amp; CEO"></div>
+      <p class="ht-err" id="ht-err" role="alert" hidden></p>
+      <button type="submit" class="btn btn-primary btn-lg">Enter the portal</button>
+      <p class="ht-small">This is a trial. Nothing you enter on this page is saved or sent anywhere.</p>
+    </form>
+  </section>
+
+  <!-- 2. The sample Omi prepared -->
+  <section class="ht-wrap" id="ht-intro" aria-labelledby="ht-hello" hidden>
+    <p class="ht-brand ht-step"><span>HUED × Smooth Operators<span data-title></span></span></p>
+    <h1 class="ht-hello ht-step" id="ht-hello" tabindex="-1">Welcome, <span data-name></span>.</h1>
+    <p class="ht-says ht-step">Omi has prepared a sample for you: a look at what you could get when you take part in the <strong>21-day Smooth Operators program</strong>, built to help you set up the way your business runs.</p>
+
+    <div class="ht-step">
+      <h2 class="ht-sec-h">The biggest things you want from your business operating playbook</h2>
+      <p class="ht-says" style="margin-bottom:0">From what Omi has shared, you’re looking for six things:</p>
+    </div>
+    <ol class="ht-goals">
+      <li class="ht-goal ht-step"><div><h3>Business structure</h3><p>How HUED Collective, Hip-Politics and your nonprofit fit together, including a holding company.</p></div></li>
+      <li class="ht-goal ht-step"><div><h3>Investment and partner structure</h3><p>Partner equity, vesting, and bringing in investors.</p></div></li>
+      <li class="ht-goal ht-step"><div><h3>Your team</h3><p>Job descriptions for your first hires.</p></div></li>
+      <li class="ht-goal ht-step"><div><h3>A 3-year plan</h3><p>Revenue goals and priorities for each company.</p></div></li>
+      <li class="ht-goal ht-step"><div><h3>A version for every audience</h3><p>The plan for your team, your investors and your nonprofit funders.</p></div></li>
+      <li class="ht-goal ht-step"><div><h3>Sustainability</h3><p>Breaks, health, family and vacation built into the plan.</p></div></li>
+    </ol>
+
+    <div class="ht-step">
+      <h2 class="ht-sec-h">Today’s tool: the Business Function Map</h2>
+      <div class="ht-tool-intro">
+        <p>Today, we’re showcasing one tool that may work for you. The Business Function Map lays out every part of your business (leadership, sales, delivery, finance and more), who owns each one today, and who should own it next.</p>
+        <p>It’s a good first step toward your structure and your first hires: before you decide which company holds what, or who you hire first, you can see every function and every gap in one picture.</p>
+      </div>
+      <div class="ht-trial">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+        <p><strong>This is just a trial, so none of your data is stored.</strong> Click through and enter real or made-up details to see how it all comes together. If you leave or refresh the page, it starts fresh.</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-lg" id="ht-open">Open the Business Function Map</button>
+    </div>
+  </section>
+
+  <!-- 3. The tool, saved only in this page's memory -->
+  <section class="ht-tool" id="ht-tool" aria-labelledby="ht-tool-h" hidden>
+    <div class="ht-wrap ht-wide">
+      <div class="ht-tool-head"><h2 id="ht-tool-h" tabindex="-1">Business Function Map</h2><span class="ht-pill">Trial · nothing is saved</span></div>
+      <p class="ht-tool-note">Reminder: this sample isn’t saved anywhere. When you finish, you can print your map to keep it.</p>
+      <p class="ht-print-head" aria-hidden="true">Prepared for <span data-print-who></span> · <span data-print-date></span></p>
+      <div id="ht-map"><p class="loading" role="status">Loading the Business Function Map…</p></div>
+    </div>
+  </section>
+
+  <!-- 4. Close -->
+  <section class="ht-wrap ht-close" id="ht-close" aria-labelledby="ht-close-h" hidden>
+    <div class="ht-keep">
+      <h2 class="ht-keep-h">Your map isn’t saved</h2>
+      <p>This sample won’t be stored anywhere, so nothing you entered is kept. If you’d like to keep your map, print it (or save it as a PDF) before you leave or refresh this page.</p>
+      <button type="button" class="btn btn-primary btn-lg" id="ht-print">Print my map</button>
+    </div>
+    <p class="ht-brand" style="justify-content:center">From Omi</p>
+    <h2 class="ht-h1" id="ht-close-h">Omi would love to work with you<span data-name-comma></span>.</h2>
+    <p class="ht-lead">I hope you enjoy using this tool. In the full program, the Business Function Map is one of 21 days of tools that build on each other, toward the structure, team, plan and pace you described.</p>
+    <div class="ht-actions"><a class="btn btn-primary btn-lg" href="/smoothoperators">Explore Smooth Operators</a><a class="btn btn-secondary btn-lg" href="/contact">Talk with Omi</a></div>
+  </section>
+</main>
+<p class="ht-foot">© Omi Bell · A private trial prepared for HUED</p>
+
+<script src="/smoothoperators/assets/toolkit/business-function-map/engine.js"></script>
+<script src="/smoothoperators/assets/toolkit/business-function-map/player.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let person = { name: '', title: '' };
+
+  // 1 → 2: the name stays on this page only.
+  $('ht-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('ht-name').value.trim();
+    if (!name) { const err = $('ht-err'); err.textContent = 'Please enter your name.'; err.hidden = false; $('ht-name').focus(); return; }
+    person = { name, title: $('ht-title').value.trim() };
+    const first = name.split(/\s+/)[0];
+    document.querySelectorAll('[data-name]').forEach(n => { n.textContent = first; });
+    document.querySelectorAll('[data-title]').forEach(n => { n.textContent = person.title ? ` · ${person.title}` : ''; });
+    document.querySelectorAll('[data-name-comma]').forEach(n => { n.textContent = `, ${first}`; });
+    $('ht-welcome').hidden = true;
+    $('ht-intro').hidden = false;
+    window.scrollTo(0, 0);
+    $('ht-hello').focus({ preventScroll: true });
+    const steps = [...document.querySelectorAll('#ht-intro .ht-step')];
+    steps.forEach((s, i) => {
+      // Greeting, then Omi's note, then the goals one by one, then today's tool.
+      const at = reduced ? 0 : i < 3 ? 250 + i * 1100 : 3600 + (i - 3) * 420;
+      setTimeout(() => s.classList.add('is-in'), at);
+    });
+  });
+
+  // Print: only the finished map, with who it was prepared for.
+  function markPrint() {
+    document.querySelectorAll('[data-print-who]').forEach(n => { n.textContent = [person.name, person.title].filter(Boolean).join(', ') || 'HUED'; });
+    document.querySelectorAll('[data-print-date]').forEach(n => { n.textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); });
+    const fin = document.querySelector('#ht-map .bfm-final');
+    if (!fin) return;
+    for (let n = fin; n && n.id !== 'ht-map'; n = n.parentElement) {
+      for (const sib of n.parentElement.children) if (sib !== n) sib.classList.add('ht-noprint');
+    }
+  }
+  function unmarkPrint() { document.querySelectorAll('.ht-noprint').forEach(n => n.classList.remove('ht-noprint')); }
+  addEventListener('beforeprint', markPrint);
+  addEventListener('afterprint', unmarkPrint);
+  $('ht-print').addEventListener('click', () => {
+    markPrint();
+    document.body.classList.add('ht-printing');
+    dispatchEvent(new Event('resize')); // the map redraws its lines for the narrower width
+    setTimeout(() => print(), 400);
+  });
+  addEventListener('afterprint', () => { if (document.body.classList.contains('ht-printing')) { document.body.classList.remove('ht-printing'); dispatchEvent(new Event('resize')); } });
+
+  // 2 → 3: mount the tool with an adapter that keeps everything in memory.
+  let mounted = false;
+  $('ht-open').addEventListener('click', async () => {
+    $('ht-tool').hidden = false;
+    $('ht-tool').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    $('ht-tool-h').focus({ preventScroll: true });
+    if (mounted) return;
+    mounted = true;
+    const box = $('ht-map');
+    try {
+      const res = await fetch('/api/so/trial/tools/business-function-map', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { definition: def, context } = await res.json();
+      const E = OmiToolkit.engines['business-function-map'];
+      let s = { status: 'not_started', answers: {}, submitted_at: null, results: null };
+      const fail = (code, message) => Object.assign(new Error(message), { code });
+      const copy = x => JSON.parse(JSON.stringify(x));
+      const adapter = {
+        async load() { return copy(s); },
+        async save(answers) {
+          s.answers = E.normalize(def, answers);
+          if (s.submitted_at) {
+            const ok = E.validateSubmit(def, s.answers).complete;
+            s.status = ok ? 'completed' : 'in_progress';
+            if (ok) s.results = Object.assign(E.computeResults(def, s.answers, context, null), { generated_at: new Date().toISOString() });
+          } else s.status = E.deriveStatus(s.answers, null);
+          return copy(s);
+        },
+        async submit(answers) {
+          s.answers = E.normalize(def, answers);
+          if (!E.validateSubmit(def, s.answers).complete) throw fail('incomplete', 'Some answers are still needed.');
+          s.submitted_at = s.submitted_at || new Date().toISOString();
+          s.status = 'completed';
+          s.results = Object.assign(E.computeResults(def, s.answers, context, null), { generated_at: new Date().toISOString() });
+          $('ht-close').hidden = false;
+          setTimeout(() => $('ht-close').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 900);
+          return copy(s);
+        },
+      };
+      OmiToolkit.tools['business-function-map'].mount(box, {
+        definition: def, context, adapter,
+        next: { heading: 'You’ve built your first map', body: 'In the program, this map feeds the tools that follow: roles and job descriptions, decision rights, standards, and the blueprint of how your business runs.', actions: [{ label: 'Explore Smooth Operators', href: '/smoothoperators' }] },
+      });
+    } catch (err) {
+      box.innerHTML = '<p class="notice notice-warn" role="alert">The Business Function Map didn’t load. Please refresh the page and try again.</p>';
+    }
+  });
+})();
+</script>
+</body>
+</html>

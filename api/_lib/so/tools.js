@@ -446,4 +446,13 @@ routes['GET admin/members/:id/tools'] = async ({ sql, req, query, params }) => {
   };
 };
 
+// Public trial pages (e.g. omibell.com/huedtrial) let a prospect try one tool with nothing saved.
+// Only the tools listed here are served without signing in.
+const TRIAL_TOOLS = new Set(['business-function-map']);
+routes['GET trial/tools/:id'] = async ({ params }) => {
+  if (!TRIAL_TOOLS.has(params.id)) throw new HttpError(404, 'not_found', 'This tool isn’t available as a trial.');
+  const t = toolkit.get(params.id);
+  return { id: t.id, title: t.title, version: t.current_version, definition: toolkit.definition(t.id), context: CONTEXT };
+};
+
 module.exports = { routes, dayToolCard, CONTEXT };
