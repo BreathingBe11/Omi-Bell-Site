@@ -3,39 +3,43 @@
   "tools": {
     "operations-audit": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "business-function-map": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "leadership-standards": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "role-architect": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "working-standards": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "architecture-blueprint": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "operational-systems-audit": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "tech-model-canvas": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
     },
     "business-process-mapper": {
       "current_version": 1,
-      "toolkit_commit": "0729b26"
+      "toolkit_commit": "5877fd6"
+    },
+    "sop-builder": {
+      "current_version": 1,
+      "toolkit_commit": "5877fd6"
     }
   }
 }

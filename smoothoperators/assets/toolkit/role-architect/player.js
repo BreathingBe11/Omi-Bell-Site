@@ -35,6 +35,37 @@
       assist: null, assistBusy: false, confirm: null, justSaved: false, showArchived: false };
     const save = { inflight: null, dirty: false, attempt: 0, timer: null, debounce: null, status: 'idle' };
     let destroyed = false;
+    // "Build an AI prompt": the role (or decision) so far, then the question for this step.
+    const AI = T.aiPrompt || null;
+    const AI_ASK = {
+      purpose: ['the purpose of a role', 'Help me write why this role exists: the result it is responsible for in my business, in one or two sentences, not a list of tasks.', 'One or two sentences.'],
+      outcomes: ['the key outcomes of a role', 'Help me write 3 to 5 outcomes this role is accountable for: results that can be checked, not tasks.', 'A list, one outcome per line, each starting with a verb or a result.'],
+      responsibilities: ['the responsibilities of a role', 'Help me list the responsibilities that produce these outcomes, so someone in this role knows what they own.', 'A list, one responsibility per line. Note which outcome each one supports.'],
+      standards: ['the performance standards of a role', 'Help me write performance standards for this role that two different people would read the same way (how much, how fast, how well).', 'A list, one standard per line, each specific and measurable where it makes sense.'],
+      collaboration: ['the working relationships of a role', 'Help me describe who this role works with, what they hand each other, and how they communicate.', 'A list, one relationship per line: “With [role]: what they exchange and how.”'],
+    };
+    function aiPromptFor(key) {
+      const base = { tool: 'Role Architect', business: related && related.business_name };
+      const list = xs => (xs || []).map(x => (typeof x === 'string' ? x : x.text)).filter(Boolean).join('\n');
+      if (key.startsWith('dec:')) {
+        const d = (DR().decisions || []).find(x => x.id === key.slice(4)); if (!d) return null;
+        const lv = (def.decision_levels.find(l => l.id === d.level) || {}).label;
+        const P = x => (x ? E.partyLabel(def, st.a, x) : '');
+        return { title: d.name || 'This decision', prompt: AI.compose({ ...base, task: 'a decision right (who decides what, and within which limits)',
+          context: [['Decision', d.name], ['Who handles it', P(d.role_id)], ['Level of authority', lv], ['Final approval', P(d.approver)], ['Boundaries (my draft)', d.boundary],
+            ['Dollar limit', d.threshold_amount == null ? '' : `$${d.threshold_amount}`], ['Other threshold', d.threshold_other], ['Escalate when (my draft)', d.escalate_when], ['Escalate to', P(d.escalate_to)],
+            ['Written standard (draft)', d.standard_edited && d.standard_text ? d.standard_text : E.generatedStandard(def, st.a, d)]],
+          ask: 'Help me set clear limits for this decision: the boundaries the person can decide within, when they must escalate and to whom, and a written standard my team can follow.',
+          format: 'Label the parts “Boundaries:”, “Escalate when:” and “Written standard:” (2 or 3 sentences).' }) };
+      }
+      const r = role(); const A = AI_ASK[key]; if (!r || !A) return null;
+      return { title: `${roleTitle(r)}: ${key}`, prompt: AI.compose({ ...base, task: A[0], ask: A[1], format: A[2],
+        context: [['Role', roleTitle(r)], ['Business functions it covers', [...aiFns(r), r.function_other].filter(Boolean).join(', ')], ['Purpose', r.purpose], ['Outcomes', list(r.outcomes)],
+          ['Responsibilities', list(r.responsibilities)], ['Performance standards', list(r.standards)]] }) };
+    }
+    const aiFns = r => (r.function_ids || []).map(id => fnNames.get(id) || id);
+    const detachAi = AI ? AI.attach(el, aiPromptFor) : () => {};
+
     el.classList.add('ra');
     el.innerHTML = '<p class="ra-muted" role="status">Loading…</p>';
     const fnNames = E.functionNames(def, related);
@@ -242,7 +273,7 @@ ${st.submitted && opts.next ? nextHtml(opts.next) : ''}`;
     function assistBar(step) {
       const acts = STEP_ACTIONS[step] || [];
       const a = st.assist;
-      return `<section class="ra-assist" aria-labelledby="${pid}-as"><h3 id="${pid}-as" class="ra-sr">Suggestions</h3><div class="ra-assist-bar">${acts.map(x => `<button type="button" class="ra-chipbtn" data-assist="${x}"${st.assistBusy ? ' disabled' : ''}>${esc(ACTION_LABEL[x])}</button>`).join('')}</div>
+      return `<section class="ra-assist" aria-labelledby="${pid}-as"><h3 id="${pid}-as" class="ra-sr">Suggestions</h3><div class="ra-assist-bar">${acts.map(x => `<button type="button" class="ra-chipbtn" data-assist="${x}"${st.assistBusy ? ' disabled' : ''}>${esc(ACTION_LABEL[x])}</button>`).join('')}${AI && AI_ASK[step] ? AI.button(step, { compact: true }) : ''}</div>
 <div class="ra-assist-out" aria-live="polite">${st.assistBusy ? '<p class="ra-muted" role="status">Thinking about your role…</p>' : a ? `${a.note ? `<p class="ra-muted ra-small">${esc(a.note)}</p>` : ''}
 ${a.suggestions.length ? `<p class="ra-small ra-assist-src">${a.source === 'ai' ? 'AI suggestions. Accept, edit or dismiss each one; nothing changes until you do.' : 'Suggestions to start from. Accept, edit or dismiss each one; nothing changes until you do.'}${a.suggestions.some(s => s.placeholder) ? ' Fill in anything in [brackets].' : ''}</p>
 <ul class="ra-sugs">${a.suggestions.map((s, i) => `<li class="ra-sug"><p>${s.example ? `<span class="ra-tag">Example</span> ` : ''}${s.from ? `<span class="ra-muted">${esc(s.from)} →</span> ` : ''}${esc(s.text)}${s.replaces && s.replaces !== 'purpose' ? ` <span class="ra-muted ra-small">(replaces ${esc(itemText(s.replaces))})</span>` : ''}</p>
@@ -658,7 +689,7 @@ ${d.level === 'approval' ? `<div class="ra-field"><label for="${p}-ap">Who gives
 ${d.level === 'consult' ? chips(d, 'consult', 'Who is consulted before deciding?', true) : ''}
 ${d.level ? chips(d, 'inform', d.level === 'inform' ? 'Who is informed afterward?' : 'Who else is kept informed?', d.level === 'inform') : ''}
 ${d.level && d.level !== 'consult' ? `<details class="ra-more"${d.consult.length ? ' open' : ''}><summary>Also consult someone</summary>${chips(d, 'consult', 'Consulted', false)}</details>` : ''}
-${d.level ? `<div class="ra-two"><div class="ra-field"><label for="${p}-b">Boundaries <span class="ra-opt">(in plain language)</span></label><input id="${p}-b" type="text" maxlength="${def.limits.text}" value="${esc(d.boundary)}" data-dbound="${esc(d.id)}" placeholder="${esc(lib.boundary_hint ? `e.g. ${lib.boundary_hint}` : 'e.g. within company policy')}"></div>
+${d.level ? `${AI ? AI.button(`dec:${d.id}`, { compact: true }) : ''}<div class="ra-two"><div class="ra-field"><label for="${p}-b">Boundaries <span class="ra-opt">(in plain language)</span></label><input id="${p}-b" type="text" maxlength="${def.limits.text}" value="${esc(d.boundary)}" data-dbound="${esc(d.id)}" placeholder="${esc(lib.boundary_hint ? `e.g. ${lib.boundary_hint}` : 'e.g. within company policy')}"></div>
 <div class="ra-field"><label for="${p}-a">Dollar limit <span class="ra-opt">(optional)</span></label><div class="ra-money"><span aria-hidden="true">$</span><input id="${p}-a" type="number" min="0" step="1" inputmode="decimal" value="${d.threshold_amount == null ? '' : esc(d.threshold_amount)}" data-damt="${esc(d.id)}"></div></div></div>
 <div class="ra-field"><label for="${p}-o">Other threshold <span class="ra-opt">(optional)</span></label><input id="${p}-o" type="text" maxlength="${def.limits.text}" value="${esc(d.threshold_other)}" data-dother="${esc(d.id)}" placeholder="e.g. up to two days of schedule change"></div>
 <div class="ra-two"><div class="ra-field"><label for="${p}-ew">Escalate when <span class="ra-opt">(optional)</span></label><input id="${p}-ew" type="text" maxlength="${def.limits.text}" value="${esc(d.escalate_when)}" data-dwhen="${esc(d.id)}" placeholder="e.g. outside company policy"></div>
@@ -872,7 +903,7 @@ ${done && opts.next ? nextHtml(opts.next) : ''}`,
         el.innerHTML = `<div class="ra-error" role="alert"><p>${esc((e && e.message) || 'This tool couldn’t load.')}</p></div>`;
       }
     })();
-    function destroy() { destroyed = true; clearTimeout(save.timer); clearTimeout(save.debounce); }
+    function destroy() { destroyed = true; detachAi(); clearTimeout(save.timer); clearTimeout(save.debounce); }
     return { destroy, getAnswers: () => clone(st.a), flush: settle };
   }
 

@@ -32,6 +32,27 @@
     const catLabel = id => (def.categories.find(c => c.id === id) || {}).label || '';
     const values = () => ((related && related.leadership && related.leadership.values) || []);
     const roles = () => E.roleList(related);
+
+    // "Build an AI prompt": the standard (or the whole set) so far, then the question.
+    const AI = T.aiPrompt || null;
+    function aiPromptFor(key) {
+      const base = { tool: 'Working Standards Builder', business: (st.a.doc && st.a.doc.company_name) || (related && related.business_name) };
+      const roleNames = x => x.roles.map(id => (id === 'all' ? 'Everyone' : id === 'owner' ? 'Business owner' : (roles().find(r => r.id === id) || {}).title)).concat(x.role_other ? [x.role_other] : []).filter(Boolean).join(', ');
+      if (key === 'std') {
+        const x = cur(); if (!x) return null;
+        return { title: x.name || 'This standard', prompt: AI.compose({ ...base, task: 'one working standard (what exactly is expected of my team)',
+          context: [['Standard name', x.name], ['Category', catLabel(x.category)], ['The value behind it', x.value], ['My values', values().join(', ')], ['The behavior I want', x.behavior],
+            ['The standard (my draft)', x.standard], ['Who it applies to', roleNames(x)], ['When it applies (my draft)', x.trigger], ['How I’ll know it’s met (my draft)', x.success], ['Exceptions (my draft)', x.exception]],
+          ask: 'Help me write this standard so anyone on my team would read it the same way: exactly what is expected, who it applies to, when, how we’ll know it’s met, and any exceptions.',
+          format: 'Label the parts “Standard:” (one or two sentences, specific and observable), “Applies to:”, “When:”, “How we’ll know:” and “Exceptions:”.' }) };
+      }
+      if (key === 'priorities') return { title: 'Implementation priorities', prompt: AI.compose({ ...base, task: 'which working standards to put in place first',
+        context: [['My working standards', st.a.standards.filter(x => !x.archived).map(x => `${x.name || 'Untitled'}${x.standard ? `: ${x.standard}` : ''}`).join('\n')], ['My priorities (draft)', st.a.doc.priorities]],
+        ask: 'Help me choose the order to put these standards in place, starting with the ones that will remove the most friction for my team, and one small, doable first step for each.',
+        format: 'A numbered list of 3 to 5 priorities, one per line.' }) };
+      return null;
+    }
+    const detachAi = AI ? AI.attach(el, aiPromptFor) : () => {};
     const cur = () => st.a.standards.find(s => s.id === st.editId) || null;
     const saved = () => st.a.standards.filter(s => s.status === 'saved' && E.complete(s));
 
@@ -219,7 +240,7 @@ ${rows ? `<textarea id="${pid}-${k}" rows="${rows}" maxlength="${def.limits.text
 <div class="wsb-field"><label for="${pid}-cat">Category <span class="wsb-req">(required)</span></label><select id="${pid}-cat" data-cat data-key="category"><option value="">Choose…</option>${def.categories.map(c => `<option value="${esc(c.id)}"${c.id === s.category ? ' selected' : ''}>${esc(c.label)}</option>`).join('')}</select></div>
 <div class="wsb-field"><label for="${pid}-value">${esc(F.value.label)} <span class="wsb-opt">(optional)</span></label><input id="${pid}-value" type="text" list="${pid}-values" maxlength="${def.limits.name}" data-f="value" value="${esc(s.value)}" placeholder="${values().length ? `Your values: ${esc(values().join(', '))}` : 'e.g. Accountability'}">
 <datalist id="${pid}-values">${values().map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>${values().length ? `<div class="wsb-chips">${values().map(v => `<button type="button" class="wsb-ex" data-val="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : ''}</div>
-${field('behavior')}${field('standard', 3)}
+${field('behavior')}${AI ? AI.button('std', { compact: true }) : ''}${field('standard', 3)}
 <details class="wsb-details"${detailsOpen ? ' open' : ''}><summary>Who, when, how you’ll know, and exceptions</summary>
 <fieldset class="wsb-group wsb-roles"><legend>${esc(F.roles.label)} <span class="wsb-opt">(${esc(F.roles.help)})</span></legend><div class="wsb-chips">
 ${[{ id: 'all', title: 'Everyone' }, ...(roles().some(r => r.arrangement === 'owner') ? [] : [{ id: 'owner', title: 'Business owner' }]), ...roles()].map(r => `<label class="wsb-mini"><input type="checkbox" value="${esc(r.id)}" data-role${s.roles.includes(r.id) ? ' checked' : ''}><span>${esc(r.title)}${r.status === 'future' ? ' (future)' : ''}</span></label>`).join('')}</div>
@@ -347,7 +368,7 @@ ${ai && ai.summary ? `<h4 class="wsb-h4">Summary</h4><p class="wsb-measure">${es
 <section class="wsb-private" aria-labelledby="${pid}-an"><h3 id="${pid}-an">Your Working Standards Analysis</h3>${st.synthBusy && !ai ? '<p class="wsb-small wsb-muted" role="status">Writing your summary…</p>' : ''}${analysisHtml(an, ai)}</section>
 <section class="wsb-docwrap" aria-labelledby="${pid}-doc"><h3 id="${pid}-doc">Your ${esc(doc.title)}</h3><p class="wsb-muted wsb-measure">Your values, standards by category, insights and priorities, ready to share. Update it anytime; it changes as your standards do.</p>
 <div class="wsb-two"><div class="wsb-field"><label for="${pid}-cn">Company name on the document</label><input id="${pid}-cn" type="text" maxlength="${def.limits.name}" value="${esc(st.a.doc.company_name || (related && related.business_name) || '')}" data-cn></div></div>
-<div class="wsb-field"><label for="${pid}-pr">Implementation priorities <span class="wsb-opt">(one per line; leave blank to use your recommended next actions)</span></label><textarea id="${pid}-pr" rows="3" data-pr>${esc(st.a.doc.priorities)}</textarea></div>
+${AI ? AI.button('priorities', { compact: true }) : ''}<div class="wsb-field"><label for="${pid}-pr">Implementation priorities <span class="wsb-opt">(one per line; leave blank to use your recommended next actions)</span></label><textarea id="${pid}-pr" rows="3" data-pr>${esc(st.a.doc.priorities)}</textarea></div>
 <div class="wsb-doctools"><button type="button" class="wsb-btn wsb-btn-quiet" data-print>Print or save as PDF</button><button type="button" class="wsb-btn wsb-btn-quiet" data-download>Download document</button><button type="button" class="wsb-btn wsb-btn-quiet" data-copy>Copy text</button><span class="wsb-muted" data-copy-msg aria-live="polite"></span></div>
 <div class="wsb-doc" data-doc>${docHtml(doc)}</div></section>
 ${st.submitted && opts.next ? nextHtml(opts.next) : ''}`,
@@ -401,7 +422,7 @@ ${(n.actions || []).map((a2, i) => `<a class="wsb-btn ${i || c ? 'wsb-btn-second
         el.innerHTML = `<div class="wsb-error" role="alert"><p>${esc((e && e.message) || 'This tool couldn’t load.')}</p></div>`;
       }
     })();
-    function destroy() { destroyed = true; clearTimeout(save.timer); clearTimeout(save.debounce); }
+    function destroy() { destroyed = true; detachAi(); clearTimeout(save.timer); clearTimeout(save.debounce); }
     return { destroy, getAnswers: () => clone(st.a), flush: settle };
   }
 

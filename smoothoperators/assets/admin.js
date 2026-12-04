@@ -263,7 +263,7 @@ ${ta('content', 'Guidance (optional; blank lines separate paragraphs, lines star
 ${ta('reflection_prompt', 'Reflection question', d.reflection_prompt, 2, `Version ${d.prompt_version}. Editing creates a new version; members who already answered keep the question they saw.`)}
 ${ta('action_body', 'Small doable action', d.action_body, 4)}
 <div class="field"><label for="tool_id">Interactive tool (from the Omi Toolkit)</label><select id="tool_id"><option value="">None</option>
-${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
+${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${t.day ? `${t.day} · ` : ''}${esc(t.title)}</option>`).join('')}</select>
 <p class="help">Shows a Get started card in this day’s Small Doable Actions. Each member’s answers save to their account, and you can read them on their member card.</p></div>
 <div class="field"><label for="practice">Guided practice</label><select id="practice"><option value="">None</option>
 ${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"${practice && practice.resource_id === r.id ? ' selected' : ''}>${esc(r.title)} (${r.status})</option>`).join('')}</select></div>

@@ -140,7 +140,7 @@ function cardOut(row, tool, def) {
   const E = tool.engine;
   const status = row && E.moduleStatus ? E.moduleStatus(def, row.answers, moduleOf(tool)) : row ? row.status : 'not_started';
   const base = { id: tool.id, kind: (tool.manifest && tool.manifest.kind) || 'tool', title: tool.module === 'decisions' ? tool.title.replace(/ \(Role Architect\)$/, '') : def.title, summary: tool.summary || def.summary || '', status,
-    submitted_at: row ? row.submitted_at : null, editable: editable(tool) };
+    submitted_at: row ? row.submitted_at : null, editable: editable(tool), toolkit: !!(tool.manifest && tool.manifest.toolkit_entry) };
   if (E.moduleProgress && tool.module && tool.module !== (tool.manifest && tool.manifest.module)) {
     const p = E.moduleProgress(def, row ? row.answers : {}, tool.module);
     return Object.assign(base, { answered: p.answered, total: p.total, progress_label: p.label, profile: status === 'completed' ? p.label : null });
@@ -326,7 +326,7 @@ routes['POST day/:n/tool/assist'] = async ({ sql, req, now, params }) => {
   const E = a.tool.engine;
   if (!(a.tool.manifest && a.tool.manifest.assist) || !E.assistLocal) throw new HttpError(404, 'not_found', 'This tool doesn’t offer suggestions.');
   const b = H.body(req) || {};
-  const ask = { action: String(b.action || ''), step: String(b.step || ''), role_id: String(b.role_id || ''), target_id: String(b.target_id || ''), text: typeof b.text === 'string' ? b.text.slice(0, 400) : '',
+  const ask = { action: String(b.action || ''), step: String(b.step || ''), role_id: String(b.role_id || ''), target_id: String(b.target_id || ''), text: typeof b.text === 'string' ? b.text.slice(0, Math.min(50000, Number(a.tool.manifest.assist_text_max) || 400)) : '',
     outcome_id: typeof b.outcome_id === 'string' ? b.outcome_id : null };
   const row = req.soPreview ? null : await loadRow(sql, a);
   const def = defFor(a.tool, row ? row.tool_version : a.tool.current_version);
@@ -423,9 +423,13 @@ async function dayToolCard(sql, cohort, day, userId) {
 }
 
 // ------------------------------------------------------------------- admin
+// The Smooth Operators day each tool is built for, so the admin picker can be numbered to match the days.
+const TOOL_DAYS = { 'operations-audit': 1, 'business-function-map': 2, 'leadership-standards': 3, 'role-architect': 4, 'decision-rights': 5,
+  'working-standards': 6, 'architecture-blueprint': 7, 'operational-systems-audit': 8, 'tech-model-canvas': 9, 'business-process-mapper': 10, 'sop-builder': 11 };
 routes['GET admin/tools'] = async ({ sql, req }) => {
   await requireAdmin(req, sql, 'view');
-  return { tools: toolkit.list() };
+  const day = t => (Object.prototype.hasOwnProperty.call(TOOL_DAYS, t.id) ? TOOL_DAYS[t.id] : null);
+  return { tools: toolkit.list().map(t => Object.assign(t, { day: day(t) })).sort((a, b) => (a.day || 99) - (b.day || 99) || a.title.localeCompare(b.title)) };
 };
 
 // Read-only responses for a member's admin profile, each with the definition version they used.
