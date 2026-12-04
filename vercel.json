@@ -2,6 +2,58 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/HuedTrial",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/Huedtrial",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/HUEDtrial",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/HUEDTrial",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/HUEDTRIAL",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/hued-trial",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/Hued-Trial",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/hued",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/Hued",
+      "destination": "/huedtrial",
+      "permanent": false
+    },
+    {
+      "source": "/HUED",
+      "destination": "/huedtrial",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
