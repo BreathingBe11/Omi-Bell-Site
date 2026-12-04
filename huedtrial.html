@@ -61,7 +61,23 @@
   .ht-close .ht-lead { margin-left: auto; margin-right: auto; }
   .ht-close .ht-actions { justify-content: center; }
   .ht-foot { text-align: center; font-size: .8rem; color: var(--muted); padding: 0 16px 2.5rem; }
+  .ht-tool-note { margin: -.6rem 0 1.4rem; font-size: .92rem; color: var(--ink); background: var(--gold-wash); border-radius: 8px; padding: .65rem .9rem; }
+  .ht-keep { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.5rem; margin: 0 auto 3rem; max-width: 36rem; }
+  .ht-keep-h { font-family: var(--serif); font-weight: 500; font-size: 1.6rem; margin: 0 0 .5rem; color: var(--ink); }
+  .ht-keep p { margin: 0 0 1.2rem; color: var(--text); }
+  .ht-print-head { display: none; }
   [hidden] { display: none !important; }
+  /* Printing keeps only the finished map (or, before it's finished, the tool). */
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff; }
+    .skip, #ht-welcome, #ht-intro, #ht-close, .ht-foot, .ht-pill, .ht-tool-note, .ht-noprint, .bfm-maptools, .bfm-next, .bfm-edit-h { display: none !important; }
+    .ht-tool { background: #fff; border: 0; }
+    .ht-tool .ht-wrap { padding: 0; max-width: none; }
+    .ht-tool-head { margin-bottom: .4rem; }
+    .ht-print-head { display: block; font-size: .85rem; color: #5A6872; margin: 0 0 1rem; }
+    .bfm-final { break-inside: avoid; }
+  }
   @media (prefers-reduced-motion: reduce) { .ht-step { transition: none; opacity: 1; transform: none; } }
 </style>
 </head>
@@ -121,12 +137,19 @@
   <section class="ht-tool" id="ht-tool" aria-labelledby="ht-tool-h" hidden>
     <div class="ht-wrap ht-wide">
       <div class="ht-tool-head"><h2 id="ht-tool-h" tabindex="-1">Business Function Map</h2><span class="ht-pill">Trial · nothing is saved</span></div>
+      <p class="ht-tool-note">Reminder: this sample isn’t saved anywhere. When you finish, you can print your map to keep it.</p>
+      <p class="ht-print-head" aria-hidden="true">Business Function Map · prepared for <span data-print-who></span> · <span data-print-date></span></p>
       <div id="ht-map"><p class="loading" role="status">Loading the Business Function Map…</p></div>
     </div>
   </section>
 
   <!-- 4. Close -->
   <section class="ht-wrap ht-close" id="ht-close" aria-labelledby="ht-close-h" hidden>
+    <div class="ht-keep">
+      <h2 class="ht-keep-h">Your map isn’t saved</h2>
+      <p>This sample won’t be stored anywhere, so nothing you entered is kept. If you’d like to keep your map, print it (or save it as a PDF) before you leave or refresh this page.</p>
+      <button type="button" class="btn btn-primary btn-lg" id="ht-print">Print my map</button>
+    </div>
     <p class="ht-brand" style="justify-content:center">From Omi</p>
     <h2 class="ht-h1" id="ht-close-h">Omi would love to work with you<span data-name-comma></span>.</h2>
     <p class="ht-lead">I hope you enjoy using this tool. In the full program, the Business Function Map is one of 21 days of tools that build on each other, toward the structure, team, plan and pace you described.</p>
@@ -167,6 +190,21 @@
     });
   });
 
+  // Print: only the finished map, with who it was prepared for.
+  function markPrint() {
+    document.querySelectorAll('[data-print-who]').forEach(n => { n.textContent = [person.name, person.title].filter(Boolean).join(', ') || 'HUED'; });
+    document.querySelectorAll('[data-print-date]').forEach(n => { n.textContent = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }); });
+    const fin = document.querySelector('#ht-map .bfm-final');
+    if (!fin) return;
+    for (let n = fin; n && n.id !== 'ht-map'; n = n.parentElement) {
+      for (const sib of n.parentElement.children) if (sib !== n) sib.classList.add('ht-noprint');
+    }
+  }
+  function unmarkPrint() { document.querySelectorAll('.ht-noprint').forEach(n => n.classList.remove('ht-noprint')); }
+  addEventListener('beforeprint', markPrint);
+  addEventListener('afterprint', unmarkPrint);
+  $('ht-print').addEventListener('click', () => { markPrint(); print(); });
+
   // 2 → 3: mount the tool with an adapter that keeps everything in memory.
   let mounted = false;
   $('ht-open').addEventListener('click', async () => {
@@ -202,6 +240,7 @@
           s.status = 'completed';
           s.results = Object.assign(E.computeResults(def, s.answers, context, null), { generated_at: new Date().toISOString() });
           $('ht-close').hidden = false;
+          setTimeout(() => $('ht-close').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }), 900);
           return copy(s);
         },
       };
