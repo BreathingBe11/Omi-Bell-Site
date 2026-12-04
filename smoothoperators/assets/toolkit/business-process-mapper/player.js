@@ -161,6 +161,37 @@ ${acts.length ? `<g class="bpm-acts" transform="translate(0,${H + 4})">${acts.ma
     const techs = () => E.techs(def, st.a, related);
     const fns = () => E.functions(def, related).list;
     const whoOf = n => E.whoText(def, st.a, related, n.who);
+
+    // "Build an AI prompt": the process so far, then the question for this part.
+    const AI = T.aiPrompt || null;
+    function aiPromptFor(key) {
+      const p = proc(); if (!p) return null;
+      const d = p.define;
+      const stepsOf = g => (g ? E.live(g).filter(n => !['start', 'end'].includes(n.type)).map((n, i) => `${i + 1}. ${n.name || 'Unnamed step'}${whoOf(n) ? ` (${whoOf(n)})` : ''}`).join('\n') : '');
+      const base = { tool: 'Business Process Mapper', business: related && related.profile && related.profile.business ? related.profile.business.name : null };
+      const ctx = [['Process', d.name], ['What it does', d.description], ['What starts it', d.trigger], ['Steps today', stepsOf(p.current)]];
+      if (key === 'proc') return { title: d.name || 'This process', prompt: AI.compose({ ...base, task: 'describing a business process before I map it', context: ctx,
+        ask: 'Help me describe this process: what it does in one sentence, what starts it, what it produces when it’s done, and the main steps from start to finish in the order they really happen today (not how they should happen).',
+        format: 'Label the parts “Description:”, “What starts it:”, “Done when:” and “Steps:” (a numbered list of 5 to 12 short step names, each starting with a verb, with who does it in brackets).' }) };
+      if (key.startsWith('step:')) {
+        const [, kind, id] = key.split(':'); const g = kind === 'future' ? p.future : p.current; const n = g && g.nodes.find(x => x.id === id); if (!n) return null;
+        return { title: n.name || 'This step', prompt: AI.compose({ ...base, task: `one step of a process${kind === 'future' ? ' (the improved version)' : ''}`,
+          context: [...ctx, ['The step I need help with', n.name], ['Who does it', whoOf(n)], ['What happens (my draft)', n.desc], ['Inputs', n.inputs], ['Outputs', n.outputs], ['Done when', n.criteria], ['Challenges (my draft)', n.challenges]],
+          ask: 'Help me describe this step: what happens in it, what it needs and produces, how we know it’s done, and the problems that tend to come up in it.',
+          format: 'Label the parts “What happens:”, “Inputs:”, “Outputs:”, “Done when:” and “Challenges:”. Keep each to one or two short lines.' }) };
+      }
+      if (key === 'commit') {
+        const c = p.commit || {};
+        let ideas = []; try { ideas = E.improvementOptions(def, st.a, related, p.id).map(o => o.label || o.text || o.name).filter(Boolean); } catch { /* optional context */ }
+        return { title: 'My first improvement', prompt: AI.compose({ ...base, task: 'planning the first improvement to this process',
+          context: [...ctx, ['Steps in my improved version', stepsOf(p.future)], ['Improvements I’m considering', ideas.join('\n')], ['The improvement I chose', c.improvement], ['Why this one (my draft)', c.reason], ['Expected benefit (my draft)', c.benefit],
+            ['Who will implement it', c.owner], ['Resources needed (my draft)', c.resources], ['Dependencies (my draft)', c.dependencies]],
+          ask: 'Help me plan the improvement I chose: why it’s the right one to start with, the benefit I can expect, the resources and dependencies to plan for, and one way to measure whether it worked.',
+          format: 'Label the parts “Why this one:”, “Expected benefit:”, “Resources needed:”, “Dependencies:” and “How I’ll measure it:”. Keep each short.' }) };
+      }
+      return null;
+    }
+    const detachAi = AI ? AI.attach(el, aiPromptFor) : () => {};
     const ownerOf = n => E.isOwner(def, st.a, related, n);
     const stageIdx = id => E.STAGES.indexOf(id);
 
@@ -292,7 +323,7 @@ ${done && opts.next ? nextHtml(opts.next) : ''}
 <ul class="bpm-sugg-list">${sugg.map(s => `<li><button type="button" class="bpm-sugg-b" data-tpl="${esc(s.id)}" data-k="tpl-${esc(s.id)}"><span class="bpm-sugg-n">${esc(s.name)}</span>${s.why.length ? `<span class="bpm-sugg-why">${esc(s.why.join(' · '))}</span>` : ''}</button></li>`).join('')}</ul>
 <p class="bpm-or"><span>or</span></p><button type="button" class="bpm-btn bpm-btn-secondary" data-scratch data-k="scratch">Start from scratch</button></section>` : ''}
 <section class="bpm-form" aria-label="About this process">
-${f('Process name', 'name', 'e.g. Client onboarding')}
+${AI ? AI.button('proc', { compact: true }) : ''}${f('Process name', 'name', 'e.g. Client onboarding')}
 <label class="bpm-field"><span>Business function</span><select data-fn data-k="fn"><option value="">Choose…</option>${fns().map(x => `<option value="${esc(x.id)}"${d.function_id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
 <label class="bpm-field"><span>Process owner</span><span class="bpm-help">Who is accountable for this process working well, overall?</span><select data-owner data-k="owner"><option value="">Choose…</option><option value="me"${ownerVal === 'me' ? ' selected' : ''}>Me</option>${rs.map(r => `<option value="role:${esc(r.id)}"${ownerVal === `role:${r.id}` ? ' selected' : ''}>${esc(r.title)}${r.person ? ` (${esc(r.person)})` : ''}${r.source === 'added' ? ' · added here' : ''}</option>`).join('')}<option value="person"${ownerVal === 'person' ? ' selected' : ''}>Someone else…</option></select></label>
 ${ownerVal === 'person' ? `<label class="bpm-field"><span>Their name or role</span><input type="text" maxlength="60" value="${esc(d.owner.name || '')}" data-owner-name data-k="owner-name"></label>` : ''}
@@ -550,7 +581,7 @@ ${v === 'person' ? `<label class="bpm-field"><span>Their name or role</span><inp
       if (ro) return `<div class="bpm-panel-ro"><p class="bpm-kicker"><span aria-hidden="true">${t.glyph}</span> ${esc(t.label)}</p><h3>${esc(n.name)}</h3>${n.desc ? `<p>${esc(n.desc)}</p>` : ''}<p class="bpm-small">${esc(whoOf(n) || 'No one assigned')}</p></div>`;
       return `<div class="bpm-node-form" data-node-form="${esc(n.id)}"><p class="bpm-kicker"><span aria-hidden="true">${t.glyph}</span> ${esc(t.label)}</p><h3>${esc(n.name || 'New step')}</h3>
 <label class="bpm-field"><span>Step type</span><select data-type data-k="type-${esc(n.id)}">${def.node_types.map(x => `<option value="${x.id}"${x.id === n.type ? ' selected' : ''}>${x.glyph} ${esc(x.label)} — ${esc(x.help)}</option>`).join('')}</select></label>
-${field('Name', 'name')}
+${field('Name', 'name')}${AI && more ? AI.button(`step:${kind}:${n.id}`, { compact: true }) : ''}
 ${more && n.type !== 'automation' && n.type !== 'waiting' ? (kind === 'future' && (n.origin || [])[0] === n.id ? `<p class="bpm-small">Who does it: <strong>${esc(whoOf(n) || 'No one assigned')}</strong>. Use <strong>Delegate</strong> below to change it.</p>` : whoSelect(kind, n, 'data-who')) : ''}
 ${st.form && st.form.addRole ? `<form class="bpm-inline-form" data-role-form><label class="bpm-field"><span>New role title</span><input type="text" maxlength="60" data-new-role data-k="newrole"></label><p class="bpm-small bpm-muted">Kept with your process maps as a proposed role. It isn’t added to your Role Architect blueprints.</p><div class="bpm-row"><button type="submit" class="bpm-btn bpm-btn-sm bpm-btn-secondary" data-k="newrole-b">Add role</button><button type="button" class="bpm-link" data-role-cancel data-k="newrole-c">Cancel</button></div></form>` : ''}
 ${more ? field('What happens (optional)', 'desc', true) : ''}
@@ -839,7 +870,7 @@ ${cmp.risks.length ? `<div class="bpm-risks"><h4>Before you rely on this design<
       const fld = (label, key, ph, area) => `<label class="bpm-field"><span>${esc(label)}</span>${area ? `<textarea rows="2" maxlength="${def.limits.text}" data-c="${key}" placeholder="${esc(ph || '')}" data-k="c-${key}">${esc(c[key] || '')}</textarea>` : `<input type="text" maxlength="${key === 'owner' ? 80 : def.limits.text}" value="${esc(c[key] || '')}" placeholder="${esc(ph || '')}" data-c="${key}" data-k="c-${key}"${key === 'owner' ? ` list="${pid}-owners"` : ''}>`}</label>`;
       frame('commit', `<fieldset class="bpm-field bpm-commit-pick"><legend>Which improvement will you implement first?</legend>${opts2.length ? '<span class="bpm-help">From your future-state design.</span>' : ''}<div class="bpm-radios">${opts2.map(o => `<label class="bpm-radio"><input type="radio" name="${pid}-imp" value="${esc(o.id)}" data-imp${chosen === o.id ? ' checked' : ''} data-k="imp-${esc(o.id)}"><span><span class="bpm-act-tag bpm-act-${o.action}">${icon(o.action)}${esc(def.actions.find(a => a.id === o.action).label)}</span> ${esc(o.text)}</span></label>`).join('')}
 <label class="bpm-radio"><input type="radio" name="${pid}-imp" value="own" data-imp${chosen === 'own' ? ' checked' : ''} data-k="imp-own"><span>Something else</span></label></div></fieldset>
-${chosen ? `<section class="bpm-form">${fld('The improvement', 'improvement', '')}${fld('Why this one', 'reason', 'e.g. It’s the step that holds everything up', true)}${fld('Expected benefit', 'benefit', 'e.g. Clients start sooner, and I get two hours back a week', true)}
+${chosen ? `<section class="bpm-form">${fld('The improvement', 'improvement', '')}${AI ? AI.button('commit', { compact: true }) : ''}${fld('Why this one', 'reason', 'e.g. It’s the step that holds everything up', true)}${fld('Expected benefit', 'benefit', 'e.g. Clients start sooner, and I get two hours back a week', true)}
 <datalist id="${pid}-owners"><option value="Me">${rs.map(r => `<option value="${esc(r.person ? `${r.title} (${r.person})` : r.title)}">`).join('')}</datalist>
 ${fld('Who will implement it?', 'owner', 'A person or role')}${fld('Resources needed', 'resources', 'Time, tools, training or budget', true)}${fld('Dependencies', 'dependencies', 'Anything that has to happen first', true)}
 <label class="bpm-field"><span>Target completion date</span><input type="date" value="${esc(c.date || '')}" data-c="date" data-k="c-date"></label>
@@ -946,7 +977,7 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="bpm-save" data-save role="statu
         el.innerHTML = `<div class="bpm-error" role="alert"><p>${esc((e && e.message) || 'This tool couldn’t load.')}</p></div>`;
       }
     })();
-    function destroy() { destroyed = true; clearTimeout(save.timer); clearTimeout(save.debounce); cleanups.forEach(f => f()); }
+    function destroy() { destroyed = true; detachAi(); clearTimeout(save.timer); clearTimeout(save.debounce); cleanups.forEach(f => f()); }
     return { destroy, getAnswers: () => clone(st.a), flush: settle };
   }
 

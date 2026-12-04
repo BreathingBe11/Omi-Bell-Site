@@ -55,6 +55,11 @@ test('member talks through a task, turns it into their first SOP and completes D
   await first.locator('[data-field="instructions"]').fill('In HoneyBook, choose New project, pick the Onboarding template and enter the client’s details.');
   await page.locator('[data-sec="quality"] > summary').click();
   await page.locator('[data-f="quality.success"]').fill('The client has a signed contract, a paid deposit and a booked kickoff.');
+  // Build an AI prompt: copy-and-paste help for the member's own AI tool, carrying what they've written.
+  await page.locator('[data-sec="quality"]').getByRole('button', { name: 'Build an AI prompt' }).click();
+  await expect(page.locator('[data-aip-panel="sec:quality"] textarea')).toHaveValue(/Quality and Completion[\s\S]*The client has a signed contract/);
+  expect(await axe(page)).toEqual([]);
+  await page.locator('[data-aip-panel="sec:quality"]').getByRole('button', { name: 'Close' }).click();
   expect(await axe(page)).toEqual([]);
   await page.getByRole('button', { name: 'Save SOP' }).click();
   await expect(page.getByRole('heading', { name: 'You’ve documented your first procedure.' })).toBeVisible();

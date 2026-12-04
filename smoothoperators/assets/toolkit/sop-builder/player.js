@@ -56,6 +56,7 @@
     const exitHref = opts.next && opts.next.actions && opts.next.actions[0] ? opts.next.actions[0].href : null;
     const sr = '<p class="sop-sr" role="status" aria-live="polite" data-announce></p>';
     const lab = path => (F[path] || {}).label || path;
+    const AI = T.aiPrompt || null;
 
     // ------------------------------------------------------------ saving
     function setSave(status) {
@@ -351,7 +352,8 @@ ${s.draft_from === 'ai' && Object.keys(s.ai).length + s.steps.reduce((n, x) => n
       el.querySelectorAll('[data-sec-state]').forEach(b => { const ok = E.sectionState(def, s)[b.dataset.secState]; b.textContent = ok ? '✓ Complete' : ''; }); }
     function section(id, inner, s) {
       const S = def.sections.find(x => x.id === id); const ok = E.sectionState(def, s)[id];
-      return `<details class="sop-sec" data-sec="${id}"${st.open.has(id) ? ' open' : ''}><summary data-k="sum-${id}"><span class="sop-sec-t">${esc(S.label)}</span> <span class="sop-sec-ok" data-sec-state="${id}">${ok ? '✓ Complete' : ''}</span></summary><div class="sop-sec-b"><p class="sop-help">${esc(S.lead)}</p>${inner}</div></details>`;
+      const ai = AI && def.ai_prompts && def.ai_prompts[id] ? AI.button(`sec:${id}`) : '';
+      return `<details class="sop-sec" data-sec="${id}"${st.open.has(id) ? ' open' : ''}><summary data-k="sum-${id}"><span class="sop-sec-t">${esc(S.label)}</span> <span class="sop-sec-ok" data-sec-state="${id}">${ok ? '✓ Complete' : ''}</span></summary><div class="sop-sec-b"><p class="sop-help">${esc(S.lead)}</p>${ai}${inner}</div></details>`;
     }
     function editTab(s) {
       const fns = E.functions(def, st.a, related);
@@ -401,7 +403,7 @@ ${textField(s, 'maint.triggers', { rows: 2 })}<div class="sop-grid2"><div class=
       return `<li class="sop-step${open ? ' is-open' : ''}" data-step="${esc(x.id)}"><div class="sop-step-h" draggable="true" data-drag="${esc(x.id)}"><span class="sop-grip" aria-hidden="true" title="Drag to reorder">${icon('grip')}</span><span class="sop-step-n" aria-hidden="true">${i + 1}</span>
 <button type="button" class="sop-step-toggle" aria-expanded="${open}" data-act="step-toggle" data-id="${esc(x.id)}" data-k="stt-${esc(x.id)}"><span class="sop-sr">Step ${i + 1}: </span><span class="sop-step-title">${esc(x.title || 'Untitled step')}</span><span class="sop-step-who">${esc(who || (x.techs.length ? x.techs.map(t => t.name).join(', ') : 'No one assigned'))}</span></button>
 <span class="sop-step-ctl"><button type="button" class="sop-ib" data-act="step-up" data-id="${esc(x.id)}" aria-label="Move step ${i + 1} up"${i === 0 ? ' disabled' : ''} data-k="su-${esc(x.id)}">${icon('up')}</button><button type="button" class="sop-ib" data-act="step-down" data-id="${esc(x.id)}" aria-label="Move step ${i + 1} down"${i === s.steps.length - 1 ? ' disabled' : ''} data-k="sd-${esc(x.id)}">${icon('down')}</button></span></div>
-${open ? `<div class="sop-step-b">${x.src === 'process' ? '<p class="sop-src is-profile">Connected to your Business Profile: from your Business Process Mapper.</p>' : ''}
+${open ? `<div class="sop-step-b">${x.src === 'process' ? '<p class="sop-src is-profile">Connected to your Business Profile: from your Business Process Mapper.</p>' : ''}${AI && def.ai_prompts ? AI.button(`step:${x.id}`, { compact: true }) : ''}
 ${sf('title', lab('step.title'), { area: false, ph: F['step.title'].placeholder })}${sf('instructions', lab('step.instructions'), { rows: 4, ph: F['step.instructions'].placeholder })}
 <div class="sop-grid2">${whoSelect(`st:${x.id}`, x.who, lab('step.who'))}${sf('minutes', lab('step.minutes'), { area: false })}</div>
 ${techPicker(s, x.id, x.techs)}
@@ -808,6 +810,29 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
       put(E.moveStep(def, s, from, to)); changed(); rerender(); announce(`Moved to step ${to + 1}.`);
     }
     function onDragEnd() { dragId = null; el.querySelectorAll('.sop-step.is-dragging,.sop-step.is-over').forEach(x => x.classList.remove('is-dragging', 'is-over')); }
+    // "Build an AI prompt": the member's SOP so far, plus the question for this section or step.
+    function aiPromptFor(key) {
+      const s = sop(); if (!s || !def.ai_prompts) return null;
+      const [kind, id] = key.split(':');
+      const P = def.ai_prompts[kind === 'sec' ? id : 'step']; if (!P) return null;
+      const d = E.docData(def, st.a, related, s.id);
+      const steps = d.steps.map(x => `${x.n}. ${x.title}${x.who ? ` (${x.who})` : ''}${x.techs ? ` [${x.techs}]` : ''}`).join('\n');
+      const ctx = [['SOP', d.title], ['Business function', s.general.function && s.general.function.name], ['Process', s.general.process && s.general.process.name],
+        ['Purpose', s.general.purpose], ['Process owner', W(s.general.owner)], ['Trigger', s.start.trigger], ['Technology', s.start.techs.map(t => t.name).join(', ')], ['Steps', steps]];
+      let title = def.sections.find(x => x.id === id) ? def.sections.find(x => x.id === id).label : '';
+      if (kind === 'sec') {
+        const sec = { general: ['general.scope'], start: ['start.prereqs', 'start.resources', 'start.access'], rules: ['rules.cannot_follow', 'rules.exceptions', 'rules.escalate_when', 'rules.independent'], quality: ['quality.success', 'quality.verify', 'quality.next', 'quality.record'], maint: ['maint.triggers'] }[id] || [];
+        for (const f of sec) ctx.push([`${lab(f)} (my draft)`, getPath(s, f)]);
+        if (id === 'rules' && s.rules.decisions.length) ctx.push(['My decision rights', s.rules.decisions.map(x => `${x.name}${x.summary ? `: ${x.summary}` : ''}`).join('\n')]);
+        if (id === 'quality' && s.quality.standards.length) ctx.push(['My quality standards', s.quality.standards.map(x => `${x.name}${x.text ? `: ${x.text}` : ''}`).join('\n')]);
+      } else {
+        const i = s.steps.findIndex(x => x.id === id); const x = s.steps[i]; if (!x) return null;
+        title = `Step ${i + 1}: ${x.title || 'Untitled step'}`;
+        ctx.push(['The step I need help with', `Step ${i + 1}: ${x.title}`], ['Who does it', W(x.who)], ['Tools for this step', x.techs.map(t => t.name).join(', ')], ['My notes on this step', x.instructions], ['What it produces (my draft)', x.output], ['Next step', s.steps[i + 1] ? s.steps[i + 1].title : '']);
+      }
+      return { title, prompt: AI.compose({ tool: 'SOP Builder', task: P.task, business: d.business, context: ctx, ask: P.ask, format: P.format }) };
+    }
+    const detachAi = AI ? AI.attach(el, aiPromptFor) : () => {};
     el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('click', onClick); el.addEventListener('toggle', onToggle, true);
     el.addEventListener('dragstart', onDragStart); el.addEventListener('dragover', onDragOver); el.addEventListener('drop', onDrop); el.addEventListener('dragend', onDragEnd);
     el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-new-role],[data-tech-new],[data-fn-new]')) { e.preventDefault(); const b = e.target.parentNode.querySelector('button'); if (b) b.click(); } });
@@ -833,7 +858,7 @@ ${opts.next ? nextHtml(opts.next) : ''}<p class="sop-save" data-save role="statu
         el.innerHTML = `<div class="sop-error" role="alert"><p>${esc((e && e.message) || 'This tool couldn’t load.')}</p></div>`;
       }
     })();
-    function destroy() { destroyed = true; stopMic(); clearTimeout(save.timer); clearTimeout(save.debounce); el.removeEventListener('input', onInput); el.removeEventListener('change', onChange); el.removeEventListener('click', onClick); el.removeEventListener('toggle', onToggle, true); }
+    function destroy() { destroyed = true; detachAi(); stopMic(); clearTimeout(save.timer); clearTimeout(save.debounce); el.removeEventListener('input', onInput); el.removeEventListener('change', onChange); el.removeEventListener('click', onClick); el.removeEventListener('toggle', onToggle, true); }
     return { destroy, getAnswers: () => clone(st.a), flush: settle };
   }
 
