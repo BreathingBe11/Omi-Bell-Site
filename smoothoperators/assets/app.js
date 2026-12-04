@@ -2185,11 +2185,14 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     bar.className = 'preview-bar';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Member view');
-    bar.innerHTML = `<strong>Member view</strong><span class="preview-note">You’re seeing exactly what a member sees. Nothing you do here is saved.</span>
-<label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"></label>
+    // On phones the bar is one short line; the date and buttons open under "Options".
+    bar.innerHTML = `<strong>Member view</strong><span class="preview-note"><span class="pv-long">You’re seeing exactly what a member sees. </span>Nothing <span class="pv-long">you do here </span>is saved.</span>
+<button type="button" class="pv-more" id="pv-more" aria-expanded="false" aria-controls="pv-opts">Options</button>
+<div class="pv-opts" id="pv-opts"><label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"></label>
 <button type="button" class="btn btn-sm btn-light" id="pv-now">Today</button>
-<button type="button" class="btn btn-sm btn-light" id="pv-exit">Back to admin</button>`;
+<button type="button" class="btn btn-sm btn-light" id="pv-exit">Back to admin</button></div>`;
     document.body.insertBefore(bar, document.body.firstChild);
+    q('#pv-more', bar).addEventListener('click', e => { const open = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded', String(open)); bar.classList.toggle('is-open', open); });
     const apply = at => { savePreview({ at }); SO.preview.at = at; state.me = null; state.calls = null; state.shell = false; render(); };
     q('#pv-at', bar).addEventListener('change', e => apply(e.target.value ? new Date(e.target.value).toISOString() : null));
     q('#pv-now', bar).addEventListener('click', () => { q('#pv-at', bar).value = ''; apply(null); });
