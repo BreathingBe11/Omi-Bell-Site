@@ -1,0 +1,992 @@
+{
+  "id": "sop-builder",
+  "version": 1,
+  "title": "SOP Builder",
+  "summary": "Turn what you know into what your business knows: build one SOP today and a living SOP library for the year.",
+  "principle": "Turn what you know into what your business knows.",
+  "curriculum": {
+    "day": 11,
+    "title": "Make It Repeatable",
+    "minutes": "30–45",
+    "week": "Week Two · Systems",
+    "deliverable": "Business Systems Plan"
+  },
+  "day_intro": {
+    "title": "Today, you only need to create one SOP.",
+    "body": [
+      "The SOP Builder is part of your Smooth Operators Toolkit and will remain available throughout your 12-month access period. You can return at any time to create new procedures, update existing ones, and build a comprehensive SOP library as your business evolves.",
+      "You are not documenting your entire business today. You are establishing a system for documenting your business moving forward."
+    ]
+  },
+  "library": {
+    "title": "Your SOP Library",
+    "lead": "Turn what you know into what your business knows. Every procedure you document is one less thing that lives only in your head.",
+    "toolkit_lead": "Your living library of procedures. Create new SOPs, keep existing ones current, and see which processes still need documenting.",
+    "cta": "Create an SOP",
+    "empty": "No SOPs yet. Create your first one: build it from a process you mapped, talk it through, or bring a document you already have."
+  },
+  "metrics": [
+    {
+      "id": "total",
+      "label": "Total SOPs"
+    },
+    {
+      "id": "completed",
+      "label": "Completed SOPs",
+      "help": "Has everything a usable SOP needs: name, purpose, responsible role, trigger, at least one actionable step and completion criteria."
+    },
+    {
+      "id": "in_progress",
+      "label": "SOPs in progress"
+    },
+    {
+      "id": "undocumented",
+      "label": "Processes without SOPs",
+      "help": "Processes from your Business Process Mapper without a completed, active SOP."
+    },
+    {
+      "id": "due",
+      "label": "SOPs due for review"
+    }
+  ],
+  "pathways": [
+    {
+      "id": "process",
+      "label": "Build From a Process",
+      "kicker": "Option A",
+      "body": "Start from a process you mapped on Day 10. Steps, roles, technology, handoffs and decision points come with it. A process map shows how work moves; your SOP explains how the work gets done.",
+      "needs": "processes"
+    },
+    {
+      "id": "talk",
+      "label": "Talk It Out",
+      "kicker": "Option B",
+      "body": "Describe how you do it, out loud or in writing, the way you’d explain it to a new team member. We’ll organize it into steps and ask about anything important that’s missing."
+    },
+    {
+      "id": "import",
+      "label": "Bring Your Own",
+      "kicker": "Option C",
+      "body": "Paste or upload instructions you already have. We’ll organize them into the SOP structure, check them against your Business Profile and point out what’s missing. Your original stays attached for reference."
+    }
+  ],
+  "scratch": {
+    "label": "Start from scratch",
+    "body": "Prefer to write it yourself? Start with a blank SOP."
+  },
+  "statuses": [
+    {
+      "id": "draft",
+      "label": "Draft"
+    },
+    {
+      "id": "in_progress",
+      "label": "In Progress"
+    },
+    {
+      "id": "review",
+      "label": "Ready for Review"
+    },
+    {
+      "id": "active",
+      "label": "Active"
+    },
+    {
+      "id": "needs_update",
+      "label": "Needs Update"
+    },
+    {
+      "id": "archived",
+      "label": "Archived"
+    }
+  ],
+  "review_cycles": [
+    {
+      "id": "monthly",
+      "label": "Every month",
+      "months": 1
+    },
+    {
+      "id": "quarterly",
+      "label": "Every 3 months",
+      "months": 3
+    },
+    {
+      "id": "semiannual",
+      "label": "Every 6 months",
+      "months": 6
+    },
+    {
+      "id": "annual",
+      "label": "Every year",
+      "months": 12
+    }
+  ],
+  "default_review": "quarterly",
+  "sections": [
+    {
+      "id": "general",
+      "label": "General Information",
+      "lead": "What this procedure is, why it exists and who owns it."
+    },
+    {
+      "id": "start",
+      "label": "Getting Started",
+      "lead": "What sets it off and what someone needs before they begin."
+    },
+    {
+      "id": "steps",
+      "label": "Step-by-Step Instructions",
+      "lead": "How the work gets done, one step at a time. Write each step so someone with the right skills could follow it without calling you."
+    },
+    {
+      "id": "rules",
+      "label": "Decision Rules and Exceptions",
+      "lead": "What happens when the standard way can’t be followed, and who decides."
+    },
+    {
+      "id": "quality",
+      "label": "Quality and Completion",
+      "lead": "What good looks like, and how everyone knows the work is done."
+    },
+    {
+      "id": "maint",
+      "label": "Maintenance",
+      "lead": "Who keeps this SOP current and when it gets reviewed."
+    },
+    {
+      "id": "materials",
+      "label": "Supporting Materials",
+      "lead": "Links to screenshots, training videos, documents, templates and checklists."
+    }
+  ],
+  "fields": {
+    "general.title": {
+      "label": "SOP title",
+      "placeholder": "e.g. Onboard a new client"
+    },
+    "general.purpose": {
+      "label": "Purpose",
+      "help": "Why this procedure exists and the outcome it produces.",
+      "placeholder": "e.g. Make sure every new client is welcomed, invoiced and booked for kickoff within two business days of signing."
+    },
+    "general.scope": {
+      "label": "Scope",
+      "help": "What this covers and what it doesn’t.",
+      "placeholder": "e.g. Covers new retainer and project clients. Doesn’t cover renewals."
+    },
+    "general.function": {
+      "label": "Business function"
+    },
+    "general.process": {
+      "label": "Associated business process"
+    },
+    "general.owner": {
+      "label": "Process owner",
+      "help": "Accountable for this procedure working."
+    },
+    "general.roles": {
+      "label": "Responsible roles",
+      "help": "Everyone who performs part of this procedure. Steps add their roles here automatically."
+    },
+    "general.future": {
+      "label": "Who could eventually run this without you?",
+      "help": "Today’s Small doable action: name one person or role. They don’t need to exist yet."
+    },
+    "start.trigger": {
+      "label": "What triggers this procedure?",
+      "placeholder": "e.g. A client signs the proposal in HoneyBook."
+    },
+    "start.prereqs": {
+      "label": "What must be completed before beginning?",
+      "placeholder": "e.g. The proposal is signed and the deposit amount is agreed."
+    },
+    "start.resources": {
+      "label": "What information or resources are required?",
+      "placeholder": "e.g. Client name, email, package, start date; the welcome email template."
+    },
+    "start.techs": {
+      "label": "What technology is required?"
+    },
+    "start.access": {
+      "label": "What permissions or access are required?",
+      "placeholder": "e.g. Admin access to HoneyBook; edit access to the Clients folder in Google Drive."
+    },
+    "start.no_tech": {
+      "label": "No technology needed for this procedure"
+    },
+    "start.no_access": {
+      "label": "No special permissions or access needed"
+    },
+    "step.title": {
+      "label": "Step title",
+      "placeholder": "Start with a verb, e.g. Send the welcome email"
+    },
+    "step.instructions": {
+      "label": "Detailed instructions",
+      "placeholder": "Exactly what to do, where, and how. Name the screen, template or file."
+    },
+    "step.who": {
+      "label": "Responsible role"
+    },
+    "step.techs": {
+      "label": "Required technology"
+    },
+    "step.output": {
+      "label": "Expected output",
+      "placeholder": "What exists when this step is done, e.g. Welcome email sent and logged."
+    },
+    "step.resources": {
+      "label": "Supporting resources",
+      "placeholder": "Templates, files or links used in this step."
+    },
+    "step.minutes": {
+      "label": "Estimated time (minutes, optional)"
+    },
+    "step.decision": {
+      "label": "Decision point",
+      "placeholder": "Any choice in this step, e.g. If the deposit hasn’t arrived in 3 days, follow up once, then tell the owner."
+    },
+    "step.quality": {
+      "label": "Quality checkpoint",
+      "placeholder": "What to check before moving on."
+    },
+    "step.handoff": {
+      "label": "Handoff instructions",
+      "placeholder": "Who gets the work next, and how they’re told."
+    },
+    "rules.cannot_follow": {
+      "label": "What happens when the standard process can’t be followed?",
+      "placeholder": "e.g. Pause, note why in the client record, and tell the process owner the same day."
+    },
+    "rules.exceptions": {
+      "label": "What exceptions are permitted?",
+      "placeholder": "e.g. A start date up to two weeks later than usual; splitting the deposit into two payments."
+    },
+    "rules.approver": {
+      "label": "Who can approve exceptions?"
+    },
+    "rules.escalate_when": {
+      "label": "When should an issue be escalated?",
+      "placeholder": "e.g. The client disputes the invoice, or asks for something outside the agreed package."
+    },
+    "rules.escalate_to": {
+      "label": "Who receives the escalation?"
+    },
+    "rules.independent": {
+      "label": "What decisions can the responsible role make independently?",
+      "placeholder": "e.g. Rescheduling the kickoff within the same week; resending documents."
+    },
+    "rules.decisions": {
+      "label": "Linked decision rights"
+    },
+    "quality.success": {
+      "label": "What does successful execution look like?",
+      "placeholder": "e.g. The client has their welcome pack, invoice and kickoff date within two business days, with no follow-up questions."
+    },
+    "quality.standards": {
+      "label": "Quality standards that apply"
+    },
+    "quality.verify": {
+      "label": "What must be verified before completion?",
+      "placeholder": "e.g. Deposit received; kickoff on both calendars; client record complete."
+    },
+    "quality.confirmer": {
+      "label": "Who confirms completion? (if needed)"
+    },
+    "quality.next": {
+      "label": "What happens next?",
+      "placeholder": "e.g. The project lead takes over from the kickoff call."
+    },
+    "quality.record": {
+      "label": "Where should completed work be recorded?",
+      "placeholder": "e.g. Mark the client “Onboarded” in HoneyBook."
+    },
+    "maint.maintainer": {
+      "label": "Who maintains this SOP?"
+    },
+    "maint.review": {
+      "label": "How often should it be reviewed?"
+    },
+    "maint.triggers": {
+      "label": "What events should trigger an update?",
+      "placeholder": "e.g. A new tool, a price change, a new team member, or a client complaint about onboarding."
+    },
+    "maint.last_reviewed": {
+      "label": "Last reviewed"
+    },
+    "maint.change_note": {
+      "label": "What changed in the most recent revision?"
+    }
+  },
+  "dimensions": [
+    {
+      "id": "clarity",
+      "label": "Instruction Clarity",
+      "question": "Are the instructions specific, understandable, actionable and logically ordered?"
+    },
+    {
+      "id": "ownership",
+      "label": "Ownership Clarity",
+      "question": "Is it clear who performs the work, who is accountable and who receives the completed work?"
+    },
+    {
+      "id": "decisions",
+      "label": "Decision Coverage",
+      "question": "Does the SOP explain how to handle exceptions, approvals, escalations and the unexpected?"
+    },
+    {
+      "id": "quality",
+      "label": "Quality Control",
+      "question": "Does the SOP define what successful execution looks like and how quality is verified?"
+    },
+    {
+      "id": "readiness",
+      "label": "Execution Readiness",
+      "question": "Are the technology, permissions, resources, prerequisites and supporting materials identified?"
+    }
+  ],
+  "bands": [
+    {
+      "id": "knowledge_dependent",
+      "label": "Knowledge Dependent",
+      "min": 0,
+      "max": 39,
+      "meaning": "Most of what someone needs to do this still lives in your head."
+    },
+    {
+      "id": "partially_documented",
+      "label": "Partially Documented",
+      "min": 40,
+      "max": 59,
+      "meaning": "The outline is there, but someone would still need you to fill important gaps."
+    },
+    {
+      "id": "needs_refinement",
+      "label": "Needs Refinement",
+      "min": 60,
+      "max": 79,
+      "meaning": "Someone could follow most of this. A few gaps would still bring questions back to you."
+    },
+    {
+      "id": "delegation_ready",
+      "label": "Delegation Ready",
+      "min": 80,
+      "max": 89,
+      "meaning": "Someone with the right skills could likely run this with occasional check-ins."
+    },
+    {
+      "id": "transfer_ready",
+      "label": "Transfer Ready",
+      "min": 90,
+      "max": 100,
+      "meaning": "The documentation supports a full handoff. Test it with the person who’ll use it."
+    }
+  ],
+  "assessment_note": "This score measures how ready your documentation is for someone else to use. It isn’t a guarantee that a handoff will succeed. It’s worked out from what’s written in your SOP and your Business Profile, and AI-drafted text you haven’t reviewed yet only counts for half.",
+  "handoff": {
+    "title": "The Handoff Test",
+    "lead": "Optional. A documented SOP and a tested SOP are different things. If you’re a solo owner preparing for your first hire, answer honestly and come back once someone has tried it.",
+    "questions": [
+      {
+        "id": "follow",
+        "q": "Could someone with the appropriate skills follow these instructions without contacting you?"
+      },
+      {
+        "id": "access",
+        "q": "Does the responsible person have the necessary access and resources?"
+      },
+      {
+        "id": "wrong",
+        "q": "Would they know what to do if something went wrong?"
+      },
+      {
+        "id": "done",
+        "q": "Would they know when the work was complete?"
+      },
+      {
+        "id": "tested",
+        "q": "Has someone other than you tested this procedure?"
+      }
+    ],
+    "answers": [
+      {
+        "id": "yes",
+        "label": "Yes"
+      },
+      {
+        "id": "not_sure",
+        "label": "Not sure"
+      },
+      {
+        "id": "no",
+        "label": "No"
+      }
+    ]
+  },
+  "completion": {
+    "title": "You’ve documented your first procedure.",
+    "body": [
+      "You have taken an important step toward building a business that does not depend on everything living in your head.",
+      "Your SOP Builder will remain available in your Toolkit throughout your 12-month access period. Continue building your SOP library one procedure at a time."
+    ]
+  },
+  "minimum": [
+    {
+      "id": "title",
+      "label": "SOP name",
+      "section": "general"
+    },
+    {
+      "id": "purpose",
+      "label": "Purpose",
+      "section": "general"
+    },
+    {
+      "id": "role",
+      "label": "Responsible role",
+      "section": "general"
+    },
+    {
+      "id": "trigger",
+      "label": "Trigger",
+      "section": "start"
+    },
+    {
+      "id": "step",
+      "label": "At least one actionable step (a title and instructions)",
+      "section": "steps"
+    },
+    {
+      "id": "success",
+      "label": "Completion criteria",
+      "section": "quality"
+    }
+  ],
+  "talk": {
+    "title": "Talk it out",
+    "lead": "Describe how this gets done, start to finish, the way you’d explain it to someone on their first day. Don’t worry about order or polish.",
+    "example": "Every time we get a new client, I go into HoneyBook, create a new project, send them a contract, collect their deposit, and schedule a kickoff meeting.",
+    "voice_note": "Voice typing uses your browser’s built-in speech recognition, which may process audio through your browser’s provider. You can also use your keyboard’s dictation.",
+    "heard": "Here’s what I heard",
+    "followups_lead": "A few quick questions so someone else could actually run this. Skip any you’d rather answer later."
+  },
+  "import": {
+    "title": "Bring your own",
+    "lead": "Paste your existing instructions, or upload a file. Supported files: .docx, .txt, .md, .html and .csv (up to 5 MB). For a PDF, copy its text and paste it here.",
+    "privacy": "Files are read in your browser. Only the text is saved, privately, with your SOP, so you can refer back to the original."
+  },
+  "talk_tech_names": [
+    "HoneyBook",
+    "Dubsado",
+    "QuickBooks",
+    "Xero",
+    "FreshBooks",
+    "Wave",
+    "Stripe",
+    "Square",
+    "PayPal",
+    "Venmo",
+    "Calendly",
+    "Acuity",
+    "Zoom",
+    "Google Meet",
+    "Google Drive",
+    "Google Docs",
+    "Google Sheets",
+    "Gmail",
+    "Google Calendar",
+    "Outlook",
+    "Microsoft Teams",
+    "Slack",
+    "Asana",
+    "Trello",
+    "ClickUp",
+    "Monday",
+    "Notion",
+    "Airtable",
+    "HubSpot",
+    "Salesforce",
+    "Pipedrive",
+    "Mailchimp",
+    "Kit",
+    "ConvertKit",
+    "Flodesk",
+    "Klaviyo",
+    "Shopify",
+    "Squarespace",
+    "Wix",
+    "WordPress",
+    "Kajabi",
+    "Teachable",
+    "Canva",
+    "Dropbox",
+    "DocuSign",
+    "PandaDoc",
+    "Zapier",
+    "Make",
+    "Gusto",
+    "ADP",
+    "Excel",
+    "Word",
+    "Loom",
+    "Typeform",
+    "Jotform",
+    "Google Forms",
+    "17hats",
+    "Bonsai",
+    "Pixieset",
+    "Later",
+    "Planoly",
+    "Instagram",
+    "Facebook",
+    "LinkedIn",
+    "TikTok",
+    "Voxer",
+    "WhatsApp",
+    "Basecamp"
+  ],
+  "action_verbs": [
+    "add",
+    "approve",
+    "archive",
+    "assign",
+    "attach",
+    "book",
+    "call",
+    "check",
+    "choose",
+    "collect",
+    "compare",
+    "complete",
+    "confirm",
+    "connect",
+    "copy",
+    "create",
+    "deliver",
+    "download",
+    "draft",
+    "edit",
+    "email",
+    "enter",
+    "export",
+    "file",
+    "fill",
+    "find",
+    "follow",
+    "forward",
+    "generate",
+    "invoice",
+    "label",
+    "log",
+    "mark",
+    "message",
+    "move",
+    "notify",
+    "open",
+    "order",
+    "pay",
+    "post",
+    "prepare",
+    "print",
+    "process",
+    "record",
+    "reply",
+    "request",
+    "review",
+    "save",
+    "schedule",
+    "select",
+    "send",
+    "set",
+    "share",
+    "sign",
+    "submit",
+    "tag",
+    "text",
+    "update",
+    "upload",
+    "verify",
+    "welcome",
+    "write"
+  ],
+  "vague_words": [
+    "as needed",
+    "as usual",
+    "the usual",
+    "etc",
+    "and so on",
+    "whatever",
+    "handle it",
+    "deal with it",
+    "you know",
+    "stuff",
+    "things",
+    "somehow",
+    "figure it out",
+    "use your judgment",
+    "same as always",
+    "like normal",
+    "tbd",
+    "to be determined"
+  ],
+  "recommendations": {
+    "steps_detail": {
+      "dimension": "clarity",
+      "title": "Add detail to the steps someone would need to ask you about",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.instructions",
+          "q": "For this step, where exactly does the work happen, and what does someone click, open, write or send?"
+        }
+      ]
+    },
+    "steps_output": {
+      "dimension": "clarity",
+      "title": "Say what each step produces",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.output",
+          "q": "When this step is done, what exists that didn’t before?"
+        }
+      ]
+    },
+    "vague": {
+      "dimension": "clarity",
+      "title": "Replace phrases like “as needed” with what you actually do",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.instructions",
+          "q": "What does “as needed” or “the usual” actually mean here?"
+        }
+      ]
+    },
+    "purpose_scope": {
+      "dimension": "clarity",
+      "title": "Explain why this procedure exists and where it stops",
+      "section": "general",
+      "questions": [
+        {
+          "field": "general.purpose",
+          "q": "What outcome does this procedure produce, and for whom?"
+        },
+        {
+          "field": "general.scope",
+          "q": "What does it cover, and what doesn’t it cover?"
+        }
+      ]
+    },
+    "step_owner": {
+      "dimension": "ownership",
+      "title": "Name who does each step",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.who",
+          "q": "Which role or person does each unassigned step?"
+        }
+      ]
+    },
+    "process_owner": {
+      "dimension": "ownership",
+      "title": "Name an accountable process owner",
+      "section": "general",
+      "questions": [
+        {
+          "field": "general.owner",
+          "q": "Who is accountable for this procedure working, even if others do the steps?"
+        }
+      ]
+    },
+    "handoffs": {
+      "dimension": "ownership",
+      "title": "Spell out the handoffs between people",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.handoff",
+          "q": "When work passes to someone else, how are they told, and what do they receive?"
+        }
+      ]
+    },
+    "receiver": {
+      "dimension": "ownership",
+      "title": "Say who receives the finished work",
+      "section": "quality",
+      "questions": [
+        {
+          "field": "quality.next",
+          "q": "Who receives the work when this procedure is done, and what happens next?"
+        }
+      ]
+    },
+    "exceptions": {
+      "dimension": "decisions",
+      "title": "Document what happens when the usual way can’t be followed",
+      "section": "rules",
+      "questions": [
+        {
+          "field": "rules.cannot_follow",
+          "q": "When this can’t be done the usual way, what should someone do?"
+        },
+        {
+          "field": "rules.exceptions",
+          "q": "Which exceptions are allowed?"
+        }
+      ]
+    },
+    "approver": {
+      "dimension": "decisions",
+      "title": "Name who approves exceptions",
+      "section": "rules",
+      "questions": [
+        {
+          "field": "rules.approver",
+          "q": "Who can approve an exception, and is there a limit (an amount, a date) they can approve up to?"
+        }
+      ]
+    },
+    "escalation": {
+      "dimension": "decisions",
+      "title": "Set a clear escalation path",
+      "section": "rules",
+      "questions": [
+        {
+          "field": "rules.escalate_when",
+          "q": "Which situations should be escalated rather than handled?"
+        },
+        {
+          "field": "rules.escalate_to",
+          "q": "Who receives an escalation?"
+        }
+      ]
+    },
+    "independent": {
+      "dimension": "decisions",
+      "title": "List the decisions the responsible role can make alone",
+      "section": "rules",
+      "questions": [
+        {
+          "field": "rules.independent",
+          "q": "Which decisions can the person doing this make without checking with you?"
+        }
+      ]
+    },
+    "success": {
+      "dimension": "quality",
+      "title": "Define what “done well” looks like",
+      "section": "quality",
+      "questions": [
+        {
+          "field": "quality.success",
+          "q": "If this went perfectly, what would the customer or the next person see?"
+        }
+      ]
+    },
+    "verify": {
+      "dimension": "quality",
+      "title": "List what to check before calling it complete",
+      "section": "quality",
+      "questions": [
+        {
+          "field": "quality.verify",
+          "q": "What should be checked before this is marked complete?"
+        }
+      ]
+    },
+    "checkpoints": {
+      "dimension": "quality",
+      "title": "Add quality checkpoints to the steps where mistakes happen",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.quality",
+          "q": "Where do mistakes usually happen in this procedure, and what should be checked there?"
+        }
+      ]
+    },
+    "standards": {
+      "dimension": "quality",
+      "title": "Link the working standards that apply",
+      "section": "quality",
+      "questions": [
+        {
+          "field": "quality.standards",
+          "q": "Which of your standards (response times, quality, tone) apply to this work?"
+        }
+      ]
+    },
+    "record": {
+      "dimension": "quality",
+      "title": "Say where completed work is recorded",
+      "section": "quality",
+      "questions": [
+        {
+          "field": "quality.record",
+          "q": "Where should someone record that this is done?"
+        }
+      ]
+    },
+    "trigger": {
+      "dimension": "readiness",
+      "title": "Say exactly what starts this procedure",
+      "section": "start",
+      "questions": [
+        {
+          "field": "start.trigger",
+          "q": "What event or request starts this procedure?"
+        }
+      ]
+    },
+    "prereqs": {
+      "dimension": "readiness",
+      "title": "List what must be ready before starting",
+      "section": "start",
+      "questions": [
+        {
+          "field": "start.prereqs",
+          "q": "What must already be done before someone starts?"
+        },
+        {
+          "field": "start.resources",
+          "q": "What information, files or templates do they need?"
+        }
+      ]
+    },
+    "technology": {
+      "dimension": "readiness",
+      "title": "Name the technology this needs",
+      "section": "start",
+      "questions": [
+        {
+          "field": "start.techs",
+          "q": "Which tools or software does someone use for this?"
+        }
+      ]
+    },
+    "access": {
+      "dimension": "readiness",
+      "title": "Document the logins and permissions someone needs",
+      "section": "start",
+      "questions": [
+        {
+          "field": "start.access",
+          "q": "Which logins, permissions or shared folders does someone need before they can do this?"
+        }
+      ]
+    },
+    "materials": {
+      "dimension": "readiness",
+      "title": "Link supporting materials",
+      "section": "materials",
+      "questions": [
+        {
+          "field": "materials",
+          "q": "Is there a template, screenshot, checklist or short video that would make this easier to follow?"
+        }
+      ]
+    },
+    "maintainer": {
+      "dimension": "ownership",
+      "title": "Name who keeps this SOP current",
+      "section": "maint",
+      "questions": [
+        {
+          "field": "maint.maintainer",
+          "q": "Who will update this SOP when something changes?"
+        }
+      ]
+    },
+    "delegate": {
+      "dimension": "ownership",
+      "title": "Choose who could eventually run this instead of you",
+      "section": "steps",
+      "questions": [
+        {
+          "field": "step.who",
+          "q": "Which role or person could eventually do the steps that are yours today?"
+        }
+      ]
+    }
+  },
+  "why": {
+    "steps_detail": "Short instructions work for you because you already know the details. Someone new doesn’t, so they’ll come back to you with questions.",
+    "steps_output": "Without a clear output, people can’t tell whether a step is finished or done right.",
+    "vague": "Vague phrases leave room for each person to do it differently, which leads to inconsistent results and rework.",
+    "purpose_scope": "When people understand why a procedure exists, they make better choices in situations the steps don’t cover.",
+    "step_owner": "Steps without an owner are the ones that get skipped or fall back to you.",
+    "process_owner": "Without one accountable owner, problems with the procedure have no one to fix them.",
+    "handoffs": "Work most often stalls between people, at the handoffs.",
+    "receiver": "If no one knows who receives the finished work, it can sit unnoticed.",
+    "exceptions": "Routine work can be delegated, but without exception rules, every unusual case still comes back to you.",
+    "approver": "If no one is named to approve exceptions, the default approver is you.",
+    "escalation": "Without an escalation path, people either guess or interrupt you.",
+    "independent": "When people don’t know what they can decide alone, they check with you, even for small things.",
+    "success": "Someone can follow every step and still miss your standard if “done well” isn’t defined.",
+    "verify": "A final check catches mistakes before they reach a customer or the next person.",
+    "checkpoints": "Checks inside the steps catch problems where they happen, not at the end.",
+    "standards": "Linking your standards keeps this procedure consistent with how you said you want work done.",
+    "record": "If completion isn’t recorded, you’ll be the one asked whether it happened.",
+    "trigger": "If the trigger is unclear, the procedure starts late or not at all.",
+    "prereqs": "Missing prerequisites turn into stops partway through, and questions for you.",
+    "technology": "Someone new needs to know which tools are involved before they start.",
+    "access": "Missing logins are one of the most common reasons a delegated task stalls on day one.",
+    "materials": "A template or short video often answers questions that written steps can’t.",
+    "maintainer": "SOPs go out of date. Naming who maintains this one keeps it trustworthy.",
+    "delegate": "Every step that only you do is work that stops when you’re unavailable."
+  },
+  "priority_reasons": {
+    "frequency": "Happens {freq}, so clear instructions pay off quickly.",
+    "revenue": "Tied to revenue ({why}).",
+    "customer": "Your customers or clients feel it directly.",
+    "owner": "You do {owner} of {steps} steps today, so this depends on you.",
+    "risk": "Your Day 10 analysis flagged {risks}.",
+    "audit": "Your Operations Audit flagged that procedures aren’t written down yet.",
+    "improvement": "You committed to improving this process on Day 10; an SOP locks the improvement in."
+  },
+  "limits": {
+    "sops": 150,
+    "steps": 60,
+    "versions": 6,
+    "assessments": 12,
+    "source_chars": 30000,
+    "attachments": 20,
+    "links_per_step": 6,
+    "added": 40
+  },
+  "ai_prompts": {
+    "general": {
+      "task": "the General Information of a standard operating procedure (SOP)",
+      "ask": "Write the Purpose of this SOP (why it exists and the outcome it produces, in 1–2 sentences) and its Scope (what it covers and what it doesn't).",
+      "format": "Label the two parts “Purpose:” and “Scope:”."
+    },
+    "start": {
+      "task": "the Getting Started section of an SOP",
+      "ask": "Write what someone needs before they begin: the trigger (what starts this procedure), anything that must be completed first, the information and resources they need, and the logins and permissions they need.",
+      "format": "Label the parts “Trigger:”, “Before you begin:”, “Information and resources:” and “Access:”. Short lists are fine."
+    },
+    "rules": {
+      "task": "the Decision Rules and Exceptions section of an SOP",
+      "ask": "Help me write what someone should do when the usual way can't be followed, which exceptions are allowed, when to escalate and to whom, and which decisions they can make on their own without asking me.",
+      "format": "Label the parts “When the usual way can’t be followed:”, “Allowed exceptions:”, “Escalate when:” and “Decide on your own:”."
+    },
+    "quality": {
+      "task": "the Quality and Completion section of an SOP",
+      "ask": "Write what successful completion looks like, what to check before calling it done, who receives the finished work, and where the work is recorded.",
+      "format": "Label the parts “Done well looks like:”, “Check before you finish:”, “Hand the finished work to:” and “Record it in:”."
+    },
+    "maint": {
+      "task": "the Maintenance section of an SOP",
+      "ask": "List the changes in my business that should prompt an update to this SOP (for example a new tool, a new role, or a change in price or policy).",
+      "format": "A short list."
+    },
+    "step": {
+      "task": "one step of an SOP",
+      "ask": "Write clear, detailed instructions for this step so someone with the right skills could do it without calling me: exactly what to do, where, and how. Then say what this step produces and one quick quality check.",
+      "format": "Label the parts “Instructions:”, “Output:” and “Quality check:”. Number the instructions if there are several actions."
+    }
+  }
+}

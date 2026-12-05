@@ -1146,7 +1146,8 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
   // ------------------------------------------------------- toolkit tools
   // Card for a day's interactive tool: on Today, the day page and the Library.
   function toolCard(t, dayNumber, { showDay = false } = {}) {
-    const href = `${B}/app/day/${dayNumber}/tool`;
+    // From Library → My Tools, a Toolkit tool (the SOP Builder) opens on its library instead of the day's assignment.
+    const href = `${B}/app/day/${dayNumber}/tool${showDay && t.toolkit ? '?entry=toolkit' : ''}`;
     const status = t.status === 'completed' ? `Completed${t.profile ? ` · ${esc(t.profile)}` : ''}`
       : t.status === 'in_progress' ? (t.progress_label || `${t.answered} of ${t.total} answered`) : 'Not started';
     const ms = t.kind === 'milestone';
@@ -1197,8 +1198,10 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
     const ret = new URLSearchParams(location.search).get('return');
     const back = /^\d{1,2}$/.test(ret || '') ? `<a class="back-link" href="${B}/app/day/${ret}/tool">Back to my Blueprint</a> <span class="muted small">·</span> ` : '';
     const milestone = r.kind === 'milestone';
-    main.innerHTML = `${back}<a class="back-link" href="${B}/app/day/${r.day_number}">Back to Day ${r.day_number}</a>
-<p class="eyebrow">Day ${r.day_number} · ${milestone ? 'Week One milestone' : 'Small Doable Actions'}</p>
+    const entry = new URLSearchParams(location.search).get('entry') === 'toolkit' ? 'toolkit' : 'day';
+    const fromToolkit = entry === 'toolkit';
+    main.innerHTML = `${back}${fromToolkit ? `<a class="back-link" href="${B}/app/library">Back to My Tools</a> <span class="muted small">·</span> ` : ''}<a class="back-link" href="${B}/app/day/${r.day_number}">${fromToolkit ? 'Day' : 'Back to Day'} ${r.day_number}</a>
+<p class="eyebrow">${fromToolkit ? 'Smooth Operators Toolkit' : `Day ${r.day_number} · ${milestone ? 'Week One milestone' : 'Small Doable Actions'}`}</p>
 <h1 class="tool-h1${milestone ? ' sr-only' : ''}">${esc(r.title || r.definition.title)}</h1>
 <div id="tool-root"></div>`;
     const base = `day/${r.day_number}/tool`;
@@ -1226,6 +1229,10 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
     }
     // Milestones (Week One Blueprint): "What's next" points to Week Two; edit links open each source tool with a way back;
     // the PDF library loads only when someone downloads.
+    if (r.definition.id === 'sop-builder') {
+      next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your SOP Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
+      next.actions = [{ label: 'Return to Today’s Lesson', href: `${B}/app/day/${r.day_number}` }];
+    }
     if (milestone) {
       next.body = 'Your blueprint stays here and updates as you refine your tools. Come back anytime from this day or Library → My Tools.';
       next.heading = 'Close out Week One';
@@ -1239,7 +1246,7 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
       sc.onerror = reject;
       document.head.appendChild(sc);
     });
-    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, links, loadPdf, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, dayAction: r.day_action || null, module: r.module || undefined, modules: r.modules || undefined, timeZone: SO.viewerTz() });
+    const ctl = tool.mount(q('#tool-root', main), { definition: r.definition, context: r.context, adapter, next, links, loadPdf, solutions: TOOL_SOLUTIONS[r.definition.id], dayTitles: r.day_titles || null, related: r.related || null, entry, dayAction: r.day_action || null, module: r.module || undefined, modules: r.modules || undefined, timeZone: SO.viewerTz() });
     onCleanup(() => ctl.destroy());
     return `Day ${r.day_number}: ${r.title || r.definition.title}`;
   }
@@ -2178,11 +2185,14 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     bar.className = 'preview-bar';
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Member view');
-    bar.innerHTML = `<strong>Member view</strong><span class="preview-note">You’re seeing exactly what a member sees. Nothing you do here is saved.</span>
-<label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"></label>
+    // On phones the bar is one short line; the date and buttons open under "Options".
+    bar.innerHTML = `<strong>Member view</strong><span class="preview-note"><span class="pv-long">You’re seeing exactly what a member sees. </span>Nothing <span class="pv-long">you do here </span>is saved.</span>
+<button type="button" class="pv-more" id="pv-more" aria-expanded="false" aria-controls="pv-opts">Options</button>
+<div class="pv-opts" id="pv-opts"><label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"></label>
 <button type="button" class="btn btn-sm btn-light" id="pv-now">Today</button>
-<button type="button" class="btn btn-sm btn-light" id="pv-exit">Back to admin</button>`;
+<button type="button" class="btn btn-sm btn-light" id="pv-exit">Back to admin</button></div>`;
     document.body.insertBefore(bar, document.body.firstChild);
+    q('#pv-more', bar).addEventListener('click', e => { const open = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded', String(open)); bar.classList.toggle('is-open', open); });
     const apply = at => { savePreview({ at }); SO.preview.at = at; state.me = null; state.calls = null; state.shell = false; render(); };
     q('#pv-at', bar).addEventListener('change', e => apply(e.target.value ? new Date(e.target.value).toISOString() : null));
     q('#pv-now', bar).addEventListener('click', () => { q('#pv-at', bar).value = ''; apply(null); });

@@ -88,3 +88,25 @@
   .otk-tile-icon, .otk-tile-chev, .otk-sb-bar span, .otk-card { transition: none; }
   .otk-tile.is-in .otk-chips li, .otk-card.is-landed, .otk-dest { animation: none; }
 }
+
+/* ------------------------------------------------ Build an AI prompt */
+.otk-aip-btn, .otk-aip { --otk-ink: var(--ink, #13293d); --otk-text: var(--text, #24323b); --otk-muted: var(--muted, #5b6670); --otk-line: var(--line, #ddd5c8);
+  --otk-card: var(--card, #fffdf9); --otk-accent-deep: var(--teal-deep, #0b5960); --otk-accent-soft: var(--teal-wash, #e3f1f1); --otk-focus: var(--focus, #0f6b73); --otk-radius: var(--radius-sm, 8px); }
+.otk-aip-btn { display: inline-flex; align-items: center; gap: .35rem; font: inherit; font-size: .84rem; font-weight: 600; color: var(--otk-accent-deep); background: var(--otk-accent-soft);
+  border: 1px solid transparent; border-radius: 999px; min-height: 36px; padding: .25rem .8rem .25rem .6rem; cursor: pointer; margin: .3rem 0; }
+.otk-aip-btn:hover { border-color: var(--otk-accent-deep); }
+.otk-aip-btn[aria-expanded="true"] { background: var(--otk-card); border-color: var(--otk-accent-deep); }
+.otk-aip-btn:focus-visible, .otk-aip button:focus-visible, .otk-aip-text:focus-visible { outline: 3px solid var(--otk-focus); outline-offset: 2px; }
+.otk-aip-btn.is-compact { font-size: .78rem; min-height: 32px; }
+.otk-aip-ic { width: 1.05em; height: 1.05em; flex: none; }
+.otk-aip { box-sizing: border-box; border: 1px solid var(--otk-accent-deep); border-radius: calc(var(--otk-radius) + 2px); background: var(--otk-card); padding: .8rem .9rem; margin: .3rem 0 .8rem; max-width: 48rem; color: var(--otk-text); }
+.otk-aip *, .otk-aip *::before { box-sizing: border-box; }
+.otk-aip-lead { margin: 0 0 .5rem; font-size: .9rem; }
+.otk-aip-text { display: block; width: 100%; font: inherit; font-size: .86rem; line-height: 1.5; padding: .5rem .6rem; border: 1px solid #b9b0a2; border-radius: var(--otk-radius); background: #fff; color: var(--otk-text); resize: vertical; min-height: 9rem; }
+.otk-aip-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+.otk-aip-copy, .otk-aip-close { font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; min-height: 40px; padding: .4rem 1rem; border-radius: var(--otk-radius); cursor: pointer; border: 1px solid var(--otk-ink); }
+.otk-aip-copy { background: var(--otk-ink); color: #fff; }
+.otk-aip-close { background: transparent; color: var(--otk-ink); }
+.otk-aip-msg { font-size: .85rem; color: var(--otk-muted); }
+.otk-aip-tip { margin: .5rem 0 0; font-size: .8rem; color: var(--otk-muted); }
+.otk-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -972,8 +972,8 @@
     const f = facts(def, answers, related);
     if (!f || !f.metrics.steps || !f.findings.length) return null;
     return { system: 'You write a short, plain explanation for a small-business owner about one of their business processes. Use only the facts given. Keep what was observed separate from what it could mean, using “may”, “could” or “suggests” for anything inferred. Never estimate money, time saved or revenue. Never cite research, statistics or other businesses. Never say anything is verified, confirmed or already done. Never recommend removing approvals, legal, financial, safety or quality checks. Address the owner as “you”. No lists.',
-      user: `Facts (JSON):\n${JSON.stringify(f)}\n\nReturn JSON: {"analysis": "3–4 sentences on how the findings may interact", "comparison": "${f.design ? '2–3 sentences on what the proposed design changes and what still needs checking' : ''}"}`,
-      schema: { analysis: 'string', comparison: 'string' } };
+      prompt: `Facts (JSON):\n${JSON.stringify(f)}\n\nReturn JSON: {"analysis": "3–4 sentences on how the findings may interact", "comparison": "${f.design ? '2–3 sentences on what the proposed design changes and what still needs checking' : ''}"}`,
+      schema: { type: 'object', additionalProperties: false, required: ['analysis', 'comparison'], properties: { analysis: { type: 'string' }, comparison: { type: 'string' } } } };
   }
   const OUTSIDE = /\b(research|studies|study|surveys?|data)\s+(shows?|suggests?|finds?|found|indicates?)\b|\baccording to\b|\bstatistic(s|ally)?\b|\bon average\b|\bindustry (average|benchmark|standard)s?\b|\bbenchmarks?\b|\b(most|many|\d+% of) (businesses|companies|owners)\b/i;
   const VERIFIED = /\b(verified|confirmed|audited|guarantee[ds]?|proven)\b/i;

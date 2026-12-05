@@ -30,6 +30,33 @@
     const st = { step: 'q0', a: E.normalize(def, {}), server: null, readOnly: false, saved: false, confirmRegen: false };
     const save = { inflight: null, dirty: false, attempt: 0, timer: null, debounce: null, status: 'idle' };
     let destroyed = false;
+
+    // "Build an AI prompt": how they said they want to lead, plus what they've written, then the question.
+    const AI = T.aiPrompt || null;
+    function aiPromptFor(key) {
+      let an = null, doc = null; try { an = E.analysis(def, st.a, related); doc = E.documentData(def, st.a, related); } catch { /* context is optional */ }
+      const rows = an ? an.alignment.filter(r => r.answered) : [];
+      const it = st.a.intention;
+      const ctx = [['The business I want to build', it.can || it.without ? `People can ${it.can || '…'} without ${it.without || '…'}` : ''],
+        ['How I lead today → how I want to lead', rows.map(r => `${r.title}: ${r.current.join(', ')} → ${r.ideal.join(', ')}`).join('\n')],
+        ['My core values', st.a.values.map(v => v.name).join(', ')]];
+      const base = { tool: 'Leadership Standards Builder', business: doc && doc.business_name };
+      if (key === 'philosophy') return { title: 'Leadership philosophy', prompt: AI.compose({ ...base, task: 'my leadership philosophy', context: [...ctx, ['My current draft', st.a.philosophy.text]],
+        ask: 'Help me write my leadership philosophy: a short statement my team can read that describes how I lead, how decisions get made, and what people can expect from me. Write it as the standard I’m setting going forward, not a claim that it’s already true.',
+        format: '2 to 4 short paragraphs in first person.' }) };
+      if (key.startsWith('def:')) {
+        const v = st.a.values.find(x => x.id === key.slice(4)); if (!v) return null;
+        return { title: `What ${v.name} means`, prompt: AI.compose({ ...base, task: `defining the value “${v.name}”`, context: [...ctx, [`My current definition of ${v.name}`, v.definition]],
+          ask: `Help me define what “${v.name}” means in my business, in terms of what people actually do, so someone on my team could tell whether they’re living it.`,
+          format: 'One or two sentences, plus 2 or 3 examples of what it looks like in practice.' }) };
+      }
+      if (key === 'principles') return { title: 'Principles', prompt: AI.compose({ ...base, task: 'my decision-making, communication and accountability principles',
+        context: [...ctx, ['My decision-making principles (draft)', st.a.doc.decision_principles || (doc && doc.default_decision_principles)], ['My communication and accountability principles (draft)', st.a.doc.comm_principles || (doc && doc.default_comm_principles)]],
+        ask: 'Help me tighten these principles so each one is clear, specific and something my team can act on.',
+        format: 'Two lists, “Decision-making principles:” and “Communication and accountability principles:”, one principle per line, each under 25 words.' }) };
+      return null;
+    }
+    const detachAi = AI ? AI.attach(el, aiPromptFor) : () => {};
     el.classList.add('lsb');
     el.innerHTML = '<p class="lsb-muted" role="status">Loading…</p>';
 
@@ -175,7 +202,7 @@ ${kicker ? `<p class="lsb-kicker">${esc(kicker)}</p>` : ''}<h2 class="lsb-title"
     function renderPhilosophy() {
       const p = st.a.philosophy;
       el.innerHTML = frame('Your leadership philosophy', 'Leadership Philosophy · Your draft', `<p class="lsb-muted lsb-measure">Written from how you want to lead (your “going forward” answers), so it describes the standard you’re setting, not a claim about how things already are. Edit anything that doesn’t sound like you.</p>
-<div class="lsb-field" data-key="philosophy"><label for="${pid}-ph">Leadership philosophy</label><textarea id="${pid}-ph" rows="14" class="lsb-doc-text" maxlength="${def.limits.long}">${esc(p.text)}</textarea></div>
+${AI ? AI.button('philosophy') : ''}<div class="lsb-field" data-key="philosophy"><label for="${pid}-ph">Leadership philosophy</label><textarea id="${pid}-ph" rows="14" class="lsb-doc-text" maxlength="${def.limits.long}">${esc(p.text)}</textarea></div>
 <div class="lsb-row">${st.confirmRegen ? `<span class="lsb-confirm">This replaces your edits. <button type="button" class="lsb-btn lsb-btn-quiet" data-regen-yes>Write a new version</button> <button type="button" class="lsb-btn lsb-btn-quiet" data-regen-no>Keep my edits</button></span>` : `<button type="button" class="lsb-btn lsb-btn-quiet" data-regen>Write a new version</button>`}
 ${p.approved ? '<span class="lsb-ok" data-key="philosophy_approve">Approved</span>' : `<button type="button" class="lsb-btn lsb-btn-secondary" data-key="philosophy_approve" data-approve>Approve my philosophy</button>`}</div>`,
       `<button type="button" class="lsb-btn lsb-btn-secondary" data-go="q${QN - 1}">Back</button><button type="button" class="lsb-btn lsb-btn-primary" data-next>Continue to Core Values</button>`);
@@ -210,7 +237,7 @@ ${p.approved ? '<span class="lsb-ok" data-key="philosophy_approve">Approved</spa
       const n = st.a.values.length;
       const card = v => `<div class="lsb-card" data-value="${esc(v.id)}">
 <div class="lsb-card-head"><h3>${esc(v.name)}</h3><button type="button" class="lsb-link" data-remove="${esc(v.id)}">Remove<span class="lsb-sr"> ${esc(v.name)}</span></button></div>
-<div class="lsb-field" data-key="${esc(v.id)}.definition"><label for="${pid}-def-${v.id}">What ${esc(v.name)} means in your business</label><textarea id="${pid}-def-${v.id}" rows="3" maxlength="${L.text}" data-def="${esc(v.id)}">${esc(v.definition)}</textarea></div>
+<div class="lsb-field" data-key="${esc(v.id)}.definition"><label for="${pid}-def-${v.id}">What ${esc(v.name)} means in your business</label><textarea id="${pid}-def-${v.id}" rows="3" maxlength="${L.text}" data-def="${esc(v.id)}">${esc(v.definition)}</textarea></div>${AI ? AI.button(`def:${v.id}`, { compact: true }) : ''}
 <div class="lsb-row"><button type="button" class="lsb-btn lsb-btn-quiet" data-defregen="${esc(v.id)}">Suggest another definition</button>
 <label class="lsb-check" data-key="${esc(v.id)}.approve"><input type="checkbox" data-defok="${esc(v.id)}"${v.definition_approved ? ' checked' : ''}> This definition fits</label></div></div>`;
       el.innerHTML = frame('Your core values', 'Core Values', `<p class="lsb-muted lsb-measure">Choose ${L.values_min} to ${L.values_max} values that describe how your business works at its best. Then make each definition your own.</p>
@@ -299,7 +326,7 @@ ${related && (related.audit_gaps || related.map) ? `<p class="lsb-muted lsb-smal
 <div class="lsb-doctools"><button type="button" class="lsb-btn lsb-btn-quiet" data-print>Print or save as PDF</button><button type="button" class="lsb-btn lsb-btn-quiet" data-download>Download document</button><button type="button" class="lsb-btn lsb-btn-quiet" data-copy>Copy text</button><span class="lsb-muted" data-copy-msg aria-live="polite"></span></div>
 <div class="lsb-doc" data-doc>${docHtml(doc)}</div>
 <details class="lsb-edit-principles"><summary>Edit the principles sections</summary>
-<div class="lsb-field"><label for="${pid}-dp">Decision-making principles (one per line)</label><textarea id="${pid}-dp" rows="4" data-principles="decision_principles">${esc(st.a.doc.decision_principles || doc.default_decision_principles)}</textarea></div>
+${AI ? AI.button('principles') : ''}<div class="lsb-field"><label for="${pid}-dp">Decision-making principles (one per line)</label><textarea id="${pid}-dp" rows="4" data-principles="decision_principles">${esc(st.a.doc.decision_principles || doc.default_decision_principles)}</textarea></div>
 <div class="lsb-field"><label for="${pid}-cp">Communication and accountability principles (one per line)</label><textarea id="${pid}-cp" rows="5" data-principles="comm_principles">${esc(st.a.doc.comm_principles || doc.default_comm_principles)}</textarea></div>
 <button type="button" class="lsb-link" data-principles-reset>Go back to the suggested principles</button></details></section>
 ${st.saved && opts.next ? nextHtml(opts.next) : ''}`,
@@ -382,7 +409,7 @@ ${(n.actions || []).map((a2, i) => `<a class="lsb-btn ${i || c ? 'lsb-btn-second
         el.innerHTML = `<div class="lsb-error" role="alert"><p>${esc((e && e.message) || 'This tool couldn’t load.')}</p></div>`;
       }
     })();
-    function destroy() { destroyed = true; clearTimeout(save.timer); clearTimeout(save.debounce); }
+    function destroy() { destroyed = true; detachAi(); clearTimeout(save.timer); clearTimeout(save.debounce); }
     return { destroy, getAnswers: () => clone(st.a), flush: settle };
   }
 

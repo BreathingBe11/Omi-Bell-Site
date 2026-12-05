@@ -32,6 +32,23 @@
     const stepDef = id => def.steps.find(s => s.id === id);
     const label = (side, id) => (def.ownership[side].find(o => o.id === id) || {}).label || '';
 
+    // "Build an AI prompt" for the next move: the member's map so far, then the question.
+    const AI = T.aiPrompt || null;
+    const detachAi = AI ? AI.attach(el, key => {
+      if (key !== 'commit') return null;
+      const c = st.a.commitment;
+      const who = (side, f) => `${label(side, f[side].owner) || 'not set'}${f[side].person ? ` (${f[side].person})` : ''}`;
+      const fns = st.a.functions.filter(f => f.current.owner && f.current.owner !== 'not_applicable');
+      const chosen = fns.find(f => f.id === c.function_id);
+      let focus = []; try { focus = E.analysis(def, st.a, opts.context, related).sections.focus.map(f => f.text); } catch { /* analysis is optional context */ }
+      return { title: 'My next move', prompt: AI.compose({ tool: 'Business Function Map', task: 'choosing my next move',
+        business: related && related.business_name,
+        context: [['My business functions (who owns each today → next stage)', fns.map(f => `${f.name}: ${who('current', f)} → ${who('next', f)}`).join('\n')],
+          ['Recommended focus', focus.join('\n')], ['Function I’ll address first', chosen && chosen.name], ['My next move is to… (my draft)', c.move], ['So that… (my draft)', c.so_that]],
+        ask: 'Help me choose one realistic next move for the business function I should address first, and say what it will make possible for my business.',
+        format: 'Answer with “Function:”, “My next move is to…” (one small, doable action) and “So that…” (the result it creates). If my map suggests a different function would matter more, say so in one sentence.' }) };
+    }) : () => {};
+
     el.classList.add('bfm');
     el.innerHTML = '<p class="bfm-loading" role="status">Loading your Business Function Map…</p>';
 
@@ -523,7 +540,7 @@ ${related && Array.isArray(related.audit_gaps) ? '<p class="bfm-muted bfm-small"
       const savedMap = st.saved ? `<section class="bfm-final" aria-labelledby="${pid}-final"><h3 id="${pid}-final">Your Business Function Map</h3>
 <div class="bfm-map">${mapToolbar('next')}<p class="bfm-caption" data-caption aria-live="polite"></p>${mindHtml()}</div>
 ${c.statement ? `<blockquote class="bfm-commitment">${esc(c.statement)}</blockquote>` : ''}${opts.next ? nextHtml(opts.next) : ''}</section><h3 class="bfm-edit-h">Update your next move</h3>` : '';
-      el.innerHTML = frame(`${savedMap}<p class="bfm-q">${esc(s.question)}</p>
+      el.innerHTML = frame(`${savedMap}<p class="bfm-q">${esc(s.question)}</p>${AI ? AI.button('commit') : ''}
 ${focus.length ? `<div class="bfm-starts"><p class="bfm-point-t">Start from your recommended focus</p><ul class="bfm-cons">${focus.map((f, i) => `<li><div>${esc(f.text)}</div>${f.move ? `<button type="button" class="bfm-btn bfm-btn-quiet" data-start="${i}">Use this<span class="bfm-sr">: ${esc(f.text)}</span></button>` : ''}</li>`).join('')}</ul></div>` : ''}
 <div class="bfm-field"><label for="${pid}-cf">Which business function will you address first?</label><select id="${pid}-cf" data-key="commit_function"><option value="">Choose a function…</option>${fns.map(f => `<option value="${esc(f.id)}"${c.function_id === f.id ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></div>
 <div class="bfm-field"><label for="${pid}-cm">My next move is to…</label><textarea id="${pid}-cm" data-key="commit_move" rows="2" maxlength="${def.limits.text}">${esc(c.move)}</textarea></div>
@@ -637,7 +654,7 @@ ${(n.actions || []).map((a, i) => `<a class="bfm-btn ${i || c ? 'bfm-btn-seconda
       }
     })();
 
-    function destroy() { destroyed = true; clearTimeout(save.timer); clearTimeout(save.debounce); }
+    function destroy() { destroyed = true; detachAi(); clearTimeout(save.timer); clearTimeout(save.debounce); }
     return { destroy, getAnswers: () => clone(st.a), flush: settle };
   }
 

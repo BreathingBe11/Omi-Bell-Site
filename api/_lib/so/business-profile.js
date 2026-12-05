@@ -76,10 +76,20 @@ async function processRow(sql, userId, cohortId) {
   return def ? { r, def, tool } : null;
 }
 
+// Day 11: the member's SOP library. Computed after processes (it reads them to see what still needs documenting);
+// the Week Two Business Systems Plan reads shareable.sops.
+async function sopRow(sql, userId, cohortId) {
+  const tool = toolkit.get('sop-builder');
+  const r = tool && await latest(sql, userId, cohortId, 'sop-builder');
+  if (!r) return null;
+  const def = toolkit.definition('sop-builder', r.tool_version);
+  return def ? { r, def, tool } : null;
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards, systems, techRow, procRow] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
@@ -88,6 +98,7 @@ async function businessProfile(sql, userId, cohortId) {
     operationalSystems(sql, userId, cohortId),
     technologyRow(sql, userId, cohortId),
     processRow(sql, userId, cohortId),
+    sopRow(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -101,8 +112,9 @@ async function businessProfile(sql, userId, cohortId) {
     8: { title: 'Operational Systems Audit', status: systems ? systems.status : 'not_started', completed_at: systems ? systems.completed_at : null },
     9: { title: 'Tech Model Canvas', status: techRow ? techRow.r.status : 'not_started', completed_at: techRow ? techRow.r.submitted_at || null : null },
     10: { title: 'Business Process Mapper', status: procRow ? procRow.r.status : 'not_started', completed_at: procRow ? procRow.r.submitted_at || null : null },
+    11: { title: 'SOP Builder', status: sopsRow ? sopsRow.r.status : 'not_started', completed_at: sopsRow ? sopsRow.r.submitted_at || null : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   const profile = {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
@@ -127,6 +139,8 @@ async function businessProfile(sql, userId, cohortId) {
       technology: null,
       // Day 10: process maps (current and proposed future state), the committed improvement, SOP-ready outlines.
       processes: null,
+      // Day 11: the SOP library, documented and undocumented processes, priorities, functions and technology in use.
+      sops: null,
     },
     private: {
       operations_audit: audit,
@@ -142,6 +156,8 @@ async function businessProfile(sql, userId, cohortId) {
       technology_analysis: null,
       // Day 10 metrics and findings per process.
       process_analysis: null,
+      // Day 11 Transferability Assessments, owner-dependent steps, outstanding improvements, Handoff Tests.
+      sop_analysis: null,
     },
   };
   if (techRow) {
@@ -153,6 +169,11 @@ async function businessProfile(sql, userId, cohortId) {
     const x = procRow.tool.engine.profileSection(procRow.def, procRow.r.answers, { profile });
     profile.shareable.processes = x.shareable;
     profile.private.process_analysis = x.private;
+  }
+  if (sopsRow) {
+    const x = sopsRow.tool.engine.profileSection(sopsRow.def, sopsRow.r.answers, { profile });
+    profile.shareable.sops = x.shareable;
+    profile.private.sop_analysis = x.private;
   }
   return profile;
 }

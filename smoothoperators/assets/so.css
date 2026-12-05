@@ -684,7 +684,24 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: 
 .preview-date { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; }
 .preview-date input { min-height: 36px; width: auto; padding: .25rem .5rem; font-size: .85rem; }
 .preview-bar .btn-light { min-height: 36px; }
+.pv-opts { display: contents; }
+.pv-more { display: none; }
 @media (min-width: 960px) { .preview-bar + #root .sidebar { top: 52px; height: calc(100vh - 52px); } }
+/* Phones and tablets: one short line that scrolls away, so the member top bar (and its menu button) stays reachable. */
+@media (max-width: 959.98px) {
+  .preview-bar { position: static; gap: .4rem .75rem; padding: .5rem 16px; font-size: .84rem; }
+  .pv-long { display: none; }
+  .pv-more { display: inline-flex; align-items: center; margin-left: auto; min-height: 36px; padding: .3rem .8rem; font: inherit; font-weight: 600; color: #fff; background: transparent; border: 1px solid rgba(255, 255, 255, .45); border-radius: 6px; cursor: pointer; }
+  .pv-more::after { content: ""; width: .45rem; height: .45rem; margin-left: .45rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+  .preview-bar.is-open .pv-more::after { transform: rotate(-135deg) translateY(-1px); }
+  .pv-opts { display: none; }
+  .preview-bar.is-open .pv-opts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; width: 100%; padding-top: .25rem; }
+  .preview-bar.is-open .preview-date { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .preview-bar.is-open .preview-date input { flex: 1 1 12rem; min-width: 0; }
+}
+/* The menu drawer always opens above the Member view bar. */
+.drawer-backdrop { z-index: 65; }
+.drawer { z-index: 70; }
 
 /* ------------------------------------------------ toolkit tools (Omi Toolkit) */
 .main .bfm, .admin-body .bfm, .main .lsb, .admin-body .lsb, .main .ra, .admin-body .ra, .main .wsb, .admin-body .wsb, .main .abp, .admin-body .abp { font-family: var(--sans); color: var(--text); }
