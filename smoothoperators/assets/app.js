@@ -974,7 +974,7 @@ ${token ? `<a class="btn btn-primary" href="${B}/app" id="open-cohort">Open My C
     <li><a href="${B}/app/calendar">The full 21-day calendar<small>Revisit any day and its action.</small></a></li>
     <li><a href="${B}/app/journal">My Journal<small>Every reflection you saved.</small></a></li>
     <li><a href="${B}/app/library">Business Action Toolkit<small>The templates and tools behind your operating foundation.</small></a></li>
-    <li><a href="${B}/app/library?tab=practices">Guided Audio<small>Return to the breathwork, meditation, and sound healing audios.</small></a></li>
+    <li><a href="${B}/app/library?tab=practices">Guided Relaxation<small>Replay the circular breath, meditation and sound bath practices.</small></a></li>
     ${home.replays_available ? `<li><a href="${B}/app/calls-help">Solutions Seat replays<small>Approved recordings from the live calls.</small></a></li>` : ''}
   </ul>
   ${nextCallBanner(home.next_call)}
@@ -1110,9 +1110,10 @@ ${callBanner}
 ${content}
 ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></section>' : ''}
 <section class="step" aria-labelledby="arrive-h">
-  <div class="step-label"><span class="n">1</span><h2 id="arrive-h">Guided Audio</h2></div>
+  <div class="step-label"><span class="n">1</span><h2 id="arrive-h">Guided Relaxation Practice</h2></div>
   <p class="step-hint">5–10 minutes to arrive.</p>
-  <div id="practice">${day.practice ? '' : '<p class="muted">Today’s guided audio will appear here.</p>'}</div>
+  <p class="step-about">Each day starts with a short relaxation practice to help you settle in before you work. It might be the circular breath (two inhales and one exhale, all through the mouth), a guided meditation or a sound bath. Each day unlocks a new one, and you can replay every practice anytime from the <a href="${B}/app/library?tab=practices">Library</a>.</p>
+  <div id="practice">${day.practice ? '' : '<p class="muted">Today’s relaxation practice will appear here.</p>'}</div>
 </section>
 <section class="step" aria-labelledby="reflect-h" id="reflect">
   <div class="step-label"><span class="n">2</span><h2 id="reflect-h">Leadership Journal Prompt</h2></div>
@@ -1262,10 +1263,19 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
   }
 
   // ------------------------------------------------------- practice player
+  // Guided relaxation practices: what each type is, in one line (a resource's own purpose replaces it).
+  const PRACTICE_TYPES = {
+    circular_breath: ['Circular breath', 'Two inhales and one exhale, all through the mouth.'],
+    breathwork: ['Breathwork', 'A guided breathing practice to settle your body before you work.'],
+    meditation: ['Meditation', 'A guided meditation to quiet your mind and arrive.'],
+    sound_healing: ['Sound bath', 'Relax and let sound and vibration wash over you. Just listen.'],
+  };
+  const practiceLabel = t => (PRACTICE_TYPES[t] || ['Guided relaxation'])[0];
+  const practiceWhat = p => p.purpose || (PRACTICE_TYPES[p.practice_type] || [])[1] || '';
   function practicePlayer(el, p) {
     el.innerHTML = `<div class="card player">
   <div><h3 style="margin:0 0 .2rem">${esc(p.title)}</h3>
-  <p class="player-meta">${esc(p.practice_type ? ({ breathwork: 'Breathwork', meditation: 'Meditation', sound_healing: 'Sound healing' }[p.practice_type] || 'Guided audio') : 'Guided audio')}${p.duration_seconds ? ` · ${SO.duration(p.duration_seconds)}` : ''}${p.position_seconds > 5 ? ' · You can pick up where you left off' : ''}</p></div>
+  <p class="player-meta">${esc(practiceLabel(p.practice_type))}${p.duration_seconds ? ` · ${SO.duration(p.duration_seconds)}` : ''}${p.position_seconds > 5 ? ' · You can pick up where you left off' : ''}</p>${practiceWhat(p) ? `<p class="player-what">${esc(practiceWhat(p))}</p>` : ''}</div>
   <div data-media><button class="btn btn-primary" data-play>Play practice<span class="sr-only">: ${esc(p.title)}</span></button></div>
   ${p.transcript ? `<details class="more"><summary>Transcript</summary><div class="transcript">${esc(p.transcript)}</div></details>` : ''}
 </div>`;
@@ -1527,15 +1537,16 @@ ${mine.tools.length ? `<section class="my-tools" aria-labelledby="my-tools-h"><h
         wireResourceButtons(panel);
       } else {
         const items = lib.practices.filter(match);
-        if (!lib.practices.length) { panel.innerHTML = '<p class="empty">Guided audios will appear here as each day unlocks.</p>'; return; }
+        const about = '<p class="muted">Every relaxation practice released so far: the circular breath (two inhales and one exhale, all through the mouth), guided meditations and sound baths. A new one unlocks with each day.</p>';
+        if (!lib.practices.length) { panel.innerHTML = `${about}<p class="empty">Your relaxation practices will appear here as each day unlocks.</p>`; return; }
         if (!items.length) { panel.innerHTML = '<p class="empty">No released practices match that search.</p>'; return; }
-        panel.innerHTML = `<div class="stack">${items.map(r => `<article class="card"><p class="small muted" style="margin:0">${r.related_days.length ? r.related_days.map(d => `Day ${d}`).join(', ') : 'Practice'} · ${esc(r.practice_type || 'practice')}${r.duration_seconds ? ` · ${SO.duration(r.duration_seconds)}` : ''}</p>
-<h2 style="font-size:1.4rem;margin:.2rem 0 .6rem">${esc(r.title)}</h2>
+        panel.innerHTML = `${about}<div class="stack">${items.map(r => `<article class="card"><p class="small muted" style="margin:0">${r.related_days.length ? r.related_days.map(d => `Day ${d}`).join(', ') : 'Practice'} · ${esc(practiceLabel(r.practice_type))}${r.duration_seconds ? ` · ${SO.duration(r.duration_seconds)}` : ''}</p>
+<h2 style="font-size:1.4rem;margin:.2rem 0 .3rem">${esc(r.title)}</h2>${practiceWhat(r) ? `<p style="margin:0 0 .6rem">${esc(practiceWhat(r))}</p>` : ''}
 <div class="row"><a class="btn btn-secondary btn-sm" href="${B}/app/resource/${esc(r.id)}">Play & transcript</a>
 ${r.related_days[0] ? `<a href="${B}/app/day/${r.related_days[0]}">Go to Day ${r.related_days[0]}</a>` : ''}</div></article>`).join('')}</div>`;
       }
     };
-    tabs(q('#tabs', main), [['templates', 'Business Action Toolkit'], ['practices', 'Guided Audio']], tab, t => {
+    tabs(q('#tabs', main), [['templates', 'Business Action Toolkit'], ['practices', 'Guided Relaxation']], tab, t => {
       tab = t;
       history.replaceState(history.state, '', `${B}/app/library${t === 'practices' ? '?tab=practices' : ''}`);
       qa('[role=tab]', main).forEach(b => { b.setAttribute('aria-selected', String(b.dataset.tab === t)); b.tabIndex = b.dataset.tab === t ? 0 : -1; });

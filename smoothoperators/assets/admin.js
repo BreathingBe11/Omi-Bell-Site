@@ -297,7 +297,7 @@ ${ta('action_body', 'Small doable action', d.action_body, 4)}
 <div class="field"><label for="tool_id">Interactive tool (from the Omi Toolkit)</label><select id="tool_id"><option value="">None</option>
 ${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${t.day ? `${t.day} · ` : ''}${esc(t.title)}</option>`).join('')}</select>
 <p class="help">Shows a Get started card in this day’s Small Doable Actions. Each member’s answers save to their account, and you can read them on their member card.</p></div>
-<div class="field"><label for="practice">Guided practice</label><select id="practice"><option value="">None</option>
+<div class="field"><label for="practice">Guided relaxation practice</label><select id="practice"><option value="">None</option>
 ${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"${practice && practice.resource_id === r.id ? ' selected' : ''}>${esc(r.title)} (${r.status})</option>`).join('')}</select></div>
 <fieldset class="field" style="border:0;padding:0"><legend class="label">Templates & supporting resources</legend>
 ${resources.filter(r => r.kind === 'template' || r.kind === 'other').map(r => `<label class="check"><input type="checkbox" data-res="${r.id}"${others.includes(r.id) ? ' checked' : ''}><span>${esc(r.title)} <span class="small muted">(${r.status}${r.pillar ? `, ${r.pillar}` : ''})</span></span></label>`).join('') || '<p class="small muted">No templates yet. Add them under Resources.</p>'}</fieldset>
@@ -334,7 +334,7 @@ ${d.unlock_at ? `<fieldset class="field" style="border:0;padding:0"><legend clas
     const r = id === 'new' ? { kind: 'template', source_type: 'file', status: 'draft', release_mode: 'with_day' } : resources.find(x => x.id === id);
     if (r) return resourceEditor(main, r, id === 'new');
     main.innerHTML = `<div class="row-between"><h1>Resources</h1><a class="btn btn-primary" href="#program/resources/new">Add resource</a></div>
-<p class="muted">Toolkit templates, guided practices, and call replays. Files stay private; members only ever get short-lived links, and only once a resource is published and released.</p>
+<p class="muted">Toolkit templates, guided relaxation practices (audio), and call replays. To add a practice: Add resource → Type “practice” → Create → upload the audio file under File → add the transcript → set Status to Published. Then pick it as a day’s Guided relaxation practice in Program → 21 days. Files stay private; members only ever get short-lived links, and only once a resource is published and released.</p>
 <div class="table-wrap"><table class="data"><thead><tr><th>Title</th><th>Type</th><th>Source</th><th>Status</th><th>Days</th></tr></thead><tbody>
 ${resources.length ? resources.map(x => `<tr><td><a href="#program/resources/${x.id}">${esc(x.title)}</a></td><td>${x.kind}${x.practice_type ? ` · ${x.practice_type}` : ''}</td>
 <td>${x.source_type === 'link' ? 'Link' : x.has_file ? `${esc(x.file_kind)} v${x.version}` : '<span style="color:var(--danger)">No file</span>'}</td>
@@ -353,7 +353,7 @@ ${resources.length ? resources.map(x => `<tr><td><a href="#program/resources/${x
 <div class="grid-2">
 <div class="field"><label for="pillar">Pillar</label><select id="pillar">${opt('', r.pillar || '', 'None')}${['standards', 'systems', 'scorecards'].map(p => opt(p, r.pillar)).join('')}</select></div>
 <div class="field"><label for="url">External link (https)</label><input id="url" type="url" value="${esc(r.external_url || '')}"></div>
-<div class="field"><label for="ptype">Practice type</label><select id="ptype">${opt('', r.practice_type || '', '—')}${opt('breathwork', r.practice_type)}${opt('meditation', r.practice_type)}${opt('sound_healing', r.practice_type, 'sound healing')}</select></div>
+<div class="field"><label for="ptype">Practice type</label><select id="ptype">${opt('', r.practice_type || '', '—')}${opt('circular_breath', r.practice_type, 'Circular breath')}${opt('breathwork', r.practice_type, 'Breathwork')}${opt('meditation', r.practice_type, 'Meditation')}${opt('sound_healing', r.practice_type, 'Sound bath')}</select><p class="help">Members see a one-line explanation of the type under the player, unless you write your own Short purpose.</p></div>
 <div class="field"><label for="dur">Duration (seconds)</label><input id="dur" type="number" min="0" value="${r.duration_seconds || ''}"></div>
 <div class="field"><label for="release">Release</label><select id="release">${opt('with_day', r.release_mode, 'With its linked day')}${opt('at_time', r.release_mode, 'At a set time')}${opt('immediately', r.release_mode, 'Immediately to enrolled members')}</select></div>
 <div class="field"><label for="release_at">Release time (for “at a set time”)</label><input id="release_at" type="datetime-local" value="${r.release_at ? esc(new Date(r.release_at).toISOString().slice(0, 16)) : ''}"><p class="help">Entered in your browser’s timezone.</p></div></div>
@@ -675,7 +675,7 @@ ${c.status ? '<button type="button" class="linklike" data-reset>Revert to defaul
         if (!d) return '<p>No day.</p>';
         if (d.state !== 'available') return `<p><strong>Day ${d.day_number}</strong>: members see ${d.state === 'locked' ? `a locked preview (“${esc(d.title || 'Preview coming soon')}”), unlocking ${esc(dt(d.unlock_at))}` : '“This day’s content is being prepared.”'}.</p>`;
         return `<p class="eyebrow">Day ${d.day_number} · ${esc(d.date)}${d.pillar_label ? ` · ${esc(d.pillar_label)}` : ''}</p><h2 style="margin-top:0">${esc(d.title)}</h2>${d.purpose ? `<p class="muted">${esc(d.purpose)}</p>` : ''}
-${d.content ? SO.paras(d.content) : ''}<h3>Guided Audio</h3><p>${d.practice ? esc(d.practice.title) : '<em>No published audio</em>'}</p>
+${d.content ? SO.paras(d.content) : ''}<h3>Guided Relaxation Practice</h3><p>${d.practice ? esc(d.practice.title) : '<em>No published audio</em>'}</p>
 <h3>Leadership Journal Prompt</h3><p class="question">${esc(d.reflection_prompt || '')}</p><h3>Small Doable Actions</h3><p class="muted">You’re busy running a business. Here’s one simple thing you can do today.</p>${SO.paras(d.action_body || '')}
 ${d.tool ? toolPreview(d, r) : ''}
 ${d.templates.length ? `<p>Templates: ${d.templates.map(t => esc(t.title)).join(', ')}</p>` : ''}${d.call ? `<p>Call banner: ${esc(dt(d.call.starts_at))}</p>` : ''}`;
