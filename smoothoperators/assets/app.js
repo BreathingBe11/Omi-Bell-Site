@@ -1509,19 +1509,21 @@ ${d.status === 'upcoming' ? `<span class="day-card-sum">Unlocks ${esc(new Date(d
 
   async function viewLibrary(main, _p, query) {
     const [lib, mine] = await Promise.all([SO.api('GET', 'library'), SO.api('GET', 'tools').catch(() => ({ tools: [] }))]);
-    let tab = query.tab === 'practices' ? 'practices' : 'templates';
-    main.innerHTML = `<div class="page-head"><h1>Library</h1><p>Every template and practice released so far, in one place.</p></div>
+    // The Business Action Toolkit tab (downloadable templates) only shows once a template is released.
+    const hasTemplates = lib.templates.length > 0;
+    let tab = !hasTemplates || query.tab === 'practices' ? 'practices' : 'templates';
+    main.innerHTML = `<div class="page-head"><h1>Library</h1><p>${hasTemplates ? 'Every template and practice released so far, in one place.' : 'Your tools and every relaxation practice released so far, in one place.'}</p></div>
 ${mine.tools.length ? `<section class="my-tools" aria-labelledby="my-tools-h"><h2 id="my-tools-h">My Tools</h2>
 <div class="tool-cards">${mine.tools.map(t => toolCard(t, t.day_number, { showDay: true })).join('')}</div></section>` : ''}
-<div id="tabs"></div>
-<div class="field"><label for="lib-search" class="sr-only">Search the library</label><input id="lib-search" type="search" placeholder="Search released resources"></div>
-<div id="panel" role="tabpanel" tabindex="0"></div>`;
+${hasTemplates ? '<div id="tabs"></div>' : '<h2 id="practices-h">Guided Relaxation</h2>'}
+<div class="field"><label for="lib-search" class="sr-only">Search the library</label><input id="lib-search" type="search" placeholder="Search released ${hasTemplates ? 'resources' : 'practices'}"></div>
+<div id="panel"${hasTemplates ? ' role="tabpanel" tabindex="0"' : ''}></div>`;
     const panel = q('#panel', main);
     const search = q('#lib-search', main);
     const draw = () => {
       const term = search.value.trim().toLowerCase();
       const match = r => !term || `${r.title} ${r.purpose || ''} ${r.description || ''}`.toLowerCase().includes(term);
-      panel.setAttribute('aria-labelledby', `tab-${tab}`);
+      panel.setAttribute('aria-labelledby', hasTemplates ? `tab-${tab}` : 'practices-h');
       if (tab === 'templates') {
         const items = lib.templates.filter(match);
         if (!lib.templates.length) { panel.innerHTML = '<p class="empty">Business Action Toolkit resources will appear here as each day unlocks.</p>'; return; }
@@ -1542,11 +1544,11 @@ ${mine.tools.length ? `<section class="my-tools" aria-labelledby="my-tools-h"><h
         if (!items.length) { panel.innerHTML = '<p class="empty">No released practices match that search.</p>'; return; }
         panel.innerHTML = `${about}<div class="stack">${items.map(r => `<article class="card"><p class="small muted" style="margin:0">${r.related_days.length ? r.related_days.map(d => `Day ${d}`).join(', ') : 'Practice'} · ${esc(practiceLabel(r.practice_type))}${r.duration_seconds ? ` · ${SO.duration(r.duration_seconds)}` : ''}</p>
 <h2 style="font-size:1.4rem;margin:.2rem 0 .3rem">${esc(r.title)}</h2>${practiceWhat(r) ? `<p style="margin:0 0 .6rem">${esc(practiceWhat(r))}</p>` : ''}
-<div class="row"><a class="btn btn-secondary btn-sm" href="${B}/app/resource/${esc(r.id)}">Play & transcript</a>
+<div class="row"><a class="btn btn-secondary btn-sm" href="${B}/app/resource/${esc(r.id)}">${r.has_transcript ? 'Play & transcript' : 'Play'}<span class="sr-only"> ${esc(r.title)}</span></a>
 ${r.related_days[0] ? `<a href="${B}/app/day/${r.related_days[0]}">Go to Day ${r.related_days[0]}</a>` : ''}</div></article>`).join('')}</div>`;
       }
     };
-    tabs(q('#tabs', main), [['templates', 'Business Action Toolkit'], ['practices', 'Guided Relaxation']], tab, t => {
+    if (hasTemplates) tabs(q('#tabs', main), [['templates', 'Business Action Toolkit'], ['practices', 'Guided Relaxation']], tab, t => {
       tab = t;
       history.replaceState(history.state, '', `${B}/app/library${t === 'practices' ? '?tab=practices' : ''}`);
       qa('[role=tab]', main).forEach(b => { b.setAttribute('aria-selected', String(b.dataset.tab === t)); b.tabIndex = b.dataset.tab === t ? 0 : -1; });
