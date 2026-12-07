@@ -171,8 +171,9 @@ test('menu: five destinations, keyboard accessible drawer on mobile', async ({ p
     await page.locator('#side-nav').getByRole('link', { name: 'Library' }).click();
   }
   await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Business Action Toolkit' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Guided Relaxation' }).click();
+  // No templates released: no Business Action Toolkit tab, just Guided Relaxation.
+  await expect(page.getByRole('tab')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Guided Relaxation' })).toBeVisible();
   await expect(page.getByText('Your relaxation practices will appear here as each day unlocks.')).toBeVisible();
   expect(await axe(page)).toEqual([]);
 
