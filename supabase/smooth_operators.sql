@@ -728,3 +728,12 @@ begin
     on conflict (id) do update set public = false;
   end if;
 end $$;
+
+-- Per-day "available from" dates set in admin (Program → 21 days). Keys are day numbers, values ISO timestamps.
+-- A day listed here opens at that moment instead of its place in the cohort schedule.
+alter table so_cohorts add column if not exists day_opens jsonb not null default '{}'::jsonb;
+
+-- Guided relaxation practices: circular breath (two inhales, one exhale, all through the mouth) joins the practice types.
+alter table so_resources drop constraint if exists so_resources_practice_type_check;
+alter table so_resources add constraint so_resources_practice_type_check
+  check (practice_type in ('circular_breath', 'breathwork', 'meditation', 'sound_healing'));

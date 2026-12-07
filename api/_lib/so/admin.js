@@ -277,8 +277,17 @@ routes['GET admin/overview'] = admin(async ({ query, sql, now }) => {
 });
 
 // ---------------------------------------------------------------- days
-function dayAdminOut(d, links, tz) {
-  return { ...d, links: links || [] };
+// Each day's date: the schedule's, or the admin's own "available from" date (so_cohorts.day_opens).
+function dayDateOut(c, n) {
+  const s = S.schedule(c).days[n - 1];
+  if (!s) return {};
+  return {
+    unlock_at: s.unlock_at.toISOString(), available_local: localStr(s.unlock_at, c.timezone), custom_date: s.custom,
+    scheduled_at: s.scheduled_at.toISOString(), scheduled_local: localStr(s.scheduled_at, c.timezone), timezone: c.timezone,
+  };
+}
+function dayAdminOut(d, links, c) {
+  return { ...d, links: links || [], ...(c ? dayDateOut(c, d.day_number) : {}) };
 }
 
 routes['GET admin/days'] = admin(async ({ query, sql }) => {
@@ -286,15 +295,33 @@ routes['GET admin/days'] = admin(async ({ query, sql }) => {
   const days = await sql`select * from so_days where cohort_id = ${c.id} order by day_number`;
   const links = await sql`select dr.*, r.title, r.kind from so_day_resources dr join so_resources r on r.id = dr.resource_id
                           join so_days d on d.id = dr.day_id where d.cohort_id = ${c.id} order by dr.sort`;
-  return { days: days.map(d => dayAdminOut(d, links.filter(l => l.day_id === d.id))) };
+  return { timezone: c.timezone, days: days.map(d => dayAdminOut(d, links.filter(l => l.day_id === d.id), c)) };
 });
 
 routes['GET admin/days/:n'] = admin(async ({ query, sql, params }) => {
   const c = await cohortFor(sql, query);
   const d = await member.dayByNumber(sql, c, params.n);
   const links = await sql`select dr.*, r.title, r.kind from so_day_resources dr join so_resources r on r.id = dr.resource_id where dr.day_id = ${d.id} order by dr.sort`;
-  const sched = S.schedule(c).days[d.day_number - 1];
-  return { day: { ...dayAdminOut(d, links, c.timezone), unlock_at: sched ? sched.unlock_at : null } };
+  return { day: dayAdminOut(d, links, c) };
+});
+
+// Set when one day becomes available to members: a date and time in the cohort's time zone, "now", or back to the
+// schedule (null). Other days keep their dates. The day still needs to be published for members to open it.
+routes['PUT admin/days/:n/date'] = admin(async ({ query, sql, req, params, admin: who, now }) => {
+  const c = await cohortFor(sql, query);
+  const d = await member.dayByNumber(sql, c, params.n);
+  const b = H.body(req);
+  const at = b.now === true ? now : fromLocal(b.available_local, c.timezone, 'Available from');
+  if (!Object.prototype.hasOwnProperty.call(c, 'day_opens')) {
+    throw new HttpError(409, 'needs_migration', 'Custom day dates need one database update first: run the latest supabase/smooth_operators.sql in Supabase, then try again.');
+  }
+  const before = S.dayOpens(c)[d.day_number] || null;
+  const key = String(d.day_number);
+  const rows = at
+    ? await sql`update so_cohorts set day_opens = coalesce(day_opens, '{}'::jsonb) || jsonb_build_object(${key}::text, ${at.toISOString()}::text), updated_at = now() where id = ${c.id} returning *`
+    : await sql`update so_cohorts set day_opens = coalesce(day_opens, '{}'::jsonb) - ${key}::text, updated_at = now() where id = ${c.id} returning *`;
+  await C.audit(sql, who.actor, 'day_date_set', 'day', d.id, { available_at: before ? before.toISOString() : null }, { day_number: d.day_number, available_at: at ? at.toISOString() : null });
+  return { day: { day_number: d.day_number, status: d.status, ...dayDateOut(rows[0], d.day_number) } };
 });
 
 routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who }) => {
@@ -351,7 +378,7 @@ routes['PUT admin/days/:n'] = admin(async ({ query, sql, req, params, admin: who
       { status: d.status, prompt_version: d.prompt_version }, { status: updated.status, prompt_version: updated.prompt_version });
   }
   const links = await sql`select dr.*, r.title, r.kind from so_day_resources dr join so_resources r on r.id = dr.resource_id where dr.day_id = ${d.id} order by dr.sort`;
-  return { day: dayAdminOut(updated, links, c.timezone) };
+  return { day: dayAdminOut(updated, links, c) };
 });
 
 // ----------------------------------------------------------- resources
@@ -376,7 +403,7 @@ function parseResource(b, current = {}) {
     pillar: pick('pillar') ? H.oneOf(pick('pillar'), ['standards', 'systems', 'scorecards'], 'Pillar') : null,
     source_type: H.oneOf(pick('source_type') || 'file', ['file', 'link'], 'Source'),
     external_url: H.optionalUrl(pick('external_url'), { field: 'Link' }),
-    practice_type: pick('practice_type') ? H.oneOf(pick('practice_type'), ['breathwork', 'meditation', 'sound_healing'], 'Practice type') : null,
+    practice_type: pick('practice_type') ? H.oneOf(pick('practice_type'), ['circular_breath', 'breathwork', 'meditation', 'sound_healing'], 'Practice type') : null,
     duration_seconds: H.int(pick('duration_seconds'), { min: 0, max: 6 * 3600, field: 'Duration', nullable: true }),
     transcript: H.text(pick('transcript'), { max: 100000, field: 'Transcript', multiline: true }) || null,
     release_mode: H.oneOf(pick('release_mode') || 'with_day', ['with_day', 'at_time', 'immediately'], 'Release'),
@@ -389,14 +416,15 @@ function parseResource(b, current = {}) {
     if (out.is_sample) throw new HttpError(400, 'not_final', 'Sample placeholders cannot be published to members.');
     if (out.source_type === 'link' && !out.external_url) throw new HttpError(400, 'incomplete', 'Add the link before publishing.');
     if (out.source_type === 'file' && !current.storage_path) throw new HttpError(400, 'incomplete', 'Upload the file before publishing.');
-    if (out.kind === 'practice' && !out.transcript) throw new HttpError(400, 'incomplete', 'Published practices need a transcript.');
   }
   return out;
 }
 
 routes['POST admin/resources'] = admin(async ({ query, sql, req, admin: who }) => {
   const c = await cohortFor(sql, query);
-  const v = parseResource({ ...H.body(req), status: 'draft' });
+  // A link can go straight into the library; a file resource is published once its file is uploaded.
+  const b = H.body(req);
+  const v = parseResource({ ...b, status: b.status === 'published' && b.source_type === 'link' ? 'published' : 'draft' });
   const rows = await sql`insert into so_resources ${sql({ ...v, cohort_id: c.id })} returning *`;
   await C.audit(sql, who.actor, 'resource_created', 'resource', rows[0].id, null, { title: v.title, kind: v.kind });
   return { resource: resourceAdminOut(rows[0]) };

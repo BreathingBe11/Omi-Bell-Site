@@ -226,6 +226,36 @@ ${r.impact.rows.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.label.includes
   };
 
   // ---------------------------------------------------------------- days
+  // A day's "available from" date: the schedule's, or one the admin sets (earlier or later). "Open now" makes it available
+  // right away; "Use schedule" goes back to the cohort's date. Members still only get published days.
+  function dayDateControls(d, { compact = false } = {}) {
+    const id = `avail-${d.day_number}`;
+    const open = d.unlock_at && new Date(d.unlock_at).getTime() <= Date.now();
+    return `<div class="day-date${compact ? ' is-compact' : ''}" data-day-date="${d.day_number}">
+<label for="${id}"${compact ? ' class="sr-only"' : ''}>Available to members from${compact ? ` (Day ${d.day_number})` : ''}</label>
+<div class="row" style="gap:.4rem;flex-wrap:wrap;align-items:center"><input id="${id}" type="datetime-local" value="${esc(d.available_local || '')}" data-date-input style="width:auto;min-height:38px">
+${open ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-date-now>Open now<span class="sr-only"> Day ${d.day_number}</span></button>`}
+${d.custom_date ? `<button type="button" class="btn btn-sm btn-ghost" data-date-reset>Use schedule<span class="sr-only"> for Day ${d.day_number}</span></button>` : ''}</div>
+<p class="help small" data-date-note>${d.custom_date ? `<span class="pill pill-draft">custom date</span> Scheduled date: ${esc(dt(d.scheduled_at))}.` : 'From the cohort schedule.'}${d.status !== 'published' ? ' <strong>Draft:</strong> publish this day for members to see it.' : open ? ' Open now.' : ''}</p>
+<p class="small" data-date-msg role="status" aria-live="polite"></p></div>`;
+  }
+  function wireDayDates(root, onSaved) {
+    const save = async (box, body) => {
+      const n = box.dataset.dayDate; const msg = box.querySelector('[data-date-msg]');
+      msg.textContent = 'Saving…';
+      try {
+        const { day } = await api('PUT', `admin/days/${n}/date`, body);
+        msg.textContent = `Saved. Day ${n} is available from ${dt(day.unlock_at)}.`;
+        if (onSaved) onSaved(day);
+      } catch (ex) { msg.textContent = ex.message; msg.style.color = 'var(--danger)'; }
+    };
+    qa('[data-day-date]', root).forEach(box => {
+      box.querySelector('[data-date-input]').addEventListener('change', e => { if (e.target.value) save(box, { available_local: e.target.value }); });
+      const now = box.querySelector('[data-date-now]'); if (now) now.addEventListener('click', () => save(box, { now: true }));
+      const reset = box.querySelector('[data-date-reset]'); if (reset) reset.addEventListener('click', () => save(box, { available_local: null }));
+    });
+  }
+
   VIEWS.days = async main => {
     const n = hashArg();
     if (n) return dayEditor(main, n);
@@ -240,11 +270,13 @@ ${r.impact.rows.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.label.includes
       if (d.status === 'published') return past ? `open since ${dt(r.unlock_at)}` : `opens ${dt(r.unlock_at)}`;
       return past ? `date passed ${dt(r.unlock_at)}: members see “being prepared”` : `would open ${dt(r.unlock_at)}`;
     };
-    main.innerHTML = `<h1>21 days</h1><p class="muted">Each day has one date, set by the cohort schedule. Publish a day and members get it on that date (published days stay closed until then). Provisional days from the brief are marked <span class="pill pill-draft">sample</span>; review and mark them final first.</p>
-${weeks.map(([w, label]) => `<h2>${label}</h2><div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Title</th><th>Status</th><th>Readiness</th></tr></thead><tbody>
+    main.innerHTML = `<h1>21 days</h1><p class="muted">Each day follows the cohort schedule unless you give it its own date: change any day’s <strong>Available from</strong> below, or use <strong>Open now</strong> to make it available right away. Members get a day once it’s published and its date has arrived. Times are in the cohort’s time zone${days[0] && days[0].timezone ? ` (${esc(days[0].timezone)})` : ''}. Provisional days from the brief are marked <span class="pill pill-draft">sample</span>; review and mark them final first.</p>
+${weeks.map(([w, label]) => `<h2>${label}</h2><div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Title</th><th>Status</th><th>Available from</th><th>Readiness</th></tr></thead><tbody>
 ${days.filter(d => Math.ceil(d.day_number / 7) === w).map(d => { const r = ready.get(d.day_number) || { issues: [] }; return `<tr><td>${d.day_number}</td><td><a href="#program/days/${d.day_number}">${esc(d.title)}</a></td>
 <td><span class="pill ${d.status === 'published' ? 'pill-complete' : 'pill-draft'}">${d.status === 'published' ? 'Published' : 'Draft'}</span>${d.is_sample ? ' <span class="pill pill-draft">sample</span>' : ''}<br><span class="small">${esc(when(d))}</span></td>
+<td>${dayDateControls(d, { compact: true })}</td>
 <td class="small">${r.issues.length ? `${r.alert ? '<strong style="color:var(--danger)">Unlocks soon · </strong>' : ''}${esc(r.issues.join(' · '))}` : '<span style="color:var(--success)">Ready</span>'}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}`;
+    wireDayDates(main, () => setTimeout(() => VIEWS.days(main), 900));
   };
 
   async function dayEditor(main, n) {
@@ -265,14 +297,16 @@ ${ta('action_body', 'Small doable action', d.action_body, 4)}
 <div class="field"><label for="tool_id">Interactive tool (from the Omi Toolkit)</label><select id="tool_id"><option value="">None</option>
 ${tools.map(t => `<option value="${esc(t.id)}"${d.tool_id === t.id ? ' selected' : ''}>${t.day ? `${t.day} · ` : ''}${esc(t.title)}</option>`).join('')}</select>
 <p class="help">Shows a Get started card in this day’s Small Doable Actions. Each member’s answers save to their account, and you can read them on their member card.</p></div>
-<div class="field"><label for="practice">Guided practice</label><select id="practice"><option value="">None</option>
-${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"${practice && practice.resource_id === r.id ? ' selected' : ''}>${esc(r.title)} (${r.status})</option>`).join('')}</select></div>
+<div class="field"><label for="practice">Guided relaxation practice</label><select id="practice"><option value="">None</option>
+${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"${practice && practice.resource_id === r.id ? ' selected' : ''}>${esc(r.title)}${r.status === 'published' ? '' : ' (no file yet)'}</option>`).join('')}</select></div>
 <fieldset class="field" style="border:0;padding:0"><legend class="label">Templates & supporting resources</legend>
 ${resources.filter(r => r.kind === 'template' || r.kind === 'other').map(r => `<label class="check"><input type="checkbox" data-res="${r.id}"${others.includes(r.id) ? ' checked' : ''}><span>${esc(r.title)} <span class="small muted">(${r.status}${r.pillar ? `, ${r.pillar}` : ''})</span></span></label>`).join('') || '<p class="small muted">No templates yet. Add them under Resources.</p>'}</fieldset>
 <label class="check"><input type="checkbox" id="final"${!d.is_sample ? ' checked' : ''}><span><strong>Content reviewed and final</strong> (required before publishing)</span></label>
 <div class="field"><label for="status">Status</label><select id="status"><option value="draft"${d.status === 'draft' ? ' selected' : ''}>Draft (hidden from members)</option><option value="published"${d.status === 'published' ? ' selected' : ''}>Published (members get it on its date)</option></select>
-${d.unlock_at ? `<p class="help">Day ${d.day_number}’s date: <strong>${esc(dt(d.unlock_at))}</strong>. Once published, members get this day then. The dates come from the cohort start date and daily unlock time in Settings.</p>` : ''}</div>
+</div>
+${d.unlock_at ? `<fieldset class="field" style="border:0;padding:0"><legend class="label">When members get this day</legend>${dayDateControls(d)}<p class="help">Leave it on the schedule (the cohort start date and daily unlock time in Settings), or set a date and time of its own. Changes here save right away.</p></fieldset>` : ''}
 <div class="row"><button class="btn btn-primary">Save day</button><a href="#program/preview/day-${d.day_number}">Preview this day</a></div><div id="dmsg"></div></form>`;
+    wireDayDates(main, () => setTimeout(() => dayEditor(main, n), 900));
     q('#df').addEventListener('submit', async e => {
       e.preventDefault();
       const f = q('#df');
@@ -294,79 +328,155 @@ ${d.unlock_at ? `<p class="help">Day ${d.day_number}’s date: <strong>${esc(dt(
   }
 
   // ----------------------------------------------------------- resources
+  // One "Type" list: the relaxation practice types first, then toolkit templates, call replays and other files.
+  const RES_TYPES = [
+    ['circular_breath', 'Circular breath', 'practice'],
+    ['breathwork', 'Breathwork', 'practice'],
+    ['meditation', 'Meditation', 'practice'],
+    ['sound_healing', 'Sound bath', 'practice'],
+    ['template', 'Toolkit template (PDF, Word, Excel…)', 'template'],
+    ['replay', 'Call replay', 'replay'],
+    ['other', 'Other file', 'other'],
+  ];
+  const resType = r => (r.kind === 'practice' ? (r.practice_type || 'breathwork') : r.kind);
+  const resTypeLabel = r => (RES_TYPES.find(t => t[0] === resType(r)) || [null, r.kind])[1];
+  const ACCEPT = {
+    practice: 'audio/*,.mp3,.m4a,.wav,.aac,.mp4', replay: 'video/mp4,audio/*,.mp4,.mp3,.m4a',
+    template: '.pdf,.doc,.docx,.xls,.xlsx,.pptx,.csv,.txt', other: '.pdf,.txt,.jpg,.jpeg,.png,.webp',
+  };
+  const FILE_HELP = {
+    practice: 'MP3, M4A, WAV or AAC, up to 500 MB. Name the file anything. Members press Play and it plays right on the page, on its day and in the Library.',
+    replay: 'MP4 video or audio, up to 500 MB. Attach it to a call under Calls.',
+    template: 'PDF, Word, Excel, PowerPoint, CSV or text, up to 50 MB. Members get a button that opens or downloads it.',
+    other: 'PDF, text or an image, up to 50 MB.',
+  };
+  const MIME_BY_EXT = {
+    mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', mp4: 'video/mp4', pdf: 'application/pdf',
+    doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', csv: 'text/csv', txt: 'text/plain',
+    jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+  };
+  const fileMime = file => file.type || MIME_BY_EXT[(file.name.split('.').pop() || '').toLowerCase()] || '';
+  // Reads an audio file's length in the browser, so members see "5 min" without anyone typing it.
+  const mediaSeconds = file => new Promise(res => {
+    if (!/^(audio|video)\//.test(fileMime(file))) { res(null); return; }
+    const el = document.createElement('audio');
+    const src = URL.createObjectURL(file);
+    const done = v => { URL.revokeObjectURL(src); res(v); };
+    el.preload = 'metadata';
+    el.onloadedmetadata = () => done(isFinite(el.duration) && el.duration > 0 ? Math.round(el.duration) : null);
+    el.onerror = () => done(null);
+    setTimeout(() => done(null), 8000);
+    el.src = src;
+  });
+  const libraryState = x => {
+    if (x.kind === 'replay') return '<span class="small muted">Calls page</span>';
+    if (x.kind === 'other') return '<span class="small muted">—</span>';
+    if (x.status !== 'published') return '<span class="pill pill-draft">Not yet</span>';
+    if (x.release_mode === 'immediately') return '<span class="pill pill-complete">Yes</span>';
+    if (x.release_mode === 'at_time') return `<span class="small">From ${esc(new Date(x.release_at).toLocaleDateString())}</span>`;
+    return '<span class="small">When its day opens</span>';
+  };
+
   VIEWS.resources = async main => {
     const { resources } = await api('GET', 'admin/resources');
     const id = hashArg();
-    const r = id === 'new' ? { kind: 'template', source_type: 'file', status: 'draft', release_mode: 'with_day' } : resources.find(x => x.id === id);
+    const r = id === 'new' ? { kind: 'practice', practice_type: 'circular_breath', source_type: 'file' } : resources.find(x => x.id === id);
     if (r) return resourceEditor(main, r, id === 'new');
     main.innerHTML = `<div class="row-between"><h1>Resources</h1><a class="btn btn-primary" href="#program/resources/new">Add resource</a></div>
-<p class="muted">Toolkit templates, guided practices, and call replays. Files stay private; members only ever get short-lived links, and only once a resource is published and released.</p>
-<div class="table-wrap"><table class="data"><thead><tr><th>Title</th><th>Type</th><th>Source</th><th>Status</th><th>Days</th></tr></thead><tbody>
-${resources.length ? resources.map(x => `<tr><td><a href="#program/resources/${x.id}">${esc(x.title)}</a></td><td>${x.kind}${x.practice_type ? ` · ${x.practice_type}` : ''}</td>
-<td>${x.source_type === 'link' ? 'Link' : x.has_file ? `${esc(x.file_kind)} v${x.version}` : '<span style="color:var(--danger)">No file</span>'}</td>
-<td><span class="pill ${x.status === 'published' ? 'pill-complete' : 'pill-draft'}">${x.status}</span></td><td>${x.links.map(l => l.day_number).join(', ') || '—'}</td></tr>`).join('') : '<tr><td colspan="5">No resources yet.</td></tr>'}</tbody></table></div>`;
+<p class="muted">A relaxation practice goes straight into members’ Library as soon as you add it. To put one on a day, open that day in Program → 21 days and pick it as the Guided relaxation practice. Toolkit templates appear in the Library when their day opens, so later days aren’t given away early.</p>
+<div class="table-wrap"><table class="data"><thead><tr><th>Title</th><th>Type</th><th>File or link</th><th>In Library</th><th>Days</th></tr></thead><tbody>
+${resources.length ? resources.map(x => `<tr><td><a href="#program/resources/${x.id}">${esc(x.title)}</a></td><td>${esc(resTypeLabel(x))}</td>
+<td>${x.source_type === 'link' ? 'Link' : x.has_file ? esc(x.file_kind) : '<span style="color:var(--danger)">No file yet</span>'}</td>
+<td>${libraryState(x)}</td><td>${x.links.map(l => l.day_number).join(', ') || '—'}</td></tr>`).join('') : '<tr><td colspan="5">No resources yet.</td></tr>'}</tbody></table></div>`;
   };
 
-  function resourceEditor(main, r, isNew) {
-    const opt = (v, cur, l) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l || v}</option>`;
+  function resourceEditor(main, r, isNew, note) {
+    const cur = resType(r);
     main.innerHTML = `<a class="back-link" href="#program/resources">All resources</a><h1>${isNew ? 'Add resource' : esc(r.title)}</h1>
-<form id="rf" class="card"><div class="grid-2">
-<div class="field"><label for="kind">Type</label><select id="kind">${['template', 'practice', 'replay', 'other'].map(k => opt(k, r.kind)).join('')}</select></div>
-<div class="field"><label for="source">Source</label><select id="source">${opt('file', r.source_type, 'Uploaded file')}${opt('link', r.source_type, 'External link')}</select></div></div>
-<div class="field"><label for="title">Title</label><input id="title" type="text" value="${esc(r.title || '')}"></div>
-<div class="field"><label for="purpose">Short purpose</label><input id="purpose" type="text" value="${esc(r.purpose || '')}"></div>
-<div class="field"><label for="description">Description</label><textarea id="description" style="min-height:5rem">${esc(r.description || '')}</textarea></div>
-<div class="grid-2">
-<div class="field"><label for="pillar">Pillar</label><select id="pillar">${opt('', r.pillar || '', 'None')}${['standards', 'systems', 'scorecards'].map(p => opt(p, r.pillar)).join('')}</select></div>
-<div class="field"><label for="url">External link (https)</label><input id="url" type="url" value="${esc(r.external_url || '')}"></div>
-<div class="field"><label for="ptype">Practice type</label><select id="ptype">${opt('', r.practice_type || '', '—')}${opt('breathwork', r.practice_type)}${opt('meditation', r.practice_type)}${opt('sound_healing', r.practice_type, 'sound healing')}</select></div>
-<div class="field"><label for="dur">Duration (seconds)</label><input id="dur" type="number" min="0" value="${r.duration_seconds || ''}"></div>
-<div class="field"><label for="release">Release</label><select id="release">${opt('with_day', r.release_mode, 'With its linked day')}${opt('at_time', r.release_mode, 'At a set time')}${opt('immediately', r.release_mode, 'Immediately to enrolled members')}</select></div>
-<div class="field"><label for="release_at">Release time (for “at a set time”)</label><input id="release_at" type="datetime-local" value="${r.release_at ? esc(new Date(r.release_at).toISOString().slice(0, 16)) : ''}"><p class="help">Entered in your browser’s timezone.</p></div></div>
-<div class="field"><label for="transcript">Transcript (required to publish a practice)</label><textarea id="transcript" style="min-height:7rem">${esc(r.transcript || '')}</textarea></div>
-<label class="check"><input type="checkbox" id="sample"${r.is_sample ? ' checked' : ''}><span>Sample placeholder (can’t be published)</span></label>
-<div class="field"><label for="status">Status</label><select id="status">${opt('draft', r.status, 'Draft')}${opt('published', r.status, 'Published')}</select></div>
-<div class="row"><button class="btn btn-primary">${isNew ? 'Create' : 'Save'}</button>${isNew ? '' : '<button type="button" class="btn btn-danger btn-sm" id="del">Delete</button>'}</div><div id="rmsg"></div></form>
-${isNew ? '' : `<section class="card" style="margin-top:1rem"><h2 style="margin-top:0">File</h2>
-<p>${r.has_file ? `Current: ${esc(r.file_name)} · ${esc(r.file_kind)} · version ${r.version} <button class="linklike" id="dl">Open</button>` : 'No file uploaded yet.'}</p>
-<p class="small muted">Replacing the file keeps the same resource, so every day that links to it updates automatically.</p>
-<input type="file" id="file"> <button class="btn btn-secondary btn-sm" id="up">Upload${r.has_file ? ' replacement' : ''}</button><p id="umsg" role="status"></p></section>`}`;
+<form id="rf" class="card" novalidate>
+<div class="field"><label for="rtype">Type</label><select id="rtype">${RES_TYPES.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+<div class="field"><label for="title">Title</label><input id="title" type="text" value="${esc(r.title || '')}" placeholder="For example: Circular Breath · 5 minutes"><p class="help">This is the name members see.</p></div>
+<fieldset class="field" style="border:0;padding:0;margin-left:0;margin-right:0"><legend class="label">File or link</legend>
+<label class="check"><input type="radio" name="src" value="file"${r.source_type !== 'link' ? ' checked' : ''}><span>Upload a file</span></label>
+<label class="check"><input type="radio" name="src" value="link"${r.source_type === 'link' ? ' checked' : ''}><span>External link</span></label></fieldset>
+<div class="field" id="file-box"><label for="file">File</label>
+${r.has_file ? `<p class="small" style="margin:0 0 .4rem">Current file: ${esc(r.file_name || '')} <button type="button" class="linklike" id="dl">Open</button></p>` : ''}
+<input id="file" type="file"><p class="help" id="file-help"></p></div>
+<div class="field" id="link-box"><label for="url">Link</label><input id="url" type="url" value="${esc(r.external_url || '')}" placeholder="https://">
+<p class="help">Members get a button that opens this link in a new tab (for example a YouTube, Vimeo or SoundCloud page). It doesn’t play inside the platform.</p></div>
+<div class="field"><label for="description">Description <span class="muted small">(optional)</span></label><textarea id="description" style="min-height:4rem">${esc(r.description || '')}</textarea></div>
+<div class="row"><button class="btn btn-primary" id="save">${isNew ? 'Add' : 'Save'}</button>${isNew ? '' : '<button type="button" class="btn btn-danger btn-sm" id="del">Delete</button>'}</div>
+<div id="rmsg"></div></form>`;
     const f = q('#rf');
+    const msg = q('#rmsg');
+    if (note) flash(msg, note[0], note[1]);
+    const typeRow = () => RES_TYPES.find(t => t[0] === val(f, '#rtype'));
+    const isFile = () => q('input[name=src]:checked', f).value === 'file';
+    const sync = () => {
+      const kind = typeRow()[2];
+      q('#file-box', f).style.display = isFile() ? '' : 'none';
+      q('#link-box', f).style.display = isFile() ? 'none' : '';
+      q('#file', f).accept = ACCEPT[kind] || '';
+      q('label[for=file]', f).textContent = r.has_file ? 'Replace the file (optional)' : kind === 'practice' ? 'Audio file' : 'File';
+      q('#file-help', f).textContent = FILE_HELP[kind] || '';
+    };
+    sync();
+    q('#rtype', f).addEventListener('change', sync);
+    f.querySelectorAll('input[name=src]').forEach(x => x.addEventListener('change', sync));
+
     f.addEventListener('submit', async e => {
       e.preventDefault();
-      const relAt = val(f, '#release_at');
+      const [type, , kind] = typeRow();
+      const useFile = isFile();
+      const file = q('#file', f).files[0];
+      if (!val(f, '#title').trim()) return flash(msg, 'Add a title.', false);
+      if (useFile && !file && !r.has_file) return flash(msg, 'Choose the file to upload.', false);
+      if (!useFile && !val(f, '#url').trim()) return flash(msg, 'Add the link.', false);
       const body = {
-        kind: val(f, '#kind'), source_type: val(f, '#source'), title: val(f, '#title'), purpose: val(f, '#purpose'), description: val(f, '#description'),
-        pillar: val(f, '#pillar') || null, external_url: val(f, '#url'), practice_type: val(f, '#ptype') || null,
-        duration_seconds: val(f, '#dur') ? Number(val(f, '#dur')) : null, release_mode: val(f, '#release'),
-        release_at: relAt ? new Date(relAt).toISOString() : null, transcript: val(f, '#transcript'), is_sample: q('#sample').checked, status: val(f, '#status'),
+        kind, practice_type: kind === 'practice' ? type : null, title: val(f, '#title'), description: val(f, '#description'),
+        source_type: useFile ? 'file' : 'link', external_url: useFile ? '' : val(f, '#url'), is_sample: false,
       };
+      // Relaxation practices go straight into the Library.
+      if (kind === 'practice') body.release_mode = 'immediately';
+      const btn = q('#save');
+      btn.disabled = true;
+      let id = r.id;
       try {
-        const out = isNew ? await api('POST', 'admin/resources', body) : await api('PUT', `admin/resources/${r.id}`, body);
-        if (isNew) location.hash = `#program/resources/${out.resource.id}`; else flash(q('#rmsg'), 'Saved.');
-      } catch (ex) { flash(q('#rmsg'), ex.message, false); }
+        if (isNew) id = (await api('POST', 'admin/resources', { ...body, status: useFile ? 'draft' : 'published' })).resource.id;
+        else if (useFile && file) await api('PUT', `admin/resources/${id}`, { ...body, source_type: r.source_type, external_url: r.external_url || '' });
+        if (useFile && file) {
+          flash(msg, 'Uploading your file. Large audio can take a minute, so keep this page open.');
+          const mime = fileMime(file);
+          const u = await api('POST', `admin/resources/${id}/upload-url`, { file_name: file.name, mime_type: mime, size: file.size });
+          const put = await fetch(u.upload_url, { method: 'PUT', headers: { 'Content-Type': mime, 'x-upsert': 'false' }, body: file });
+          if (!put.ok) throw new Error('The upload didn’t finish. Please try again.');
+          await api('POST', `admin/resources/${id}/file`, { storage_path: u.storage_path, file_name: file.name, mime_type: mime, size: file.size });
+          const secs = await mediaSeconds(file);
+          if (secs) body.duration_seconds = secs;
+        }
+        if (!(isNew && !useFile)) await api('PUT', `admin/resources/${id}`, { ...body, status: 'published' });
+        await reopen(id, [kind === 'practice' ? 'Added. It’s in members’ Library now. To put it on a day, pick it in Program → 21 days.' : 'Saved.', true]);
+      } catch (ex) {
+        if (isNew && id) await reopen(id, [ex.message, false]);
+        else { flash(msg, ex.message, false); btn.disabled = false; }
+      }
     });
+    async function reopen(id, n) {
+      const { resources } = await api('GET', 'admin/resources');
+      const fresh = resources.find(x => x.id === id);
+      history.replaceState(null, '', `#program/resources/${id}`);
+      ARG = id;
+      resourceEditor(main, fresh, false, n);
+    }
     if (isNew) return;
     q('#del').addEventListener('click', async () => {
       if (!confirm('Delete this resource and its file? Days that link to it will lose the link.')) return;
-      try { await api('DELETE', `admin/resources/${r.id}`); location.hash = '#program/resources'; } catch (ex) { flash(q('#rmsg'), ex.message, false); }
+      try { await api('DELETE', `admin/resources/${r.id}`); location.hash = '#program/resources'; } catch (ex) { flash(msg, ex.message, false); }
     });
     const dl = q('#dl');
     if (dl) dl.addEventListener('click', async () => { const x = await api('GET', `admin/resources/${r.id}/access`); window.open(x.url, '_blank', 'noopener'); });
-    q('#up').addEventListener('click', async () => {
-      const file = q('#file').files[0];
-      const msg = q('#umsg');
-      if (!file) { msg.textContent = 'Choose a file first.'; return; }
-      msg.textContent = 'Uploading…';
-      try {
-        const u = await api('POST', `admin/resources/${r.id}/upload-url`, { file_name: file.name, mime_type: file.type, size: file.size });
-        const put = await fetch(u.upload_url, { method: 'PUT', headers: { 'Content-Type': file.type, 'x-upsert': 'false' }, body: file });
-        if (!put.ok) throw new Error('The upload failed. Please try again.');
-        await api('POST', `admin/resources/${r.id}/file`, { storage_path: u.storage_path, file_name: file.name, mime_type: file.type, size: file.size });
-        msg.textContent = 'Uploaded.';
-        setTimeout(() => VIEWS.resources(main), 800);
-      } catch (ex) { msg.textContent = ex.message; }
-    });
   }
 
   // ---------------------------------------------------------------- calls
@@ -641,7 +751,7 @@ ${c.status ? '<button type="button" class="linklike" data-reset>Revert to defaul
         if (!d) return '<p>No day.</p>';
         if (d.state !== 'available') return `<p><strong>Day ${d.day_number}</strong>: members see ${d.state === 'locked' ? `a locked preview (“${esc(d.title || 'Preview coming soon')}”), unlocking ${esc(dt(d.unlock_at))}` : '“This day’s content is being prepared.”'}.</p>`;
         return `<p class="eyebrow">Day ${d.day_number} · ${esc(d.date)}${d.pillar_label ? ` · ${esc(d.pillar_label)}` : ''}</p><h2 style="margin-top:0">${esc(d.title)}</h2>${d.purpose ? `<p class="muted">${esc(d.purpose)}</p>` : ''}
-${d.content ? SO.paras(d.content) : ''}<h3>Guided Audio</h3><p>${d.practice ? esc(d.practice.title) : '<em>No published audio</em>'}</p>
+${d.content ? SO.paras(d.content) : ''}<h3>Guided Relaxation Practice</h3><p>${d.practice ? esc(d.practice.title) : '<em>No published audio</em>'}</p>
 <h3>Leadership Journal Prompt</h3><p class="question">${esc(d.reflection_prompt || '')}</p><h3>Small Doable Actions</h3><p class="muted">You’re busy running a business. Here’s one simple thing you can do today.</p>${SO.paras(d.action_body || '')}
 ${d.tool ? toolPreview(d, r) : ''}
 ${d.templates.length ? `<p>Templates: ${d.templates.map(t => esc(t.title)).join(', ')}</p>` : ''}${d.call ? `<p>Call banner: ${esc(dt(d.call.starts_at))}</p>` : ''}`;

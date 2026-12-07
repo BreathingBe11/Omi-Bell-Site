@@ -103,3 +103,31 @@ test('enrollment window and access policy', () => {
   assert.equal(S.accessStatus(cohort, { access_state: 'refunded' }, at('2027-01-05T00:00:00Z')).active, false);
   assert.equal(S.accessStatus(cohort, null, at('2027-01-05T00:00:00Z')).reason, 'not_enrolled');
 });
+
+test('custom day dates: one day opens on its own date; the others keep the schedule', () => {
+  const c = { ...BASE, day_opens: { 1: '2026-12-07T18:00:00Z', 5: '2027-01-20T08:00:00Z' } };
+  const s = S.schedule(c);
+  assert.equal(s.days[0].unlock_at.toISOString(), '2026-12-07T18:00:00.000Z');
+  assert.equal(s.days[0].date, '2026-12-07');
+  assert.equal(s.days[0].custom, true);
+  assert.equal(s.days[0].scheduled_date, '2027-01-04');
+  assert.equal(s.days[1].unlock_at.toISOString(), '2027-01-05T08:00:00.000Z');
+  assert.equal(s.days[1].custom, false);
+  assert.equal(s.days[4].date, '2027-01-20'); // later than scheduled
+  // The scheduled start is unchanged (sales and codes key off it); the cohort goes live when Day 1 opens.
+  assert.equal(s.starts_at.toISOString(), '2027-01-04T08:00:00.000Z');
+  assert.equal(s.first_open_at.toISOString(), '2026-12-07T18:00:00.000Z');
+  const now = at('2026-12-08T00:00:00Z');
+  assert.equal(S.phase(c, now), 'live');
+  assert.equal(S.currentDay(c, now), 1);
+  assert.ok(S.isDayUnlocked(c, 1, now));
+  assert.ok(!S.isDayUnlocked(c, 2, now));
+  // Day 5 waits for its own later date even after Day 6 opens.
+  const jan10 = at('2027-01-10T09:00:00Z');
+  assert.ok(S.isDayUnlocked(c, 6, jan10));
+  assert.ok(!S.isDayUnlocked(c, 5, jan10));
+  // Without custom dates nothing changes.
+  assert.equal(S.phase(BASE, now), 'intros_open');
+  assert.equal(S.schedule({ ...BASE, day_opens: {} }).days[0].unlock_at.toISOString(), '2027-01-04T08:00:00.000Z');
+  assert.equal(S.schedule({ ...BASE, day_opens: '{"2":"bad"}' }).days[1].custom, false);
+});

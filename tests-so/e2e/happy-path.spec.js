@@ -172,8 +172,8 @@ test('menu: five destinations, keyboard accessible drawer on mobile', async ({ p
   }
   await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Business Action Toolkit' })).toHaveAttribute('aria-selected', 'true');
-  await page.getByRole('tab', { name: 'Guided Audio' }).click();
-  await expect(page.getByText('Guided audios will appear here as each day unlocks.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Guided Relaxation' }).click();
+  await expect(page.getByText('Your relaxation practices will appear here as each day unlocks.')).toBeVisible();
   expect(await axe(page)).toEqual([]);
 
   await page.goto(`${base()}/smoothoperators/app/calls-help`);
