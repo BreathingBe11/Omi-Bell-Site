@@ -3,25 +3,46 @@
 // cohort row and an explicit `now` so the rules can be tested and previewed
 // with a simulated clock without touching real data.
 
-const { zonedToUtc, addDays, toDateStr, toTimeStr } = require('./time');
+const { zonedToUtc, addDays, toDateStr, toTimeStr, localDateStr } = require('./time');
+
+// The admin can give any day its own "available from" moment (so_cohorts.day_opens: { "1": ISO, … }).
+// A day with one opens then, earlier or later than its place in the schedule; the others follow the schedule.
+function dayOpens(cohort) {
+  const out = {};
+  const raw = cohort && cohort.day_opens;
+  const map = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return {}; } })() : raw || {};
+  for (const [k, v] of Object.entries(map)) {
+    const n = Number(k); const d = v ? new Date(v) : null;
+    if (Number.isInteger(n) && n >= 1 && d && !Number.isNaN(d.getTime())) out[n] = d;
+  }
+  return out;
+}
 
 function schedule(cohort) {
   const start = toDateStr(cohort.start_date);
   const unlock = toTimeStr(cohort.unlock_time);
   const tz = cohort.timezone;
   const n = cohort.days_count || 21;
+  const custom = dayOpens(cohort);
   const days = [];
   for (let i = 1; i <= n; i++) {
     const date = addDays(start, i - 1);
-    days.push({ day_number: i, date, unlock_at: zonedToUtc(date, unlock, tz) });
+    const scheduled = zonedToUtc(date, unlock, tz);
+    const at = custom[i] || null;
+    days.push({ day_number: i, date: at ? localDateStr(at, tz) : date, unlock_at: at || scheduled, scheduled_date: date, scheduled_at: scheduled, custom: !!at });
   }
+  // starts_at stays the scheduled start (sales, promo codes and reminders key off it); first_open_at is when the
+  // first day actually opens, which a custom date can bring earlier. The cohort is over once the unlock moment after
+  // the final scheduled day arrives (or a day after the latest custom date, if that's later).
+  const scheduledEnd = zonedToUtc(addDays(start, n), unlock, tz);
+  const latest = Math.max(...days.map(d => d.unlock_at.getTime()));
   return {
     timezone: tz,
     start_date: start,
     end_date: addDays(start, n - 1),
-    starts_at: days[0].unlock_at,
-    // The cohort is over once the unlock moment after the final day arrives.
-    ends_at: zonedToUtc(addDays(start, n), unlock, tz),
+    starts_at: days[0].scheduled_at,
+    first_open_at: new Date(Math.min(...days.map(d => d.unlock_at.getTime()))),
+    ends_at: new Date(Math.max(scheduledEnd.getTime(), latest + 24 * 3600 * 1000)),
     days,
   };
 }
@@ -33,7 +54,7 @@ function phase(cohort, now) {
   const s = schedule(cohort);
   const t = now.getTime();
   if (t >= s.ends_at.getTime()) return 'complete';
-  if (t >= s.starts_at.getTime()) return 'live';
+  if (t >= s.first_open_at.getTime()) return 'live';
   if (t >= new Date(cohort.intro_opens_at).getTime()) return 'intros_open';
   return 'pre_intros';
 }
@@ -42,7 +63,8 @@ function introsOpen(cohort, now) {
   return now.getTime() >= new Date(cohort.intro_opens_at).getTime();
 }
 
-// Highest unlocked day number (0 before the cohort starts).
+// Highest unlocked day number (0 before the cohort starts). With custom dates, days can open out of order:
+// this is the latest day that is open, and isDayUnlocked checks each day on its own.
 function unlockedThrough(cohort, now) {
   const s = schedule(cohort);
   let n = 0;
@@ -56,7 +78,8 @@ function currentDay(cohort, now) {
 }
 
 function isDayUnlocked(cohort, dayNumber, now) {
-  return dayNumber >= 1 && dayNumber <= unlockedThrough(cohort, now);
+  const d = schedule(cohort).days[dayNumber - 1];
+  return !!d && now.getTime() >= d.unlock_at.getTime();
 }
 
 // Server-side price selection. The client never supplies an amount.
@@ -115,6 +138,6 @@ function quoteStillValid(purchase, now, marginMs = 2 * 60 * 1000) {
 }
 
 module.exports = {
-  schedule, weekOf, phase, introsOpen, unlockedThrough, currentDay, isDayUnlocked,
+  schedule, dayOpens, weekOf, phase, introsOpen, unlockedThrough, currentDay, isDayUnlocked,
   priceAt, enrollmentWindow, accessStatus, quoteStillValid,
 };

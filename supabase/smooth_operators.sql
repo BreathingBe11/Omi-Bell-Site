@@ -728,3 +728,7 @@ begin
     on conflict (id) do update set public = false;
   end if;
 end $$;
+
+-- Per-day "available from" dates set in admin (Program → 21 days). Keys are day numbers, values ISO timestamps.
+-- A day listed here opens at that moment instead of its place in the cohort schedule.
+alter table so_cohorts add column if not exists day_opens jsonb not null default '{}'::jsonb;

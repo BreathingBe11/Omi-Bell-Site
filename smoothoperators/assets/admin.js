@@ -226,6 +226,36 @@ ${r.impact.rows.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.label.includes
   };
 
   // ---------------------------------------------------------------- days
+  // A day's "available from" date: the schedule's, or one the admin sets (earlier or later). "Open now" makes it available
+  // right away; "Use schedule" goes back to the cohort's date. Members still only get published days.
+  function dayDateControls(d, { compact = false } = {}) {
+    const id = `avail-${d.day_number}`;
+    const open = d.unlock_at && new Date(d.unlock_at).getTime() <= Date.now();
+    return `<div class="day-date${compact ? ' is-compact' : ''}" data-day-date="${d.day_number}">
+<label for="${id}"${compact ? ' class="sr-only"' : ''}>Available to members from${compact ? ` (Day ${d.day_number})` : ''}</label>
+<div class="row" style="gap:.4rem;flex-wrap:wrap;align-items:center"><input id="${id}" type="datetime-local" value="${esc(d.available_local || '')}" data-date-input style="width:auto;min-height:38px">
+${open ? '' : `<button type="button" class="btn btn-sm btn-secondary" data-date-now>Open now<span class="sr-only"> Day ${d.day_number}</span></button>`}
+${d.custom_date ? `<button type="button" class="btn btn-sm btn-ghost" data-date-reset>Use schedule<span class="sr-only"> for Day ${d.day_number}</span></button>` : ''}</div>
+<p class="help small" data-date-note>${d.custom_date ? `<span class="pill pill-draft">custom date</span> Scheduled date: ${esc(dt(d.scheduled_at))}.` : 'From the cohort schedule.'}${d.status !== 'published' ? ' <strong>Draft:</strong> publish this day for members to see it.' : open ? ' Open now.' : ''}</p>
+<p class="small" data-date-msg role="status" aria-live="polite"></p></div>`;
+  }
+  function wireDayDates(root, onSaved) {
+    const save = async (box, body) => {
+      const n = box.dataset.dayDate; const msg = box.querySelector('[data-date-msg]');
+      msg.textContent = 'Saving…';
+      try {
+        const { day } = await api('PUT', `admin/days/${n}/date`, body);
+        msg.textContent = `Saved. Day ${n} is available from ${dt(day.unlock_at)}.`;
+        if (onSaved) onSaved(day);
+      } catch (ex) { msg.textContent = ex.message; msg.style.color = 'var(--danger)'; }
+    };
+    qa('[data-day-date]', root).forEach(box => {
+      box.querySelector('[data-date-input]').addEventListener('change', e => { if (e.target.value) save(box, { available_local: e.target.value }); });
+      const now = box.querySelector('[data-date-now]'); if (now) now.addEventListener('click', () => save(box, { now: true }));
+      const reset = box.querySelector('[data-date-reset]'); if (reset) reset.addEventListener('click', () => save(box, { available_local: null }));
+    });
+  }
+
   VIEWS.days = async main => {
     const n = hashArg();
     if (n) return dayEditor(main, n);
@@ -240,11 +270,13 @@ ${r.impact.rows.map(x => `<tr><td>${esc(x.label)}</td><td>${esc(x.label.includes
       if (d.status === 'published') return past ? `open since ${dt(r.unlock_at)}` : `opens ${dt(r.unlock_at)}`;
       return past ? `date passed ${dt(r.unlock_at)}: members see “being prepared”` : `would open ${dt(r.unlock_at)}`;
     };
-    main.innerHTML = `<h1>21 days</h1><p class="muted">Each day has one date, set by the cohort schedule. Publish a day and members get it on that date (published days stay closed until then). Provisional days from the brief are marked <span class="pill pill-draft">sample</span>; review and mark them final first.</p>
-${weeks.map(([w, label]) => `<h2>${label}</h2><div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Title</th><th>Status</th><th>Readiness</th></tr></thead><tbody>
+    main.innerHTML = `<h1>21 days</h1><p class="muted">Each day follows the cohort schedule unless you give it its own date: change any day’s <strong>Available from</strong> below, or use <strong>Open now</strong> to make it available right away. Members get a day once it’s published and its date has arrived. Times are in the cohort’s time zone${days[0] && days[0].timezone ? ` (${esc(days[0].timezone)})` : ''}. Provisional days from the brief are marked <span class="pill pill-draft">sample</span>; review and mark them final first.</p>
+${weeks.map(([w, label]) => `<h2>${label}</h2><div class="table-wrap"><table class="data"><thead><tr><th>Day</th><th>Title</th><th>Status</th><th>Available from</th><th>Readiness</th></tr></thead><tbody>
 ${days.filter(d => Math.ceil(d.day_number / 7) === w).map(d => { const r = ready.get(d.day_number) || { issues: [] }; return `<tr><td>${d.day_number}</td><td><a href="#program/days/${d.day_number}">${esc(d.title)}</a></td>
 <td><span class="pill ${d.status === 'published' ? 'pill-complete' : 'pill-draft'}">${d.status === 'published' ? 'Published' : 'Draft'}</span>${d.is_sample ? ' <span class="pill pill-draft">sample</span>' : ''}<br><span class="small">${esc(when(d))}</span></td>
+<td>${dayDateControls(d, { compact: true })}</td>
 <td class="small">${r.issues.length ? `${r.alert ? '<strong style="color:var(--danger)">Unlocks soon · </strong>' : ''}${esc(r.issues.join(' · '))}` : '<span style="color:var(--success)">Ready</span>'}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}`;
+    wireDayDates(main, () => setTimeout(() => VIEWS.days(main), 900));
   };
 
   async function dayEditor(main, n) {
@@ -271,8 +303,10 @@ ${resources.filter(r => r.kind === 'practice').map(r => `<option value="${r.id}"
 ${resources.filter(r => r.kind === 'template' || r.kind === 'other').map(r => `<label class="check"><input type="checkbox" data-res="${r.id}"${others.includes(r.id) ? ' checked' : ''}><span>${esc(r.title)} <span class="small muted">(${r.status}${r.pillar ? `, ${r.pillar}` : ''})</span></span></label>`).join('') || '<p class="small muted">No templates yet. Add them under Resources.</p>'}</fieldset>
 <label class="check"><input type="checkbox" id="final"${!d.is_sample ? ' checked' : ''}><span><strong>Content reviewed and final</strong> (required before publishing)</span></label>
 <div class="field"><label for="status">Status</label><select id="status"><option value="draft"${d.status === 'draft' ? ' selected' : ''}>Draft (hidden from members)</option><option value="published"${d.status === 'published' ? ' selected' : ''}>Published (members get it on its date)</option></select>
-${d.unlock_at ? `<p class="help">Day ${d.day_number}’s date: <strong>${esc(dt(d.unlock_at))}</strong>. Once published, members get this day then. The dates come from the cohort start date and daily unlock time in Settings.</p>` : ''}</div>
+</div>
+${d.unlock_at ? `<fieldset class="field" style="border:0;padding:0"><legend class="label">When members get this day</legend>${dayDateControls(d)}<p class="help">Leave it on the schedule (the cohort start date and daily unlock time in Settings), or set a date and time of its own. Changes here save right away.</p></fieldset>` : ''}
 <div class="row"><button class="btn btn-primary">Save day</button><a href="#program/preview/day-${d.day_number}">Preview this day</a></div><div id="dmsg"></div></form>`;
+    wireDayDates(main, () => setTimeout(() => dayEditor(main, n), 900));
     q('#df').addEventListener('submit', async e => {
       e.preventDefault();
       const f = q('#df');
