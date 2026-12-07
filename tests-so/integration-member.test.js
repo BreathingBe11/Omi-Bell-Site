@@ -226,12 +226,12 @@ test('library: uploaded template used on two days appears once; gates apply to f
   assert.equal((await h.api('GET', `resource/${id}/access`, { token: stranger.token })).status, 403);
 });
 
-test('guided practice: transcript required to publish; playback position saved; counts as started', async () => {
+test('guided practice: no transcript needed to publish; playback position saved; counts as started', async () => {
   const p = await admin('POST', 'admin/resources', { kind: 'practice', title: 'Arrive breath', practice_type: 'breathwork', duration_seconds: 300 });
   const id = p.body.resource.id;
   const up = await admin('POST', `admin/resources/${id}/upload-url`, { file_name: 'arrive.mp3', mime_type: 'audio/mpeg', size: 5000 });
   await admin('POST', `admin/resources/${id}/file`, { storage_path: up.body.storage_path, file_name: 'arrive.mp3', mime_type: 'audio/mpeg', size: 5000 });
-  assert.equal((await admin('PUT', `admin/resources/${id}`, { status: 'published' })).status, 400, 'transcript required');
+  assert.equal((await admin('PUT', `admin/resources/${id}`, { status: 'published' })).status, 200, 'no transcript needed');
   assert.equal((await admin('PUT', `admin/resources/${id}`, { status: 'published', transcript: 'Breathe in. Breathe out.' })).status, 200);
   await admin('PUT', 'admin/days/1', { links: [{ resource_id: id, role: 'practice' }] });
   const day = (await h.api('GET', 'day/1', { token: B.token })).body.day;

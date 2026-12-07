@@ -261,13 +261,12 @@ function dayReadiness(day, links, resourcesById) {
   if (!day.action_body && !day.action_title && !day.tool_id) issues.push('No small doable action');
   if (!day.preview_published) issues.push('Preview not approved');
   const practice = links.find(l => l.role === 'practice');
-  if (!practice) issues.push('No guided practice linked');
+  if (!practice) issues.push('No guided relaxation practice linked');
   for (const l of links) {
     const r = resourcesById.get(l.resource_id);
     if (!r) continue;
     if (r.status !== 'published') issues.push(`“${r.title}” is not published`);
     if (r.source_type === 'file' && !r.storage_path) issues.push(`“${r.title}” has no file uploaded`);
-    if (r.kind === 'practice' && !(r.transcript && r.transcript.trim())) issues.push(`“${r.title}” has no transcript`);
     if (r.is_sample) issues.push(`“${r.title}” is a sample placeholder`);
   }
   return issues;

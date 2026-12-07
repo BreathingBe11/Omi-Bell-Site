@@ -416,14 +416,15 @@ function parseResource(b, current = {}) {
     if (out.is_sample) throw new HttpError(400, 'not_final', 'Sample placeholders cannot be published to members.');
     if (out.source_type === 'link' && !out.external_url) throw new HttpError(400, 'incomplete', 'Add the link before publishing.');
     if (out.source_type === 'file' && !current.storage_path) throw new HttpError(400, 'incomplete', 'Upload the file before publishing.');
-    if (out.kind === 'practice' && !out.transcript) throw new HttpError(400, 'incomplete', 'Published practices need a transcript.');
   }
   return out;
 }
 
 routes['POST admin/resources'] = admin(async ({ query, sql, req, admin: who }) => {
   const c = await cohortFor(sql, query);
-  const v = parseResource({ ...H.body(req), status: 'draft' });
+  // A link can go straight into the library; a file resource is published once its file is uploaded.
+  const b = H.body(req);
+  const v = parseResource({ ...b, status: b.status === 'published' && b.source_type === 'link' ? 'published' : 'draft' });
   const rows = await sql`insert into so_resources ${sql({ ...v, cohort_id: c.id })} returning *`;
   await C.audit(sql, who.actor, 'resource_created', 'resource', rows[0].id, null, { title: v.title, kind: v.kind });
   return { resource: resourceAdminOut(rows[0]) };
