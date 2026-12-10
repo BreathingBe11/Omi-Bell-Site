@@ -136,7 +136,8 @@ test('authorization: members only, unlocked days only, own work only; admins rea
   assert.ok((await h.api('GET', 'admin/tools', { token: h.adminToken })).body.tools.some(t => t.id === 'operations-audit'));
   const listed = (await h.api('GET', 'admin/tools', { token: h.adminToken })).body.tools;
   assert.deepEqual(listed.filter(t => t.day).map(t => [t.day, t.id]), [[1, 'operations-audit'], [2, 'business-function-map'], [3, 'leadership-standards'], [4, 'role-architect'],
-    [5, 'decision-rights'], [6, 'working-standards'], [7, 'architecture-blueprint'], [8, 'operational-systems-audit'], [9, 'tech-model-canvas'], [10, 'business-process-mapper'], [11, 'sop-builder']], 'numbered by day, in day order');
+    [5, 'decision-rights'], [6, 'working-standards'], [7, 'architecture-blueprint'], [8, 'operational-systems-audit'], [9, 'tech-model-canvas'], [10, 'business-process-mapper'], [11, 'sop-builder'],
+    [12, 'team-operating-system']], 'numbered by day, in day order');
   // Member view: sees the tool, can't save.
   const pv = { 'X-SO-Preview': '1' };
   const g = await h.api('GET', 'day/1/tool', { token: h.adminToken, headers: pv });
