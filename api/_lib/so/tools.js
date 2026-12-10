@@ -344,7 +344,7 @@ routes['POST day/:n/tool/assist'] = async ({ sql, req, now, params }) => {
   }
   if (useAi) {
     const reply = await ai.structured(prompt);
-    const out = reply && E.cleanAssist(def, answers, ask, reply);
+    const out = reply && E.cleanAssist(def, answers, ask, reply, related);
     if (out && out.suggestions.length) return out;
   }
   return E.assistLocal(def, answers, ask, related);
@@ -425,7 +425,8 @@ async function dayToolCard(sql, cohort, day, userId) {
 // ------------------------------------------------------------------- admin
 // The Smooth Operators day each tool is built for, so the admin picker can be numbered to match the days.
 const TOOL_DAYS = { 'operations-audit': 1, 'business-function-map': 2, 'leadership-standards': 3, 'role-architect': 4, 'decision-rights': 5,
-  'working-standards': 6, 'architecture-blueprint': 7, 'operational-systems-audit': 8, 'tech-model-canvas': 9, 'business-process-mapper': 10, 'sop-builder': 11 };
+  'working-standards': 6, 'architecture-blueprint': 7, 'operational-systems-audit': 8, 'tech-model-canvas': 9, 'business-process-mapper': 10, 'sop-builder': 11,
+  'team-operating-system': 12 };
 routes['GET admin/tools'] = async ({ sql, req }) => {
   await requireAdmin(req, sql, 'view');
   const day = t => (Object.prototype.hasOwnProperty.call(TOOL_DAYS, t.id) ? TOOL_DAYS[t.id] : null);
