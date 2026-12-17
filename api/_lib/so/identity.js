@@ -25,8 +25,11 @@ function bearer(req) {
 const PREVIEW_USER_ID = '00000000-0000-4000-8000-000000000000';
 const PREVIEW_USER = Object.freeze({ id: PREVIEW_USER_ID, email: 'member-view@preview.invalid', preview: true });
 
+// "View member site" with every day open, whatever the date (set only after the same admin check).
+const PREVIEW_ALL_USER = Object.freeze({ ...PREVIEW_USER, preview_all: true });
+
 async function getAuthUser(req) {
-  if (req.soPreview) return PREVIEW_USER;
+  if (req.soPreview) return req.soPreviewAll ? PREVIEW_ALL_USER : PREVIEW_USER;
   const token = bearer(req);
   // Supabase access tokens are JWTs (three segments). The site admin token has two.
   if (!token || token.split('.').length !== 3 || token.length > 4096) return null;

@@ -29,15 +29,23 @@
   const token = () => { try { return sessionStorage.getItem(TOKEN_KEY); } catch { return null; } };
   let cohortTz = 'America/Los_Angeles';
 
+  // Staff (Admin or Support, added under Settings → Staff) sign in with their own email at /smoothoperators/login;
+  // the owner uses the omibell.com admin password. Either way the server checks the role on every request.
+  const staffToken = async () => (SO.token ? SO.token() : null);
+  const authToken = async () => token() || await staffToken();
   async function api(method, path, body) {
     if (COHORT && COHORT.id && path.startsWith('admin/') && path !== 'admin/cohorts') path += `${path.includes('?') ? '&' : '?'}cohort=${encodeURIComponent(COHORT.id)}`;
+    const t = await authToken();
     const res = await fetch(`/api/so/${path}`, {
       method,
-      headers: { Authorization: `Bearer ${token()}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Authorization: `Bearer ${t}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     }).catch(() => { throw new Error('Network error. Check your connection.'); });
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401 || res.status === 403) { if (path.startsWith('admin/')) { showLogin('Your admin session ended. Please log in again.'); } }
+    // Signed out or not staff at all → the login screen. A staff role that lacks one permission just sees the error.
+    if (res.status === 401 || (res.status === 403 && data.message === 'Admin access required.')) {
+      if (path.startsWith('admin/')) showLogin(token() ? 'Your admin session ended. Please log in again.' : 'This account doesn’t have staff access. Ask the owner to add you under Settings → Staff.');
+    }
     if (!res.ok) { const e = new Error(data.message || 'Request failed'); e.status = res.status; e.data = data; throw e; }
     return data;
   }
@@ -54,7 +62,9 @@
 ${msg ? `<div class="notice notice-warn"><p>${esc(msg)}</p></div>` : ''}
 <form id="login"><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div>
 <p class="form-error" id="err" role="alert"></p><button class="btn btn-primary">Log in</button></form>
-<p class="small muted" style="margin-top:1rem">Forgot it? Use “Forgot password?” on <a href="/admin">/admin</a>.</p></main>`;
+<p class="small muted" style="margin-top:1rem">Forgot it? Use “Forgot password?” on <a href="/admin">/admin</a>.</p>
+<div class="card" style="margin-top:1.5rem"><h2 style="font-size:1.1rem;margin-top:0">Staff sign-in</h2><p class="small">Added as an admin or support team member? Sign in with your own email.</p>
+<a class="btn btn-secondary btn-sm" href="/smoothoperators/login?next=%2Fadmin">Sign in with my email</a></div></main>`;
     q('#login').addEventListener('submit', async e => {
       e.preventDefault();
       const r = await fetch('/api/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: q('#pw').value }) });
@@ -69,7 +79,7 @@ ${msg ? `<div class="notice notice-warn"><p>${esc(msg)}</p></div>` : ''}
   function parts() { return location.hash.replace(/^#/, '').split('/'); }
   function hashArg() { return ARG; }
   async function route() {
-    if (!token()) return showLogin();
+    if (!token() && !(await staffToken())) return showLogin();
     const [sec0, sub0, ...rest] = parts();
     const s = SECTIONS.some(x => x[0] === sec0) ? sec0 : 'overview';
     const subs = SUBS[s];
@@ -83,21 +93,21 @@ ${msg ? `<div class="notice notice-warn"><p>${esc(msg)}</p></div>` : ''}
         ME = c.me;
         let saved = null; try { saved = sessionStorage.getItem('so_admin_cohort'); } catch { /* ignore */ }
         COHORT = { list: c.cohorts, id: (c.cohorts.find(x => x.id === saved) || c.cohorts[0] || {}).id };
-      } catch (e) { if (!token()) return; COHORT = { list: [], id: null }; }
+      } catch (e) { if (!token() && (!e.status || e.status === 401 || e.status === 403)) return; COHORT = { list: [], id: null }; }
     }
     root.innerHTML = `<header class="admin-top"><span class="wordmark">Smooth Operators · Admin</span>
 <div class="row">${COHORT.list.length > 1 ? `<label class="small" for="cohort-pick">Cohort</label><select id="cohort-pick" style="min-height:40px;width:auto">${COHORT.list.map(c => `<option value="${c.id}"${c.id === COHORT.id ? ' selected' : ''}>${esc(c.name)} (${esc(String(c.start_date).slice(0, 10))})</option>`).join('')}</select>` : COHORT.list[0] ? `<span class="small muted">${esc(COHORT.list[0].name)}</span>` : ''}
-<a href="/admin">← Omi Bell admin</a><a href="/smoothoperators" target="_blank" rel="noopener">View site</a><a href="/smoothoperators/app?preview=1" title="See the member platform exactly as members see it (read-only)">Member view</a><button class="btn btn-ghost btn-sm" id="logout">Log out</button></div></header>
+<a href="/admin">← Omi Bell admin</a><a href="/smoothoperators" target="_blank" rel="noopener">View site</a><a href="/smoothoperators/app?preview=1&amp;all=1" title="Click through every day and tool as if they’re live, exactly as members see them (read-only)">View member site</a><button class="btn btn-ghost btn-sm" id="logout">Log out</button></div></header>
 <nav class="admin-nav" aria-label="Admin sections">${SECTIONS.map(([k, l]) => `<a href="#${k}"${k === s ? ' aria-current="page"' : ''}>${l}${k === 'settings' && NEWQ ? ` <span class="pill pill-live">${NEWQ}</span>` : ''}</a>`).join('')}</nav>
 ${subs ? `<nav class="admin-subnav" aria-label="${esc(SECTIONS.find(x => x[0] === s)[1])}">${subs.map(([k, l]) => `<a href="#${s}/${k}"${k === sub ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : ''}
 <main id="admin-main" class="admin-main" tabindex="-1"><p class="loading">Loading…</p></main>`;
-    q('#logout').addEventListener('click', () => { sessionStorage.removeItem(TOKEN_KEY); COHORT = null; showLogin(); });
+    q('#logout').addEventListener('click', async () => { const staff = !token(); sessionStorage.removeItem(TOKEN_KEY); COHORT = null; if (staff && SO.signOut) await SO.signOut(); showLogin(); });
     const pick = q('#cohort-pick');
     if (pick) pick.addEventListener('change', () => { COHORT.id = pick.value; try { sessionStorage.setItem('so_admin_cohort', pick.value); } catch { /* ignore */ } route(); });
     const main = q('#admin-main');
     const view = VIEWS[subs ? (s === 'members' && !['intros', 'leads', 'inquiries'].includes(sub) ? 'members' : sub === 'summary' ? 'sales' : sub === 'sessions' ? 'calls' : sub) : s];
     if (s === 'members' && !['intros', 'leads', 'inquiries'].includes(sub)) ARG = sub;
-    try { await view(main); } catch (e) { if (token()) main.innerHTML = `<div class="notice notice-error" role="alert"><p>${esc(e.message)}</p><button class="btn btn-secondary btn-sm" onclick="location.reload()">Try again</button></div>`; }
+    try { await view(main); } catch (e) { if (token() || await staffToken()) main.innerHTML = `<div class="notice notice-error" role="alert"><p>${esc(e.message)}</p><button class="btn btn-secondary btn-sm" onclick="location.reload()">Try again</button></div>`; }
   }
   let NEWQ = 0;
   window.addEventListener('hashchange', () => { if (!q('dialog[open]')) route(); });
@@ -817,7 +827,7 @@ ${o.attention.length ? `<ul class="attention">${o.attention.map(a => `<li class=
     const d = await load();
     const titles = { all: 'All members' };
     main.innerHTML = `<div class="row-between"><h1>${titles[filter] || 'Members'} <span class="muted" style="font-size:1.2rem">(${d.counts[filter] ?? d.total})</span></h1>
-${canDo('finance') ? '<button class="btn btn-secondary btn-sm" id="export">Download CSV</button>' : ''}</div>
+<div class="row">${canDo('staff') ? '<a class="btn btn-secondary btn-sm" href="#settings/staff">Add an admin</a>' : ''}${canDo('finance') ? '<button class="btn btn-secondary btn-sm" id="export">Download CSV</button>' : ''}</div></div>
 <p class="muted small">Everyone who has paid is enrolled automatically. Journals are private and never shown here.</p>
 <form id="mfilter" class="row" style="margin:1rem 0" role="search">
   <label class="sr-only" for="m-q">Search by name, business or email</label><input id="m-q" type="search" placeholder="Search name, business or email" value="${esc(st.q)}" style="max-width:20rem">
@@ -1243,12 +1253,18 @@ ${key === 'call_reminder' ? `<div class="field"><label for="b-call">Session</lab
   VIEWS.staff = async main => {
     if (!canDo('staff')) { main.innerHTML = '<h1>Staff</h1><p class="empty">Only the owner can manage staff.</p>'; return; }
     const d = await api('GET', 'admin/staff');
-    main.innerHTML = `<h1>Staff</h1><p class="muted">Owner (the omibell.com admin password) can do everything. <strong>Admin</strong>: everything except staff. <strong>Support</strong>: members, questions, challenges and progress; no decisions, refunds, sales, exports or settings.</p>
+    const signIn = `${location.origin}/smoothoperators/login?next=%2Fadmin`;
+    main.innerHTML = `<h1>Staff</h1><p class="muted">Owner (the omibell.com admin password) can do everything. <strong>Admin</strong>: everything except staff. <strong>Support</strong>: members, questions, challenges and progress; no decisions, refunds, sales, exports or settings. Both can use <strong>View member site</strong> to click through every day as if it’s live.</p>
+<div class="card"><h2 style="font-size:1.1rem;margin-top:0">Add an admin</h2><ol class="small" style="margin:0;padding-left:1.2rem">
+<li>Send them the staff sign-in link and have them sign in once with their email: <code>${esc(signIn)}</code> <button type="button" class="btn btn-ghost btn-sm" id="st-copy">Copy link</button></li>
+<li>Enter their email below, choose <strong>Admin</strong>, and save.</li>
+<li>They open the same link again. They’ll land in this admin and can use <strong>View member site</strong>.</li></ol></div>
 <div class="table-wrap"><table class="data"><thead><tr><th>Email</th><th>Role</th></tr></thead><tbody>${d.staff.map(x => `<tr><td>${esc(x.email)}</td><td>${esc(x.role)}</td></tr>`).join('') || '<tr><td colspan="2">Only you (owner) so far.</td></tr>'}</tbody></table></div>
-<form id="sf2" class="card" style="margin-top:1rem"><p class="small">The person must sign in once at /smoothoperators/login first. Nobody can give themselves a role.</p><div class="grid-3">
+<form id="sf2" class="card" style="margin-top:1rem"><p class="small">The person must have signed in once with the link above. Nobody can give themselves a role.</p><div class="grid-3">
 <div class="field"><label for="st-email">Email</label><input id="st-email" type="email" required></div>
-<div class="field"><label for="st-role">Role</label><select id="st-role"><option value="support">Support</option><option value="admin">Admin</option><option value="member">Remove staff access</option></select></div></div>
+<div class="field"><label for="st-role">Role</label><select id="st-role"><option value="admin">Admin</option><option value="support">Support</option><option value="member">Remove staff access</option></select></div></div>
 <button class="btn btn-primary btn-sm">Save</button> <span id="st-msg" class="small" role="status"></span></form>`;
+    q('#st-copy').onclick = async e => { try { await navigator.clipboard.writeText(signIn); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy it from the box'; } };
     q('#sf2').onsubmit = async e => { e.preventDefault(); try { await api('PUT', 'admin/staff', { email: q('#st-email').value, role: q('#st-role').value }); VIEWS.staff(main); } catch (x) { q('#st-msg').textContent = x.message; } };
   };
 

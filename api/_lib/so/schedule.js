@@ -49,8 +49,13 @@ function schedule(cohort) {
 
 function weekOf(dayNumber) { return Math.ceil(dayNumber / 7); }
 
+// Admin "View member site" with every day open (cohort.preview_all, set only for the read-only stand-in member):
+// the program behaves as if it's live with all days unlocked, whatever the date.
+const actual = cohort => (cohort && cohort.preview_all ? { ...cohort, preview_all: false } : cohort);
+
 // 'pre_intros' -> 'intros_open' -> 'live' -> 'complete'
 function phase(cohort, now) {
+  if (cohort.preview_all) return 'live';
   const s = schedule(cohort);
   const t = now.getTime();
   if (t >= s.ends_at.getTime()) return 'complete';
@@ -60,12 +65,14 @@ function phase(cohort, now) {
 }
 
 function introsOpen(cohort, now) {
+  if (cohort.preview_all) return true;
   return now.getTime() >= new Date(cohort.intro_opens_at).getTime();
 }
 
 // Highest unlocked day number (0 before the cohort starts). With custom dates, days can open out of order:
 // this is the latest day that is open, and isDayUnlocked checks each day on its own.
 function unlockedThrough(cohort, now) {
+  if (cohort.preview_all) return schedule(cohort).days.length;
   const s = schedule(cohort);
   let n = 0;
   for (const d of s.days) if (now.getTime() >= d.unlock_at.getTime()) n = d.day_number;
@@ -74,11 +81,14 @@ function unlockedThrough(cohort, now) {
 
 // The day Today shows: the current cohort day while live, null otherwise.
 function currentDay(cohort, now) {
+  // All days open: Today shows the real current day while the cohort is live, otherwise Day 1.
+  if (cohort.preview_all) return currentDay(actual(cohort), now) || 1;
   return phase(cohort, now) === 'live' ? unlockedThrough(cohort, now) : null;
 }
 
 function isDayUnlocked(cohort, dayNumber, now) {
   const d = schedule(cohort).days[dayNumber - 1];
+  if (cohort.preview_all) return !!d;
   return !!d && now.getTime() >= d.unlock_at.getTime();
 }
 

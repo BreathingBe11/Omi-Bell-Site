@@ -30,7 +30,14 @@
   const qa = (sel, el = document) => Array.from(el.querySelectorAll(sel));
   const link = (path, label, cls = '') => `<a href="${B}${path}"${cls ? ` class="${cls}"` : ''}>${label}</a>`;
   function relPath() { return (location.pathname.replace(/\/+$/, '').slice(B.length)) || '/'; }
-  function safeNext(n) { return /^\/(app|checkout)(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(n || '') ? n : '/app'; }
+  function safeNext(n) { return /^\/(app|checkout|admin)(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(n || '') ? n : '/app'; }
+  // Staff sign in here, then land on the admin workspace (a separate page, so a full load).
+  // Loading "me" first records the account, so the owner can then give it a staff role.
+  async function goNext(next) {
+    if (!/^\/admin/.test(next)) { navigate(`${B}${next}`, { replace: true }); return; }
+    try { await SO.api('GET', 'me'); } catch { /* the admin page checks access itself */ }
+    window.location.assign(`${B}/admin`);
+  }
   function onCleanup(fn) { cleanups.push(fn); }
   function errorBox(err, retry) {
     const msg = err && err.status === 0 ? 'You appear to be offline. Check your connection and try again.' : (err && err.message) || 'Something went wrong.';
@@ -507,7 +514,7 @@
       if (error) { err.textContent = 'That code didn’t work or has expired. Check you’re using the newest code, or send a new one.'; return; }
       remember(null);
       state.me = null;
-      navigate(`${B}${next}`, { replace: true });
+      goNext(next);
     });
     q('#change-email', container).addEventListener('click', () => { cf.hidden = true; ef.hidden = false; q('#email', container).focus(); });
 
@@ -581,7 +588,7 @@
         const { error } = client ? await client.auth.signInWithIdToken({ provider: 'google', token: resp.credential, nonce: raw }) : { error: true };
         if (error) { errBox.innerHTML = '<p class="form-error">Google sign-in didn’t work. Please try again, or use your email.</p>'; return; }
         state.me = null;
-        navigate(`${B}${next}`, { replace: true });
+        goNext(next);
       },
     });
     slot.innerHTML = '';
@@ -600,10 +607,10 @@
     const session = client ? (await client.auth.getSession()).data.session : null;
     if (session) {
       // Arrived from an emailed link, or already signed in.
-      if (query.next) { navigate(`${B}${next}`, { replace: true }); return 'Sign in'; }
+      if (query.next) { goNext(next); return 'Sign in'; }
       const me = await SO.api('GET', 'me');
       main.innerHTML = `<div class="stack"><h1>You’re signed in</h1><p>Signed in as <strong>${esc(me.email)}</strong>.</p>
-<div class="row">${me.enrolled ? `<a class="btn btn-primary" href="${B}/app">Open My Cohort</a>` : `<a class="btn btn-primary" href="${B}/checkout">Continue to enrollment</a>`}
+<div class="row">${me.is_staff ? `<a class="btn btn-primary" href="${B}/admin">Open admin</a>` : ''}${me.enrolled ? `<a class="btn ${me.is_staff ? 'btn-secondary' : 'btn-primary'}" href="${B}/app">Open My Cohort</a>` : me.is_staff ? '' : `<a class="btn btn-primary" href="${B}/checkout">Continue to enrollment</a>`}
 <button class="btn btn-secondary" data-signout>Sign out</button></div></div>`;
       wireSignout(main);
       return 'Account';
@@ -2185,18 +2192,20 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     let p = readPreview();
     if (params.get('preview') === '1') {
       // ?at= opens Member view on a given moment (e.g. from the admin day preview).
+      // ?all=1 (the admin's "View member site") opens every day as if live, drafts included.
       const at = params.get('at');
       const atOk = at && !Number.isNaN(new Date(at).getTime());
-      p = atOk ? { at: new Date(at).toISOString() } : (p || { at: null });
+      p = params.get('all') === '1' ? { at: null, all: true } : atOk ? { at: new Date(at).toISOString(), all: false } : (p || { at: null, all: false });
       savePreview(p);
       params.delete('preview');
       params.delete('at');
+      params.delete('all');
       history.replaceState({}, '', location.pathname + (params.toString() ? `?${params}` : '') + location.hash);
     }
     if (!p) return;
     let adminToken = null;
     try { adminToken = sessionStorage.getItem('ob_admin_token'); } catch { /* ignore */ }
-    SO.preview = { token: adminToken || await SO.token(), at: p.at || null };
+    SO.preview = { token: adminToken || await SO.token(), at: p.at || null, all: !!p.all };
     const localValue = iso => {
       if (!iso) return '';
       const d = new Date(iso); const z = n => String(n).padStart(2, '0');
@@ -2209,14 +2218,21 @@ ${r.threads.length ? `<div class="card" style="padding:.4rem 1.25rem">${r.thread
     // On phones the bar is one short line; the date and buttons open under "Options".
     bar.innerHTML = `<strong>Member view</strong><span class="preview-note"><span class="pv-long">You’re seeing exactly what a member sees. </span>Nothing <span class="pv-long">you do here </span>is saved.</span>
 <button type="button" class="pv-more" id="pv-more" aria-expanded="false" aria-controls="pv-opts">Options</button>
-<div class="pv-opts" id="pv-opts"><label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"></label>
+<div class="pv-opts" id="pv-opts"><label class="preview-all"><input type="checkbox" id="pv-all"${p.all ? ' checked' : ''}> All days open</label>
+<label class="preview-date">Show the platform as of <input type="datetime-local" id="pv-at" value="${esc(localValue(p.at))}"${p.all ? ' disabled' : ''}></label>
 <button type="button" class="btn btn-sm btn-light" id="pv-now">Today</button>
 <button type="button" class="btn btn-sm btn-light" id="pv-exit">Back to admin</button></div>`;
     document.body.insertBefore(bar, document.body.firstChild);
     q('#pv-more', bar).addEventListener('click', e => { const open = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded', String(open)); bar.classList.toggle('is-open', open); });
-    const apply = at => { savePreview({ at }); SO.preview.at = at; state.me = null; state.calls = null; state.shell = false; render(); };
-    q('#pv-at', bar).addEventListener('change', e => apply(e.target.value ? new Date(e.target.value).toISOString() : null));
-    q('#pv-now', bar).addEventListener('click', () => { q('#pv-at', bar).value = ''; apply(null); });
+    // "All days open": every day and its tools, drafts included, as if live. Off: the platform on today's date or a chosen one.
+    const apply = (at, all) => {
+      savePreview({ at, all }); SO.preview.at = at; SO.preview.all = all;
+      q('#pv-all', bar).checked = all; q('#pv-at', bar).disabled = all;
+      state.me = null; state.calls = null; state.shell = false; render();
+    };
+    q('#pv-all', bar).addEventListener('change', e => { if (e.target.checked) q('#pv-at', bar).value = ''; apply(null, e.target.checked); });
+    q('#pv-at', bar).addEventListener('change', e => apply(e.target.value ? new Date(e.target.value).toISOString() : null, false));
+    q('#pv-now', bar).addEventListener('click', () => { q('#pv-at', bar).value = ''; apply(null, false); });
     q('#pv-exit', bar).addEventListener('click', exitPreview);
   }
 

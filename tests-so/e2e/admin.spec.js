@@ -98,13 +98,25 @@ test('member view: admin sees the member platform read-only, on any date', async
   await sql.end();
   await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);
   await page.goto(`${base()}/smoothoperators/admin#overview`);
-  await page.getByRole('link', { name: 'Member view' }).click();
+  await page.getByRole('link', { name: 'View member site' }).click();
   const bar = page.getByRole('region', { name: 'Member view' });
   await expect(bar).toBeVisible();
   await expect(page).toHaveURL(/\/smoothoperators\/app(?!.*preview)/);
   await expect(page.locator('#main, main').first()).toBeVisible();
-  await page.screenshot({ path: 'test-results/member-view-today.png' });
+  // Opens with every day available, as if live, even before the cohort starts and for days still in draft.
+  await expect(bar.getByLabel('All days open')).toBeChecked();
+  await expect(bar.getByLabel('Show the platform as of')).toBeDisabled();
+  await page.goto(`${base()}/smoothoperators/app/day/21`);
+  await expect(page.getByText('This day has not unlocked yet.')).toHaveCount(0);
+  await expect(page.locator('.day-locked, .locked-day')).toHaveCount(0);
+  await page.goto(`${base()}/smoothoperators/app/calendar`);
+  await expect(page.locator('a[href$="/app/day/21"]').first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/member-view-all.png' });
 
+  // Off: the platform on a chosen date.
+  await page.goto(`${base()}/smoothoperators/app`);
+  await bar.getByLabel('All days open').uncheck();
+  await expect(bar.getByLabel('Show the platform as of')).toBeEnabled();
   await bar.getByLabel('Show the platform as of').fill('2027-01-05T20:00');
   await bar.getByLabel('Show the platform as of').dispatchEvent('change');
   await expect(page.getByText(/Day 2 · Tuesday, January 5/i)).toBeVisible();

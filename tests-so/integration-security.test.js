@@ -21,6 +21,43 @@ test('admin login limit holds in the database (not per server copy): 5 tries per
   assert.ok(row && row.count >= 6, 'stored in Postgres, shared by every server copy');
 });
 
+test('View member site with all days open: every day and tool as if live (drafts too), read-only, staff only', async () => {
+  const all = (path, opts = {}) => h.api(opts.method || 'GET', path, { token: opts.token || h.adminToken, body: opts.body,
+    headers: { 'X-SO-Preview': '1', 'X-SO-Preview-All': '1' } });
+  const c = await h.cohort();
+  // Before the cohort starts, with Day 20 still a draft that has a tool.
+  await h.sql`update so_days set status = 'published', is_sample = false where cohort_id = ${c.id} and day_number <> 20`;
+  await h.sql`update so_days set status = 'draft', tool_id = 'operations-audit', title = 'Draft day' where cohort_id = ${c.id} and day_number = 20`;
+  const home = await all('home');
+  assert.equal(home.status, 200, JSON.stringify(home.body));
+  assert.equal(home.body.phase, 'live');
+  assert.equal(home.body.current_day, 1, 'Today starts at Day 1 before the cohort begins');
+  const cal = await all('calendar');
+  assert.equal(cal.status, 200);
+  for (const n of [1, 13, 20, 21]) {
+    const r = await all(`day/${n}`);
+    assert.equal(r.status, 200, `day ${n}`);
+    assert.equal(r.body.day.state, 'available', `day ${n} opens`);
+  }
+  assert.equal((await all('day/20')).body.day.title, 'Draft day', 'drafts show, so they can be checked before publishing');
+  assert.equal((await all('day/20/tool')).status, 200, 'tools on future days open');
+  assert.equal((await all('day/20/tool', { method: 'PUT', body: { answers: {} } })).status, 409, 'still read-only');
+  // Without "all days", the same date keeps future days locked.
+  assert.equal((await h.api('GET', 'day/21', { token: h.adminToken, headers: { 'X-SO-Preview': '1' } })).body.day.state, 'locked');
+  // Members can't use it; a member's own view is unchanged by the header.
+  const member = await h.enroll('real-member-all@example.com');
+  assert.equal((await all('day/21', { token: member.token })).status, 403);
+  assert.equal((await h.api('GET', 'day/21', { token: member.token, headers: { 'X-SO-Preview-All': '1' } })).body.day.state, 'locked');
+  // An added admin signs in with their own email and gets the same view.
+  const s = await h.mocks.signIn('added-admin@example.com');
+  assert.equal((await h.api('GET', 'me', { token: s.token })).body.is_staff, false);
+  assert.equal((await h.api('PUT', 'admin/staff', { token: h.adminToken, body: { email: 'added-admin@example.com', role: 'admin' } })).status, 200);
+  assert.equal((await h.api('GET', 'me', { token: s.token })).body.is_staff, true);
+  assert.equal((await h.api('GET', 'admin/cohorts', { token: s.token })).status, 200, 'the added admin opens the admin workspace');
+  assert.equal((await all('day/21', { token: s.token })).body.day.state, 'available');
+  await h.sql`update so_days set status = 'draft', tool_id = null where cohort_id = ${c.id}`;
+});
+
 test('admin member view: read-only stand-in member, optional simulated date, admins only', async () => {
   const pv = (path, at, opts = {}) => h.api(opts.method || 'GET', path, { token: opts.token || h.adminToken, body: opts.body,
     headers: { 'X-SO-Preview': '1', ...(at ? { 'X-SO-Preview-At': at } : {}) } });

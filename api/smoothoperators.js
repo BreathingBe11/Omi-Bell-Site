@@ -71,7 +71,8 @@ module.exports = async function handler(req, res) {
       await requireAdmin(req, sql, 'view');
       if (method !== 'GET') throw new H.HttpError(409, 'preview_read_only', 'You’re in member view, so nothing is saved.');
       const at = req.headers['x-so-preview-at'];
-      if (at) { const d = new Date(String(at)); if (!Number.isNaN(d.getTime())) now = d; }
+      if (req.headers['x-so-preview-all'] === '1') req.soPreviewAll = true;
+      else if (at) { const d = new Date(String(at)); if (!Number.isNaN(d.getTime())) now = d; }
       req.soPreview = true;
     }
     const out = await matched.r.fn({ req, res, sql, now, params: matched.params, query: req.query || {} });
