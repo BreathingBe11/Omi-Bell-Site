@@ -44,6 +44,10 @@
     "team-operating-system": {
       "current_version": 1,
       "toolkit_commit": "aa71669"
+    },
+    "hiring-onboarding": {
+      "current_version": 1,
+      "toolkit_commit": "6db875d"
     }
   }
 }

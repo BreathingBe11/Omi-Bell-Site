@@ -1,0 +1,246 @@
+{
+  "id": "hiring-onboarding",
+  "version": 1,
+  "title": "Hiring & Onboarding Builder",
+  "output_title": "Hiring & Onboarding Playbook",
+  "summary": "Identify a capacity gap, define the role, design how you select people, equip them to succeed and plan how they grow into ownership. Then generate your Hiring & Onboarding Playbook.",
+  "curriculum": {
+    "day": 13,
+    "label": "Week Two, Day 13",
+    "title": "Build Human Capacity",
+    "minutes": "20–40",
+    "week": "Week Two · Systems",
+    "deliverable": "Hiring & Onboarding Playbook",
+    "plan": "Week Two Systems Plan"
+  },
+  "intro": {
+    "heading": "Build the system that brings the right people into your business.",
+    "body": "Your business can only grow as far as its capacity allows. Build a system that helps you bring the right people into your business and gives them what they need to succeed.",
+    "question": "What are you building today?",
+    "help": "Your answer decides which stages we focus on. You can open any stage later, including the ones we set aside.",
+    "solo_note": "Preparing for your first hire? Everything here works before anyone joins. You’ll leave with a role, a way to choose the right person and a plan to get them working without your constant involvement."
+  },
+  "intents": [
+    { "id": "first_hire", "label": "My first hire", "text": "I’m preparing to bring the first person into my business.", "skip": [] },
+    { "id": "future_hire", "label": "A future hire", "text": "I know a role I’ll need, and I want to be ready before it’s urgent.", "skip": [] },
+    { "id": "expand", "label": "Expanding my team", "text": "I already have people and I’m adding another role.", "skip": [] },
+    { "id": "onboarding", "label": "Better onboarding for an existing role", "text": "The role exists. I want people in it to get up to speed faster.", "skip": ["identify", "select"] },
+    { "id": "system", "label": "A repeatable hiring system", "text": "I want one way of hiring and onboarding I can use for every role.", "skip": [] }
+  ],
+  "stages": [
+    { "id": "identify", "n": 1, "label": "Identify", "title": "Identify the Capacity Gap", "studio": "hiring", "deliverable": "Capacity Needs Assessment",
+      "opening": "Hiring doesn’t automatically create capacity.",
+      "lead": "Before you add a person, get clear on the work, who carries it now and what it’s costing you that the capacity doesn’t exist. Then decide whether hiring is the right answer." },
+    { "id": "define", "n": 2, "label": "Define", "title": "Define the Role", "studio": "hiring", "deliverable": "Role Success Profile and Job Description",
+      "opening": "The right person needs a clearly defined role.",
+      "lead": "Describe the problem this person solves, what they own, what they can decide and how you’ll know they’re succeeding. We’ve brought in what you already built, so you can accept, change or remove each item." },
+    { "id": "select", "n": 3, "label": "Select", "title": "Design Your Selection Process", "studio": "hiring", "deliverable": "Hiring Pipeline and Candidate Evaluation Template",
+      "opening": "A consistent process helps you choose on evidence instead of instinct.",
+      "lead": "Lay out the stages every candidate moves through and decide how you’ll evaluate them. This is your process, not an applicant tracker: you don’t need to enter anyone’s details." },
+    { "id": "equip", "n": 4, "label": "Equip", "title": "Build Your Onboarding System", "studio": "onboarding", "deliverable": "Onboarding Checklist",
+      "opening": "The goal is not simply to get someone working.",
+      "lead": "The goal is to get someone operating effectively without requiring your constant involvement. Gather what this person needs to know, use and do, and decide who makes sure it happens." },
+    { "id": "integrate", "n": 5, "label": "Integrate", "title": "Plan the Path to Ownership", "studio": "onboarding", "deliverable": "Integration Plan",
+      "opening": "Independence is built in stages.",
+      "lead": "Plan how this person moves from learning, to contributing, to owning their results. Change the phases to fit the role: a contractor’s plan won’t look like a leader’s." }
+  ],
+  "studios": {
+    "hiring": { "label": "Hiring Studio", "text": "Capacity needs, the Role Success Profile, the job description, your hiring pipeline and the candidate evaluation template.", "stages": ["identify", "define", "select"] },
+    "onboarding": { "label": "Onboarding Studio", "text": "The onboarding checklist, knowledge and resource assignments, the integration plan and the infrastructure readiness check.", "stages": ["equip", "integrate"] }
+  },
+  "drivers": [
+    { "id": "time", "label": "It takes too much of my time" },
+    { "id": "demand", "label": "We can’t keep up with demand" },
+    { "id": "expertise", "label": "We need specialized expertise" },
+    { "id": "growth", "label": "We’re preparing for growth" },
+    { "id": "coverage", "label": "We need coverage or a backup" },
+    { "id": "quality", "label": "Quality or consistency is slipping" },
+    { "id": "revenue", "label": "It would help us earn more" },
+    { "id": "customer", "label": "It would improve the customer experience" },
+    { "id": "other", "label": "Something else" }
+  ],
+  "capacity_questions": [
+    { "id": "work", "label": "What work needs to be completed?", "placeholder": "e.g. Welcoming new clients, scheduling their kickoff and answering their first questions" },
+    { "id": "who", "label": "Who is doing this work today?", "placeholder": "e.g. Me, in the evenings" },
+    { "id": "impact", "label": "What is happening because this capacity doesn’t exist?", "placeholder": "e.g. New clients wait two days for a reply, and I’m not following up on leads" },
+    { "id": "improve", "label": "What would improve if this capacity existed?", "placeholder": "e.g. Clients start faster and I get back to selling" }
+  ],
+  "decisions": [
+    { "id": "eliminate", "label": "Eliminate", "text": "Stop doing the work, because it no longer earns its place." },
+    { "id": "simplify", "label": "Simplify", "text": "Make the work smaller or easier, so less capacity is needed." },
+    { "id": "automate", "label": "Automate", "text": "Let your technology carry part of the work." },
+    { "id": "redistribute", "label": "Redistribute", "text": "Move the work to someone already on your team." },
+    { "id": "outsource", "label": "Outsource", "text": "Bring in a contractor, agency or service provider." },
+    { "id": "hire", "label": "Hire", "text": "Create a role and bring someone in to own it." }
+  ],
+  "engagements": [
+    { "id": "employee", "label": "Employee" },
+    { "id": "contractor", "label": "Independent contractor" },
+    { "id": "agency", "label": "Agency or service provider" },
+    { "id": "other", "label": "Other" },
+    { "id": "undecided", "label": "Still determining" }
+  ],
+  "engagement_note": "How you engage someone has legal and tax consequences. This tool doesn’t decide worker classification. Review the employment and classification requirements where you operate, and get qualified advice if you’re unsure.",
+  "arrangements": [
+    { "id": "onsite", "label": "On-site" },
+    { "id": "remote", "label": "Remote" },
+    { "id": "hybrid", "label": "Hybrid" },
+    { "id": "flexible", "label": "Flexible or project-based" },
+    { "id": "undecided", "label": "Still deciding" }
+  ],
+  "commitments": [
+    { "id": "full_time", "label": "Full-time" },
+    { "id": "part_time", "label": "Part-time" },
+    { "id": "project", "label": "By project" },
+    { "id": "retainer", "label": "Ongoing retainer" },
+    { "id": "undecided", "label": "Still deciding" }
+  ],
+  "profile_fields": {
+    "title": "Role title",
+    "function": "Function",
+    "purpose": "Primary purpose",
+    "problem": "Problem this role solves",
+    "responsibilities": "Key responsibilities",
+    "outcomes": "Expected outcomes",
+    "skills_required": "Required skills",
+    "skills_preferred": "Preferred skills",
+    "reports_to": "Reports to",
+    "direct_reports": "Direct reports",
+    "authority": "Decision authority",
+    "tech": "Required technology and resources",
+    "engagement": "Engagement type",
+    "arrangement": "Working arrangement",
+    "commitment": "Time commitment"
+  },
+  "jd_sections": [
+    { "id": "about_business", "label": "About the business" },
+    { "id": "about_role", "label": "About the role" },
+    { "id": "purpose", "label": "Role purpose" },
+    { "id": "responsibilities", "label": "Responsibilities" },
+    { "id": "outcomes", "label": "Expected outcomes" },
+    { "id": "required", "label": "Required qualifications" },
+    { "id": "preferred", "label": "Preferred qualifications" },
+    { "id": "arrangement", "label": "Working arrangement" },
+    { "id": "apply", "label": "Application instructions" }
+  ],
+  "jd_note": "We only use what you’ve written. Add compensation, benefits and policies yourself, and only as your business has defined them.",
+  "pipeline_kinds": [
+    { "id": "source", "label": "Source", "question": "Where will candidates come from?", "picks": ["Referrals", "Job boards", "Professional networks", "Recruiting agencies", "Internal talent", "Your community or customers", "Industry associations"],
+      "instructions": "Share the job description where the right people already are.", "requirements": "The role is posted and shared." },
+    { "id": "screen", "label": "Screen", "question": "What minimum qualifications must a candidate meet to move forward?", "picks": [],
+      "instructions": "Review each application against the required qualifications only.", "requirements": "Every applicant has a yes or no on the minimum qualifications." },
+    { "id": "interview", "label": "Interview", "question": "Which questions will you ask every candidate?", "picks": [],
+      "instructions": "Ask every candidate the same core questions and score them on the evaluation template.", "requirements": "Each interviewer has completed the evaluation template." },
+    { "id": "assess", "label": "Assess", "question": "How will candidates show they can do the work?", "picks": ["Portfolio review", "Work sample", "Scenario questions", "Skills assessment", "Paid trial project", "Reference conversations"],
+      "instructions": "Give finalists a short, realistic piece of the work.", "requirements": "Each finalist’s work is reviewed against the same criteria." },
+    { "id": "select", "label": "Select", "question": "What final criteria will decide who you choose?", "picks": [],
+      "instructions": "Compare finalists on the evaluation template, not on impressions.", "requirements": "A decision is made and recorded with the reasons." },
+    { "id": "offer", "label": "Offer", "question": "What needs to be in place before someone starts?", "picks": ["Written agreement", "Clear expectations for the first 90 days", "Required documentation", "Approvals", "Start date confirmed", "Onboarding plan ready"],
+      "instructions": "Confirm the offer in writing and share what the first weeks look like.", "requirements": "The agreement is signed and the start date is set." },
+    { "id": "custom", "label": "Custom stage", "question": "What happens in this stage?", "picks": [], "instructions": "", "requirements": "" }
+  ],
+  "default_pipeline": ["source", "screen", "interview", "assess", "select", "offer"],
+  "rubric_scale": [
+    { "n": 1, "label": "Does not meet", "text": "No evidence they can do this." },
+    { "n": 2, "label": "Partially meets", "text": "Some evidence, with significant gaps." },
+    { "n": 3, "label": "Meets", "text": "Clear evidence they can do this as described." },
+    { "n": 4, "label": "Exceeds", "text": "Strong evidence, with examples beyond what’s needed." },
+    { "n": 5, "label": "Exceptional", "text": "Could raise the standard for this work." }
+  ],
+  "question_note": "Keep every question about the work. Don’t ask about age, family, health, religion, national origin, or any other personal characteristic unrelated to the job.",
+  "categories": [
+    { "id": "culture", "label": "Culture & Standards", "source": "Leadership & Culture Standards and Working Standards",
+      "suggest": ["Share our mission and what we’re building", "Walk through our core values with real examples", "Explain how I lead and what to expect from me", "Review our working standards", "Set communication expectations", "Show what a great customer experience looks like here"] },
+    { "id": "people", "label": "People & Relationships", "source": "Role Architect and Team Operating System",
+      "suggest": ["Share the organizational structure", "Confirm who they report to and how", "Introduce the team", "Introduce key stakeholders", "Introduce key external relationships", "Share who to contact when something escalates"] },
+    { "id": "tech", "label": "Technology & Access", "source": "Tech Model Canvas",
+      "suggest": ["Set up communication platform access", "Set up project management access", "Provide equipment", "Review security and permissions"] },
+    { "id": "process", "label": "Processes & Procedures", "source": "Business Process Mapper and SOP Builder",
+      "suggest": ["Share the templates they’ll use", "Review quality control expectations"] },
+    { "id": "admin", "label": "Administration & Agreements", "source": "",
+      "suggest": ["Sign the agreement", "Complete the required administrative documents", "Review the policies that apply to this role", "Sign the confidentiality agreement", "Set up payment through your provider", "Confirm compliance requirements"] },
+    { "id": "performance", "label": "Performance & Expectations", "source": "Role Success Profile and Team Operating System",
+      "suggest": ["Review responsibilities and expected outcomes", "Review decision authority", "Share the meeting rhythm", "Agree how progress will be reported", "Agree how and when feedback happens", "Set performance expectations for the first 90 days"] }
+  ],
+  "admin_by_engagement": {
+    "employee": ["Complete new-hire paperwork required where you operate", "Set up payroll through your provider", "Review the employee policies that apply"],
+    "contractor": ["Sign the independent contractor agreement and scope of work", "Set up invoicing and payment terms", "Confirm deliverables and timelines in writing"],
+    "agency": ["Sign the service agreement and scope of work", "Name the agency’s point of contact", "Agree reporting and review dates"],
+    "other": ["Confirm the agreement that fits this arrangement"],
+    "undecided": ["Decide the engagement type before you set up agreements"]
+  },
+  "timings": [
+    { "id": "before", "label": "Before start date" },
+    { "id": "day1", "label": "First day" },
+    { "id": "week1", "label": "First week" },
+    { "id": "first30", "label": "First 30 days" },
+    { "id": "custom", "label": "Custom" }
+  ],
+  "statuses": [
+    { "id": "not_started", "label": "Not started" },
+    { "id": "in_progress", "label": "In progress" },
+    { "id": "done", "label": "Done" }
+  ],
+  "privacy_note": "Never store passwords, login details, Social Security numbers, banking information or identity documents here. Point to where they’re kept securely instead.",
+  "phases": [
+    { "id": "learn", "name": "Learn", "days": 30, "independence": "guided",
+      "focus": ["Learn the business", "Understand the role", "Complete training", "Observe processes", "Build relationships", "Gain access to resources"] },
+    { "id": "contribute", "name": "Contribute", "days": 60, "independence": "supported",
+      "focus": ["Perform core responsibilities", "Apply processes", "Make increasingly independent decisions", "Contribute to team objectives", "Receive feedback"] },
+    { "id": "own", "name": "Own", "days": 90, "independence": "independent",
+      "focus": ["Own responsibilities", "Deliver expected outcomes", "Make decisions within authority", "Improve processes", "Operate with minimal oversight"] }
+  ],
+  "phase_presets": [
+    { "id": "standard", "label": "30 / 60 / 90 days", "text": "Most roles", "phases": [["learn", "Learn", 30], ["contribute", "Contribute", 60], ["own", "Own", 90]] },
+    { "id": "project", "label": "Project-based", "text": "Contractors and agencies", "phases": [["learn", "Orient", 7], ["own", "Deliver", 30]] },
+    { "id": "leader", "label": "Extended", "text": "Leadership or specialized roles", "phases": [["learn", "Learn", 30], ["contribute", "Contribute", 90], ["own", "Own", 180]] }
+  ],
+  "independence": [
+    { "id": "guided", "label": "Guided: works alongside someone, with every step reviewed" },
+    { "id": "supported", "label": "Supported: works on their own, with regular check-ins and review" },
+    { "id": "independent", "label": "Independent: owns the results and escalates only by exception" }
+  ],
+  "readiness_statuses": [
+    { "id": "ready", "label": "Ready" },
+    { "id": "attention", "label": "Needs attention" },
+    { "id": "missing", "label": "Not yet established" }
+  ],
+  "tools": {
+    "1": "Operations Audit",
+    "2": "Business Function Map",
+    "3": "Leadership Standards Builder",
+    "4": "Role Architect",
+    "5": "Decision Rights",
+    "6": "Working Standards",
+    "8": "Operational Systems Audit",
+    "9": "Tech Model Canvas",
+    "10": "Business Process Mapper",
+    "11": "SOP Builder",
+    "12": "Team Operating System Builder"
+  },
+  "playbook": {
+    "sections": [
+      { "id": "capacity", "label": "Capacity Needs Assessment", "stage": "identify" },
+      { "id": "profile", "label": "Role Success Profile", "stage": "define" },
+      { "id": "jd", "label": "Job Description", "stage": "define" },
+      { "id": "pipeline", "label": "Hiring and Selection Pipeline", "stage": "select" },
+      { "id": "rubric", "label": "Candidate Evaluation Template", "stage": "select" },
+      { "id": "onboarding", "label": "Onboarding Checklist", "stage": "equip" },
+      { "id": "integration", "label": "Integration Plan", "stage": "integrate" },
+      { "id": "readiness", "label": "Infrastructure Readiness Assessment", "stage": null },
+      { "id": "gaps", "label": "Outstanding Infrastructure Gaps", "stage": null }
+    ]
+  },
+  "completion": {
+    "title": "You’ve built more than a hiring plan.",
+    "body": ["You’ve created a system for bringing people into your business, transferring knowledge, and developing independent ownership."],
+    "action": "Select one existing or future role in your business and build a hiring and onboarding plan for that position.",
+    "toolkit": "Your Hiring & Onboarding Builder stays in your Toolkit for your 12-month access period. Add a plan for every role you build, and reuse your onboarding templates."
+  },
+  "limits": { "plans": 30, "templates": 20, "items": 30, "stages": 12, "criteria": 15, "questions": 30, "tasks": 150, "phases": 6, "milestones": 15, "versions": 12 },
+  "ai_prompts": {
+    "jd": { "task": "Help me write a job description from my role profile.", "ask": "Write a clear, welcoming job description with these sections: About the business, About the role, Role purpose, Responsibilities, Expected outcomes, Required qualifications, Preferred qualifications, Working arrangement, Application instructions. Use only what I’ve written. Don’t add compensation, benefits, qualifications or policies I haven’t given you; leave a bracketed placeholder instead.", "format": "Plain text with each section as a heading." },
+    "questions": { "task": "Help me write interview questions for this role.", "ask": "Suggest two job-related, behavior-based interview questions for each of my evaluation criteria. Keep every question about the work and avoid anything about personal characteristics, family, health, age, religion or national origin.", "format": "A list grouped by criterion." },
+    "onboarding": { "task": "Help me plan onboarding for this role.", "ask": "Review my onboarding checklist and suggest what’s missing for someone to operate independently. Don’t include anything that collects passwords, banking details or identity documents.", "format": "A short list grouped by onboarding category, with the timing for each item." }
+  }
+}

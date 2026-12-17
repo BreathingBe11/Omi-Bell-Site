@@ -97,10 +97,20 @@ async function teamRow(sql, userId, cohortId) {
   return def ? { r, def, tool } : null;
 }
 
+// Day 13: the member's Hiring & Onboarding plans. Computed after Day 12 (it reads roles, decisions, SOPs and the team).
+// Only each plan's published snapshot is shared (shareable.hiring_onboarding); readiness and gaps stay private.
+async function hiringRow(sql, userId, cohortId) {
+  const tool = toolkit.get('hiring-onboarding');
+  const r = tool && await latest(sql, userId, cohortId, 'hiring-onboarding');
+  if (!r) return null;
+  const def = toolkit.definition('hiring-onboarding', r.tool_version);
+  return def ? { r, def, tool } : null;
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow, tosRow] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow, tosRow, hobRow] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
@@ -111,6 +121,7 @@ async function businessProfile(sql, userId, cohortId) {
     processRow(sql, userId, cohortId),
     sopRow(sql, userId, cohortId),
     teamRow(sql, userId, cohortId),
+    hiringRow(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -126,8 +137,9 @@ async function businessProfile(sql, userId, cohortId) {
     10: { title: 'Business Process Mapper', status: procRow ? procRow.r.status : 'not_started', completed_at: procRow ? procRow.r.submitted_at || null : null },
     11: { title: 'SOP Builder', status: sopsRow ? sopsRow.r.status : 'not_started', completed_at: sopsRow ? sopsRow.r.submitted_at || null : null },
     12: { title: 'Team Operating System', status: tosRow ? tosRow.r.status : 'not_started', completed_at: tosRow ? tosRow.r.submitted_at || null : null },
+    13: { title: 'Hiring & Onboarding', status: hobRow ? hobRow.r.status : 'not_started', completed_at: hobRow ? hobRow.r.submitted_at || null : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at, tosRow && tosRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at, tosRow && tosRow.r.updated_at, hobRow && hobRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   const profile = {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
@@ -156,6 +168,8 @@ async function businessProfile(sql, userId, cohortId) {
       sops: null,
       // Day 12: the saved Team Operating System (team, protocols, boundaries, rhythm, accountability, escalation, commitment).
       team_operating_system: null,
+      // Day 13: published hiring & onboarding plans (role, capacity need, playbook, scorecard basis), planned roles, templates.
+      hiring_onboarding: null,
     },
     private: {
       operations_audit: audit,
@@ -175,6 +189,8 @@ async function businessProfile(sql, userId, cohortId) {
       sop_analysis: null,
       // Day 12: the private review, Meeting Efficiency Check, conflicts with Decision Rights and team stats.
       team_operating_system_analysis: null,
+      // Day 13: readiness gaps and per-plan progress.
+      hiring_onboarding_analysis: null,
     },
   };
   if (techRow) {
@@ -196,6 +212,11 @@ async function businessProfile(sql, userId, cohortId) {
     const x = tosRow.tool.engine.profileSection(tosRow.def, tosRow.r.answers, { profile });
     profile.shareable.team_operating_system = x.shareable;
     profile.private.team_operating_system_analysis = x.private;
+  }
+  if (hobRow) {
+    const x = hobRow.tool.engine.profileSection(hobRow.def, hobRow.r.answers, { profile });
+    profile.shareable.hiring_onboarding = x.shareable;
+    profile.private.hiring_onboarding_analysis = x.private;
   }
   return profile;
 }

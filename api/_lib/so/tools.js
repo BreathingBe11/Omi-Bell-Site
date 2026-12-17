@@ -212,8 +212,8 @@ routes['GET day/:n/tool'] = async ({ sql, req, now, params }) => {
     .map(d => toolkit.get(d.tool_id)).filter(t => t && storageId(t) === storageId(a.tool) && t.module).map(t => t.module)])] : null;
   return { day_number: a.day.day_number, day_title: a.day.title, context: CONTEXT, definition: def, day_titles, related, day_action, editable: editable(a.tool),
     module: a.tool.module || null, modules, title: a.tool.module === 'decisions' ? 'Decision Rights & RACI' : def.title, kind: (a.tool.manifest && a.tool.manifest.kind) || 'tool',
-    // Milestones link back to the earlier days' tools so members can edit at the source.
-    tool_days: a.tool.manifest && a.tool.manifest.kind === 'milestone' ? days.filter(d => d.tool_id && d.day_number < a.day.day_number && C.dayState(a.cohort, d, now) === 'available').map(d => d.day_number) : undefined,
+    // Milestones (and tools with tool_links, like the Day 13 readiness check) link back to the earlier days' tools so members can edit at the source.
+    tool_days: a.tool.manifest && (a.tool.manifest.kind === 'milestone' || a.tool.manifest.tool_links) ? days.filter(d => d.tool_id && d.day_number < a.day.day_number && C.dayState(a.cohort, d, now) === 'available').map(d => d.day_number) : undefined,
     day_completion: (a.tool.manifest && a.tool.manifest.day_completion) || null, day_completed: !!(prog && prog.completed_at), state: stateOut(row, a.tool) };
 };
 
@@ -426,7 +426,7 @@ async function dayToolCard(sql, cohort, day, userId) {
 // The Smooth Operators day each tool is built for, so the admin picker can be numbered to match the days.
 const TOOL_DAYS = { 'operations-audit': 1, 'business-function-map': 2, 'leadership-standards': 3, 'role-architect': 4, 'decision-rights': 5,
   'working-standards': 6, 'architecture-blueprint': 7, 'operational-systems-audit': 8, 'tech-model-canvas': 9, 'business-process-mapper': 10, 'sop-builder': 11,
-  'team-operating-system': 12 };
+  'team-operating-system': 12, 'hiring-onboarding': 13 };
 routes['GET admin/tools'] = async ({ sql, req }) => {
   await requireAdmin(req, sql, 'view');
   const day = t => (Object.prototype.hasOwnProperty.call(TOOL_DAYS, t.id) ? TOOL_DAYS[t.id] : null);
