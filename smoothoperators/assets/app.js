@@ -1234,6 +1234,10 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
       next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your SOP Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
       next.actions = [{ label: 'Return to Today’s Lesson', href: `${B}/app/day/${r.day_number}` }];
     }
+    if (r.definition.id === 'hiring-onboarding') {
+      next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your Hiring & Onboarding Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
+      next.actions = [{ label: 'Return to today’s curriculum', href: `${B}/app/day/${r.day_number}` }];
+    }
     if (r.definition.id === 'team-operating-system') {
       next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your Team Operating System Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
       next.actions = [{ label: 'Return to today’s curriculum', href: `${B}/app/day/${r.day_number}` }];
@@ -1242,7 +1246,7 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
       next.body = 'Your blueprint stays here and updates as you refine your tools. Come back anytime from this day or Library → My Tools.';
       next.heading = 'Close out Week One';
     }
-    const links = milestone ? Object.fromEntries((r.tool_days || []).map(d => [d, `${B}/app/day/${d}/tool?return=${r.day_number}`])) : undefined;
+    const links = milestone || r.tool_days ? Object.fromEntries((r.tool_days || []).map(d => [d, `${B}/app/day/${d}/tool?return=${r.day_number}`])) : undefined;
     const loadPdf = () => new Promise((resolve, reject) => {
       if (window.jspdf) { resolve(window.jspdf.jsPDF); return; }
       const sc = document.createElement('script');
