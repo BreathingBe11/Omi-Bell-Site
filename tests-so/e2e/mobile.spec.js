@@ -6,7 +6,7 @@ const postgres = require('postgres');
 const fs = require('fs');
 const OUT = process.env.AUDIT_OUT;
 const base = () => process.env.SO_E2E_BASE;
-const TOOLS = { 1: 'operations-audit', 2: 'business-function-map', 3: 'leadership-standards', 4: 'role-architect', 5: 'decision-rights', 6: 'working-standards', 7: 'architecture-blueprint', 8: 'operational-systems-audit', 9: 'tech-model-canvas', 10: 'business-process-mapper', 11: 'sop-builder' };
+const TOOLS = { 1: 'operations-audit', 2: 'business-function-map', 3: 'leadership-standards', 4: 'role-architect', 5: 'decision-rights', 6: 'working-standards', 7: 'architecture-blueprint', 8: 'operational-systems-audit', 9: 'tech-model-canvas', 10: 'business-process-mapper', 11: 'sop-builder', 12: 'team-operating-system' };
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
 
@@ -27,7 +27,7 @@ test('phone width: member pages fit, Member view bar stays out of the way', asyn
   test.setTimeout(300000);
   const sql = postgres(process.env.SO_DATABASE_URL, { max: 1, onnotice: () => {} });
   await sql`update so_cohorts set start_date = (now() at time zone timezone)::date - 12, unlock_time = '00:00', intro_opens_at = now() - interval '30 days' where is_default`;
-  await sql`update so_days set status = 'published', is_sample = false, preview_published = true, published_at = now() where day_number between 1 and 11`;
+  await sql`update so_days set status = 'published', is_sample = false, preview_published = true, published_at = now() where day_number between 1 and 12`;
   for (const [d, t] of Object.entries(TOOLS)) await sql`update so_days set tool_id = ${t} where day_number = ${Number(d)}`;
   await sql.end();
   await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);

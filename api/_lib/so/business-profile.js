@@ -86,10 +86,21 @@ async function sopRow(sql, userId, cohortId) {
   return def ? { r, def, tool } : null;
 }
 
+// Day 12: the member's Team Operating System. Computed last (it reads roles, decision rights, technology, processes and SOPs);
+// only what the member saved to their profile is shared (the tool keeps that snapshot). The Week Two plan reads
+// shareable.team_operating_system; the private review stays in private.team_operating_system_analysis.
+async function teamRow(sql, userId, cohortId) {
+  const tool = toolkit.get('team-operating-system');
+  const r = tool && await latest(sql, userId, cohortId, 'team-operating-system');
+  if (!r) return null;
+  const def = toolkit.definition('team-operating-system', r.tool_version);
+  return def ? { r, def, tool } : null;
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow, tosRow] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
@@ -99,6 +110,7 @@ async function businessProfile(sql, userId, cohortId) {
     technologyRow(sql, userId, cohortId),
     processRow(sql, userId, cohortId),
     sopRow(sql, userId, cohortId),
+    teamRow(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -113,8 +125,9 @@ async function businessProfile(sql, userId, cohortId) {
     9: { title: 'Tech Model Canvas', status: techRow ? techRow.r.status : 'not_started', completed_at: techRow ? techRow.r.submitted_at || null : null },
     10: { title: 'Business Process Mapper', status: procRow ? procRow.r.status : 'not_started', completed_at: procRow ? procRow.r.submitted_at || null : null },
     11: { title: 'SOP Builder', status: sopsRow ? sopsRow.r.status : 'not_started', completed_at: sopsRow ? sopsRow.r.submitted_at || null : null },
+    12: { title: 'Team Operating System', status: tosRow ? tosRow.r.status : 'not_started', completed_at: tosRow ? tosRow.r.submitted_at || null : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at, tosRow && tosRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   const profile = {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
@@ -141,6 +154,8 @@ async function businessProfile(sql, userId, cohortId) {
       processes: null,
       // Day 11: the SOP library, documented and undocumented processes, priorities, functions and technology in use.
       sops: null,
+      // Day 12: the saved Team Operating System (team, protocols, boundaries, rhythm, accountability, escalation, commitment).
+      team_operating_system: null,
     },
     private: {
       operations_audit: audit,
@@ -158,6 +173,8 @@ async function businessProfile(sql, userId, cohortId) {
       process_analysis: null,
       // Day 11 Transferability Assessments, owner-dependent steps, outstanding improvements, Handoff Tests.
       sop_analysis: null,
+      // Day 12: the private review, Meeting Efficiency Check, conflicts with Decision Rights and team stats.
+      team_operating_system_analysis: null,
     },
   };
   if (techRow) {
@@ -174,6 +191,11 @@ async function businessProfile(sql, userId, cohortId) {
     const x = sopsRow.tool.engine.profileSection(sopsRow.def, sopsRow.r.answers, { profile });
     profile.shareable.sops = x.shareable;
     profile.private.sop_analysis = x.private;
+  }
+  if (tosRow) {
+    const x = tosRow.tool.engine.profileSection(tosRow.def, tosRow.r.answers, { profile });
+    profile.shareable.team_operating_system = x.shareable;
+    profile.private.team_operating_system_analysis = x.private;
   }
   return profile;
 }

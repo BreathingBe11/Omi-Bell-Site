@@ -1,0 +1,1460 @@
+{
+  "id": "team-operating-system",
+  "version": 1,
+  "title": "Team Operating System Builder",
+  "output_title": "Team Operating System",
+  "summary": "Design how your team communicates, coordinates, meets, stays accountable and escalates, then generate your Team Operating System.",
+  "curriculum": {
+    "day": 12,
+    "label": "Week Two, Day 12",
+    "title": "Design How Your Team Operates",
+    "minutes": "20–40",
+    "week": "Week Two · Systems",
+    "deliverable": "Team Operating System",
+    "plan": "Week Two Systems Plan"
+  },
+  "day_intro": {
+    "heading": "Design the control center for how your team operates.",
+    "body": "Your team shouldn’t need constant access to you to be effective. In six short steps you’ll set who is on your team, how they communicate, when they come together, how commitments are kept and when leadership steps in. We’ve brought in what you already built this week and last, so you only fill in what’s new.",
+    "solo_note": "Operating solo? Design the environment you work in today and the roles you expect to add. You don’t need to wait until you hire someone to decide how your business will run."
+  },
+  "steps": [
+    {
+      "id": "team",
+      "n": 1,
+      "label": "Team Structure",
+      "short": "Team",
+      "opening": "Every business has a team structure, even if that team currently consists of one person.",
+      "lead": "Let’s establish who contributes to your business today and how your team may evolve as your business grows."
+    },
+    {
+      "id": "comms",
+      "n": 2,
+      "label": "Communication Protocols",
+      "short": "Communication",
+      "opening": "When communication expectations are unclear, everything can begin to feel urgent.",
+      "lead": "Establish where communication happens, when people should respond and how information moves throughout your business."
+    },
+    {
+      "id": "rhythm",
+      "n": 3,
+      "label": "Management Rhythm",
+      "short": "Rhythm",
+      "opening": "Your team needs a rhythm, not constant supervision.",
+      "lead": "A management rhythm establishes predictable moments for alignment, collaboration, problem-solving, feedback and decision-making. Design a rhythm that supports execution without creating unnecessary meetings."
+    },
+    {
+      "id": "accountability",
+      "n": 4,
+      "label": "Accountability Framework",
+      "short": "Accountability",
+      "opening": "Accountability should not depend on how often you remind someone to do something.",
+      "lead": "An effective accountability system establishes clear expectations, ownership, visibility, feedback and follow-through."
+    },
+    {
+      "id": "escalation",
+      "n": 5,
+      "label": "Escalation Matrix",
+      "short": "Escalation",
+      "opening": "Not every problem requires your involvement.",
+      "lead": "Your team needs to understand what they can resolve independently, when they should consult someone else and when leadership intervention is necessary."
+    },
+    {
+      "id": "review",
+      "n": 6,
+      "label": "AI Management System Review",
+      "short": "Review",
+      "opening": "Let’s look at your Team Operating System as a whole.",
+      "lead": "The review reads what you designed in the five steps, alongside your Business Profile, and shows what’s working, where friction may exist and the one move to make first. Nothing changes unless you accept it."
+    }
+  ],
+  "components": [
+    {
+      "id": "communication",
+      "label": "Communication",
+      "text": "Where information lives, how it is shared and when a response is expected."
+    },
+    {
+      "id": "coordination",
+      "label": "Coordination",
+      "text": "How people establish priorities, collaborate and manage handoffs."
+    },
+    {
+      "id": "rhythm",
+      "label": "Management rhythm",
+      "text": "When and why people come together."
+    },
+    {
+      "id": "accountability",
+      "label": "Accountability",
+      "text": "How commitments are documented, monitored and addressed."
+    },
+    {
+      "id": "escalation",
+      "label": "Escalation",
+      "text": "When someone should solve a problem independently and when leadership needs to intervene."
+    }
+  ],
+  "composition": [
+    {
+      "id": "solo",
+      "label": "Currently operating solo"
+    },
+    {
+      "id": "full_time",
+      "label": "Full-time employees"
+    },
+    {
+      "id": "part_time",
+      "label": "Part-time employees"
+    },
+    {
+      "id": "contractor",
+      "label": "Independent contractors"
+    },
+    {
+      "id": "va",
+      "label": "Virtual assistants"
+    },
+    {
+      "id": "agency",
+      "label": "External agencies or service providers"
+    },
+    {
+      "id": "partner",
+      "label": "Business partners"
+    },
+    {
+      "id": "ai",
+      "label": "AI agents and digital workers"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "member_types": [
+    {
+      "id": "owner",
+      "label": "Business owner"
+    },
+    {
+      "id": "full_time",
+      "label": "Full-time employee"
+    },
+    {
+      "id": "part_time",
+      "label": "Part-time employee"
+    },
+    {
+      "id": "contractor",
+      "label": "Independent contractor"
+    },
+    {
+      "id": "va",
+      "label": "Virtual assistant"
+    },
+    {
+      "id": "agency",
+      "label": "Agency or service provider"
+    },
+    {
+      "id": "partner",
+      "label": "Business partner"
+    },
+    {
+      "id": "ai",
+      "label": "AI agent or digital worker"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "arrangement_types": {
+    "owner": "owner",
+    "employee": "full_time",
+    "contractor": "contractor",
+    "fractional": "contractor",
+    "volunteer": "other",
+    "unassigned": "other"
+  },
+  "horizons": [
+    {
+      "id": "current",
+      "label": "Current role"
+    },
+    {
+      "id": "future",
+      "label": "Future role"
+    }
+  ],
+  "member_statuses": [
+    {
+      "id": "active",
+      "label": "Active"
+    },
+    {
+      "id": "planned",
+      "label": "Planned"
+    }
+  ],
+  "default_channels": [
+    {
+      "id": "ch_phone",
+      "name": "Phone call"
+    },
+    {
+      "id": "ch_text",
+      "name": "Text message"
+    },
+    {
+      "id": "ch_email",
+      "name": "Email"
+    },
+    {
+      "id": "ch_video",
+      "name": "Video call"
+    },
+    {
+      "id": "ch_person",
+      "name": "In person"
+    }
+  ],
+  "channel_categories": [
+    "comms",
+    "knowledge",
+    "ops",
+    "people",
+    "ai"
+  ],
+  "response_times": [
+    {
+      "id": "immediate",
+      "label": "Immediately"
+    },
+    {
+      "id": "h1",
+      "label": "Within one hour"
+    },
+    {
+      "id": "h4",
+      "label": "Within four business hours"
+    },
+    {
+      "id": "eod",
+      "label": "By end of day"
+    },
+    {
+      "id": "bd1",
+      "label": "Within one business day"
+    },
+    {
+      "id": "bd2",
+      "label": "Within two business days"
+    },
+    {
+      "id": "weekly",
+      "label": "By the next weekly check-in"
+    },
+    {
+      "id": "as_changes",
+      "label": "As information changes"
+    },
+    {
+      "id": "none",
+      "label": "No response needed"
+    },
+    {
+      "id": "custom",
+      "label": "Something else…"
+    }
+  ],
+  "comm_categories": [
+    {
+      "id": "urgent",
+      "label": "Urgent issues",
+      "response": "immediate",
+      "channel_hint": [
+        "phone",
+        "call",
+        "text"
+      ],
+      "fallback": "ch_phone",
+      "notes": "Only for issues that can’t wait. Call first; if there’s no answer, send a text."
+    },
+    {
+      "id": "daily",
+      "label": "Daily communication",
+      "response": "h4",
+      "channel_hint": [
+        "slack",
+        "teams",
+        "chat",
+        "whatsapp",
+        "discord",
+        "google chat"
+      ],
+      "fallback": "ch_text",
+      "notes": "Everyday questions and quick updates."
+    },
+    {
+      "id": "tasks",
+      "label": "Task and project updates",
+      "response": "eod",
+      "channel_hint": [
+        "asana",
+        "trello",
+        "monday",
+        "clickup",
+        "notion",
+        "basecamp",
+        "jira",
+        "airtable",
+        "todoist"
+      ],
+      "fallback": "ch_email",
+      "notes": "Update the task itself so anyone can see where it stands."
+    },
+    {
+      "id": "approvals",
+      "label": "Formal approvals",
+      "response": "bd1",
+      "channel_hint": [
+        "email",
+        "gmail",
+        "outlook",
+        "docusign"
+      ],
+      "fallback": "ch_email",
+      "notes": "Put approvals in writing so there’s a record."
+    },
+    {
+      "id": "clients",
+      "label": "Client or customer concerns",
+      "response": "h4",
+      "channel_hint": [
+        "hubspot",
+        "zendesk",
+        "help scout",
+        "intercom",
+        "freshdesk",
+        "email",
+        "gmail"
+      ],
+      "fallback": "ch_email",
+      "notes": "Acknowledge the concern quickly, then share the plan."
+    },
+    {
+      "id": "announcements",
+      "label": "Team announcements",
+      "response": "none",
+      "channel_hint": [
+        "slack",
+        "teams",
+        "email",
+        "gmail"
+      ],
+      "fallback": "ch_email",
+      "notes": "One place for news everyone needs to see."
+    },
+    {
+      "id": "docs",
+      "label": "Documentation and knowledge sharing",
+      "response": "as_changes",
+      "channel_hint": [
+        "google drive",
+        "drive",
+        "notion",
+        "dropbox",
+        "sharepoint",
+        "confluence",
+        "onedrive",
+        "box"
+      ],
+      "fallback": "ch_email",
+      "notes": "Keep the latest version in one shared place."
+    },
+    {
+      "id": "feedback",
+      "label": "Feedback",
+      "response": "weekly",
+      "channel_hint": [
+        "video",
+        "zoom",
+        "meet",
+        "teams"
+      ],
+      "fallback": "ch_video",
+      "notes": "Give feedback in conversation, then note any agreement in writing."
+    },
+    {
+      "id": "strategy",
+      "label": "Strategic decisions",
+      "response": "bd2",
+      "channel_hint": [
+        "zoom",
+        "meet",
+        "video",
+        "teams"
+      ],
+      "fallback": "ch_video",
+      "notes": "Discuss live; record the decision where final decisions are documented."
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "hours",
+      "label": "Standard working hours",
+      "placeholder": "e.g. Monday–Friday, 9 a.m.–5 p.m. Pacific",
+      "picks": [
+        "Monday–Friday, 9 a.m.–5 p.m.",
+        "Core hours 10 a.m.–3 p.m.; the rest is flexible",
+        "Flexible hours; available for scheduled meetings"
+      ]
+    },
+    {
+      "id": "after_hours",
+      "label": "After-hours communication",
+      "placeholder": "e.g. No responses expected after hours unless it’s urgent",
+      "picks": [
+        "No response is expected after hours unless it’s urgent.",
+        "Send anytime; reply during your working hours.",
+        "Schedule messages to arrive during working hours."
+      ]
+    },
+    {
+      "id": "urgent",
+      "label": "What qualifies as urgent",
+      "placeholder": "e.g. A client can’t access what they paid for",
+      "picks": [
+        "A client or customer is blocked or at risk.",
+        "Money, safety, security or legal exposure.",
+        "A deadline will be missed today without help."
+      ]
+    },
+    {
+      "id": "weekends",
+      "label": "Weekend and holiday expectations",
+      "placeholder": "e.g. Offline unless you’re on call",
+      "picks": [
+        "Offline on weekends and holidays unless it’s urgent.",
+        "One person is on call each weekend.",
+        "Weekend work is planned ahead, never assumed."
+      ]
+    },
+    {
+      "id": "decisions_doc",
+      "label": "Where final decisions are documented",
+      "placeholder": "e.g. The Decisions page in our shared drive",
+      "picks": []
+    },
+    {
+      "id": "sharing",
+      "label": "Information sharing",
+      "placeholder": "e.g. Share in the open channel by default; use direct messages for personal topics",
+      "picks": [
+        "Share in the team channel by default; use direct messages only for personal topics.",
+        "If it affects someone else’s work, tell them the same day.",
+        "Link to the source document instead of copying it."
+      ]
+    },
+    {
+      "id": "sync_async",
+      "label": "Synchronous vs. asynchronous",
+      "placeholder": "e.g. Default to written updates; meet live for decisions, feedback and conflict",
+      "picks": [
+        "Default to written updates; meet live for decisions, feedback and conflict.",
+        "If a thread goes back and forth three times, switch to a call.",
+        "Record short videos instead of meetings for walkthroughs."
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "id": "daily",
+      "label": "Daily"
+    },
+    {
+      "id": "weekly",
+      "label": "Weekly"
+    },
+    {
+      "id": "biweekly",
+      "label": "Biweekly"
+    },
+    {
+      "id": "monthly",
+      "label": "Monthly"
+    },
+    {
+      "id": "quarterly",
+      "label": "Quarterly"
+    },
+    {
+      "id": "annually",
+      "label": "Annually"
+    },
+    {
+      "id": "as_needed",
+      "label": "As needed"
+    }
+  ],
+  "column_per_year": {
+    "daily": 250,
+    "weekly": 50,
+    "biweekly": 25,
+    "monthly": 12,
+    "quarterly": 4,
+    "annually": 1,
+    "as_needed": 0
+  },
+  "activities": [
+    {
+      "id": "async_checkin",
+      "column": "daily",
+      "name": "Asynchronous team check-in",
+      "format": "async",
+      "minutes": 5,
+      "solo": true,
+      "purpose": "Share today’s priorities and anything that’s blocked, without a meeting.",
+      "outcome": "Everyone knows today’s priorities and blockers."
+    },
+    {
+      "id": "priority_review",
+      "column": "daily",
+      "name": "Priority review",
+      "format": "async",
+      "minutes": 10,
+      "solo": true,
+      "purpose": "Confirm the most important work for today.",
+      "outcome": "Today’s top priorities are clear."
+    },
+    {
+      "id": "task_updates",
+      "column": "daily",
+      "name": "Task progress updates",
+      "format": "async",
+      "minutes": 5,
+      "purpose": "Keep task status current so no one has to ask.",
+      "outcome": "Task status is current."
+    },
+    {
+      "id": "client_issue_review",
+      "column": "daily",
+      "name": "Customer or client issue review",
+      "format": "async",
+      "minutes": 10,
+      "purpose": "Catch open client issues before they grow.",
+      "outcome": "Every open client issue has an owner."
+    },
+    {
+      "id": "handoff",
+      "column": "daily",
+      "name": "Operational handoff",
+      "format": "async",
+      "minutes": 10,
+      "purpose": "Pass work cleanly between shifts, people or time zones.",
+      "outcome": "Nothing is dropped between people."
+    },
+    {
+      "id": "team_alignment",
+      "column": "weekly",
+      "name": "Team alignment meeting",
+      "format": "sync",
+      "minutes": 45,
+      "purpose": "Review commitments, priorities and blockers together, and decide what’s next.",
+      "outcome": "Priorities, owners and next steps are confirmed.",
+      "agenda": [
+        "Review previous commitments.",
+        "Share important updates.",
+        "Review current priorities.",
+        "Identify blockers.",
+        "Make necessary decisions.",
+        "Confirm next steps and ownership."
+      ]
+    },
+    {
+      "id": "weekly_priorities",
+      "column": "weekly",
+      "name": "Weekly priority setting",
+      "format": "async",
+      "minutes": 20,
+      "solo": true,
+      "purpose": "Choose the few things that matter most this week.",
+      "outcome": "This week’s priorities are written down and shared."
+    },
+    {
+      "id": "leadership_checkin",
+      "column": "weekly",
+      "name": "Leadership check-in",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Align leaders on decisions, risks and support the team needs.",
+      "outcome": "Leaders agree on decisions and risks.",
+      "agenda": [
+        "Review decisions made since last time.",
+        "Surface risks and escalations.",
+        "Agree on support the team needs.",
+        "Confirm who communicates what."
+      ]
+    },
+    {
+      "id": "project_status",
+      "column": "weekly",
+      "name": "Project status review",
+      "format": "async",
+      "minutes": 20,
+      "purpose": "See where each project stands against its plan.",
+      "outcome": "Every project has a current status and next step."
+    },
+    {
+      "id": "blocker_resolution",
+      "column": "weekly",
+      "name": "Blocker resolution",
+      "format": "sync",
+      "minutes": 20,
+      "purpose": "Clear the blockers people couldn’t solve on their own.",
+      "outcome": "Each blocker has an owner and a plan."
+    },
+    {
+      "id": "function_meeting",
+      "column": "weekly",
+      "name": "Department or function meeting",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Coordinate the work inside one function.",
+      "outcome": "The function’s priorities and handoffs are clear."
+    },
+    {
+      "id": "one_on_one",
+      "column": "biweekly",
+      "name": "Individual one-on-one meetings",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Support each person’s work, growth and wellbeing.",
+      "outcome": "Each person has the support and feedback they need.",
+      "agenda": [
+        "How are you doing?",
+        "Wins since last time.",
+        "What’s getting in your way?",
+        "Feedback, both ways.",
+        "Development and goals.",
+        "Agreed next steps."
+      ]
+    },
+    {
+      "id": "project_planning",
+      "column": "biweekly",
+      "name": "Project planning",
+      "format": "sync",
+      "minutes": 45,
+      "purpose": "Plan the next stretch of work on active projects.",
+      "outcome": "The next two weeks of work are planned."
+    },
+    {
+      "id": "team_development",
+      "column": "biweekly",
+      "name": "Team development conversations",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Build the team’s skills and capacity.",
+      "outcome": "One development focus is agreed."
+    },
+    {
+      "id": "performance_review",
+      "column": "monthly",
+      "name": "Business performance review",
+      "format": "sync",
+      "minutes": 60,
+      "solo": true,
+      "purpose": "Look at how the business is performing and what to adjust.",
+      "outcome": "Adjustments for next month are decided."
+    },
+    {
+      "id": "financial_review",
+      "column": "monthly",
+      "name": "Financial review",
+      "format": "sync",
+      "minutes": 45,
+      "solo": true,
+      "purpose": "Review cash, revenue and expenses.",
+      "outcome": "Financial decisions for the month are made."
+    },
+    {
+      "id": "feedback_conversations",
+      "column": "monthly",
+      "name": "Individual feedback conversations",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Give and receive specific feedback on recent work.",
+      "outcome": "Feedback is shared and next steps are agreed."
+    },
+    {
+      "id": "process_improvement",
+      "column": "monthly",
+      "name": "Process improvement review",
+      "format": "sync",
+      "minutes": 45,
+      "solo": true,
+      "purpose": "Pick one process to improve, using what happened this month.",
+      "outcome": "One improvement is chosen with an owner."
+    },
+    {
+      "id": "cross_functional",
+      "column": "monthly",
+      "name": "Cross-functional alignment",
+      "format": "sync",
+      "minutes": 45,
+      "purpose": "Smooth the handoffs between functions.",
+      "outcome": "Cross-functional handoffs are agreed."
+    },
+    {
+      "id": "strategic_planning",
+      "column": "quarterly",
+      "name": "Strategic planning",
+      "format": "sync",
+      "minutes": 120,
+      "solo": true,
+      "purpose": "Set the priorities for the next quarter.",
+      "outcome": "Next quarter’s priorities are set."
+    },
+    {
+      "id": "team_performance",
+      "column": "quarterly",
+      "name": "Team performance review",
+      "format": "sync",
+      "minutes": 60,
+      "purpose": "Reflect on how the team worked together this quarter.",
+      "outcome": "The team agrees on what to keep and change."
+    },
+    {
+      "id": "priorities_reset",
+      "column": "quarterly",
+      "name": "Business priorities reset",
+      "format": "sync",
+      "minutes": 60,
+      "solo": true,
+      "purpose": "Drop, keep or add priorities based on what changed.",
+      "outcome": "Priorities are reset for the quarter."
+    },
+    {
+      "id": "leadership_development",
+      "column": "quarterly",
+      "name": "Leadership development",
+      "format": "sync",
+      "minutes": 60,
+      "purpose": "Invest in how you and your leaders lead.",
+      "outcome": "One leadership focus is chosen."
+    },
+    {
+      "id": "systems_review",
+      "column": "quarterly",
+      "name": "Systems review",
+      "format": "sync",
+      "minutes": 60,
+      "solo": true,
+      "purpose": "Check that your systems, tools and SOPs still fit.",
+      "outcome": "Outdated systems are flagged for update."
+    },
+    {
+      "id": "annual_planning",
+      "column": "annually",
+      "name": "Annual strategic planning",
+      "format": "sync",
+      "minutes": 240,
+      "solo": true,
+      "purpose": "Set direction and goals for the year.",
+      "outcome": "The year’s direction and goals are set."
+    },
+    {
+      "id": "org_review",
+      "column": "annually",
+      "name": "Organizational structure review",
+      "format": "sync",
+      "minutes": 90,
+      "solo": true,
+      "purpose": "Make sure roles and reporting still fit the business.",
+      "outcome": "Roles and reporting are confirmed or changed."
+    },
+    {
+      "id": "standards_review",
+      "column": "annually",
+      "name": "Business standards review",
+      "format": "sync",
+      "minutes": 90,
+      "solo": true,
+      "purpose": "Revisit your values and working standards.",
+      "outcome": "Standards are confirmed or updated."
+    },
+    {
+      "id": "development_planning",
+      "column": "annually",
+      "name": "Team development planning",
+      "format": "sync",
+      "minutes": 90,
+      "purpose": "Plan how each person and the team will grow this year.",
+      "outcome": "A development plan for the year."
+    },
+    {
+      "id": "kickoff",
+      "column": "as_needed",
+      "name": "Project kickoff",
+      "format": "sync",
+      "minutes": 45,
+      "purpose": "Start a project with shared goals, roles and timelines.",
+      "outcome": "Everyone knows the goal, their role and the timeline.",
+      "agenda": [
+        "The goal and why it matters.",
+        "Scope: what’s in and out.",
+        "Roles and owners.",
+        "Timeline and milestones.",
+        "Risks and open questions.",
+        "First next steps."
+      ]
+    },
+    {
+      "id": "issue_resolution",
+      "column": "as_needed",
+      "name": "Issue resolution",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Work through a problem that needs more than one person.",
+      "outcome": "The issue has a decision and an owner."
+    },
+    {
+      "id": "decision_session",
+      "column": "as_needed",
+      "name": "Decision-making session",
+      "format": "sync",
+      "minutes": 45,
+      "purpose": "Make a decision that needs discussion.",
+      "outcome": "The decision is made and recorded."
+    },
+    {
+      "id": "client_escalation",
+      "column": "as_needed",
+      "name": "Client escalation",
+      "format": "sync",
+      "minutes": 30,
+      "purpose": "Respond to a serious client concern together.",
+      "outcome": "The client has a response and a plan."
+    },
+    {
+      "id": "retrospective",
+      "column": "as_needed",
+      "name": "Retrospective",
+      "format": "sync",
+      "minutes": 45,
+      "purpose": "Learn from a finished project or a miss.",
+      "outcome": "Lessons are captured and one change is agreed.",
+      "agenda": [
+        "What we set out to do.",
+        "What happened.",
+        "What went well.",
+        "What we’d change.",
+        "One change we’ll make next time."
+      ]
+    }
+  ],
+  "generic_agenda": [
+    "Review previous commitments.",
+    "Share important updates.",
+    "Review current priorities.",
+    "Identify blockers.",
+    "Make necessary decisions.",
+    "Confirm next steps and ownership."
+  ],
+  "activity_fields": {
+    "name": "Activity name",
+    "purpose": "Purpose",
+    "timing": "Day or preferred timing",
+    "minutes": "Duration (minutes)",
+    "owner": "Activity owner",
+    "required": "Required participants",
+    "optional": "Optional participants",
+    "format": "Format",
+    "channel": "Channel or platform",
+    "prep": "Preparation",
+    "outcome": "Expected outcome",
+    "record": "Where decisions and action items are documented"
+  },
+  "accountability": {
+    "stages": [
+      {
+        "id": "expectations",
+        "n": 1,
+        "label": "Set expectations",
+        "short": "Expect",
+        "prompts": [
+          {
+            "id": "how",
+            "q": "How are expectations communicated?",
+            "picks": [
+              "In writing, in the task itself",
+              "In a kickoff conversation, then confirmed in writing",
+              "In the role blueprint and the SOP"
+            ],
+            "label": "How expectations are communicated"
+          },
+          {
+            "id": "where",
+            "q": "Where are assignments documented?",
+            "picks": [
+              "In our task or project tool",
+              "In a shared tracker",
+              "In the meeting notes"
+            ],
+            "tech": true,
+            "label": "Where assignments are documented"
+          },
+          {
+            "id": "deadlines",
+            "q": "How are deadlines established?",
+            "picks": [
+              "Agreed with the person doing the work",
+              "Set by the project owner",
+              "Every task gets a due date before it starts"
+            ],
+            "label": "How deadlines are set"
+          },
+          {
+            "id": "done",
+            "q": "How does someone know what successful completion looks like?",
+            "picks": [
+              "Each task names its finished result",
+              "The SOP’s completion criteria",
+              "We agree on “done” before work starts"
+            ],
+            "label": "What “done” looks like"
+          }
+        ]
+      },
+      {
+        "id": "ownership",
+        "n": 2,
+        "label": "Assign ownership",
+        "short": "Own",
+        "prompts": [
+          {
+            "id": "who",
+            "q": "How is the responsible person identified?",
+            "picks": [
+              "Every task has exactly one owner",
+              "The role that owns the function owns the work",
+              "Named in the meeting where it’s assigned"
+            ],
+            "label": "How the responsible person is identified"
+          },
+          {
+            "id": "where",
+            "q": "Where is ownership documented?",
+            "picks": [
+              "The owner field in our task tool",
+              "Our RACI matrix",
+              "The role blueprints"
+            ],
+            "tech": true,
+            "label": "Where ownership is documented"
+          },
+          {
+            "id": "collaborators",
+            "q": "How are collaborators identified?",
+            "picks": [
+              "Listed on the task",
+              "From the RACI (consulted and informed)",
+              "The owner names who they need"
+            ],
+            "label": "How collaborators are identified"
+          },
+          {
+            "id": "reviewer",
+            "q": "Who is responsible for reviewing or approving the work?",
+            "picks": [
+              "The approver in our Decision Rights",
+              "The person who assigned it",
+              "The function lead"
+            ],
+            "label": "Who reviews or approves the work"
+          }
+        ]
+      },
+      {
+        "id": "monitor",
+        "n": 3,
+        "label": "Monitor progress",
+        "short": "Monitor",
+        "prompts": [
+          {
+            "id": "where",
+            "q": "Where does the team provide progress updates?",
+            "picks": [
+              "In the task tool",
+              "In the daily check-in",
+              "In the weekly alignment meeting"
+            ],
+            "tech": true,
+            "label": "Where progress updates go"
+          },
+          {
+            "id": "frequency",
+            "q": "How frequently are updates expected?",
+            "picks": [
+              "Daily",
+              "Twice a week",
+              "Weekly",
+              "At each milestone"
+            ],
+            "label": "How often updates are expected"
+          },
+          {
+            "id": "priorities",
+            "q": "How are priorities communicated?",
+            "picks": [
+              "A weekly priorities post",
+              "Ranked in the task tool",
+              "At the start of the weekly meeting"
+            ],
+            "label": "How priorities are communicated"
+          },
+          {
+            "id": "blockers",
+            "q": "How should someone communicate that they are experiencing a blocker?",
+            "picks": [
+              "As soon as they know, in the daily channel",
+              "Flag the task as blocked and tag the owner",
+              "Raise it at the daily check-in"
+            ],
+            "label": "How to raise a blocker"
+          }
+        ]
+      },
+      {
+        "id": "gaps",
+        "n": 4,
+        "label": "Address gaps",
+        "short": "Address",
+        "prompts": [
+          {
+            "id": "missed",
+            "q": "What happens when a commitment is missed?",
+            "picks": [
+              "A short private conversation the same week",
+              "We reset the date and note what got in the way",
+              "It’s raised in the next one-on-one"
+            ],
+            "label": "When a commitment is missed"
+          },
+          {
+            "id": "delay",
+            "q": "How should someone communicate a potential delay?",
+            "picks": [
+              "As early as possible, with a new date and a reason",
+              "Before the due date, never after",
+              "In the task, tagging the owner"
+            ],
+            "label": "How to flag a potential delay"
+          },
+          {
+            "id": "feedback",
+            "q": "How is constructive feedback delivered?",
+            "picks": [
+              "Privately, soon and specifically",
+              "In one-on-ones",
+              "Using our working standards as the reference"
+            ],
+            "label": "How constructive feedback is given"
+          },
+          {
+            "id": "recurring",
+            "q": "How are recurring performance challenges addressed?",
+            "picks": [
+              "A written improvement plan with check-ins",
+              "A conversation about support, then clear next steps",
+              "Reviewed against the role blueprint"
+            ],
+            "label": "How recurring challenges are handled"
+          },
+          {
+            "id": "support",
+            "q": "How are support and development needs identified?",
+            "picks": [
+              "In one-on-ones",
+              "In the quarterly team review",
+              "Anyone can ask, anytime"
+            ],
+            "label": "How support and development needs are identified"
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "n": 5,
+        "label": "Close the loop",
+        "short": "Close",
+        "prompts": [
+          {
+            "id": "review",
+            "q": "How is completed work reviewed?",
+            "picks": [
+              "Against the completion criteria",
+              "A quick review by the approver",
+              "Spot checks each week"
+            ],
+            "label": "How completed work is reviewed"
+          },
+          {
+            "id": "confirm",
+            "q": "Who confirms that the work meets expectations?",
+            "picks": [
+              "The person who assigned it",
+              "The approver in our Decision Rights",
+              "The function lead"
+            ],
+            "label": "Who confirms the work meets expectations"
+          },
+          {
+            "id": "record",
+            "q": "Where are completed assignments documented?",
+            "picks": [
+              "Marked complete in the task tool",
+              "In the project tracker",
+              "In the meeting notes"
+            ],
+            "tech": true,
+            "label": "Where completed work is recorded"
+          },
+          {
+            "id": "acknowledge",
+            "q": "How is excellent performance acknowledged?",
+            "picks": [
+              "Named in the weekly meeting",
+              "A personal thank-you the same day",
+              "Shared in the team channel"
+            ],
+            "label": "How excellent work is acknowledged"
+          },
+          {
+            "id": "lessons",
+            "q": "How are lessons learned incorporated into future work?",
+            "picks": [
+              "We update the SOP",
+              "A short retrospective after big projects",
+              "Noted in the monthly process review"
+            ],
+            "label": "How lessons learned are used"
+          }
+        ]
+      }
+    ],
+    "minimum_answers": 10,
+    "note": "Individual performance scorecards and KPI tracking come in Week Three. Here you’re designing how commitments are made and kept."
+  },
+  "escalation": {
+    "levels": [
+      {
+        "id": "l1",
+        "n": 1,
+        "label": "Resolve Independently",
+        "tone": "calm",
+        "text": "Routine issues that fall within established responsibilities, decision rights, business standards and SOPs.",
+        "decision_levels": [
+          "independent",
+          "inform"
+        ]
+      },
+      {
+        "id": "l2",
+        "n": 2,
+        "label": "Consult",
+        "tone": "consult",
+        "text": "Issues requiring another person’s expertise, input or coordination but not necessarily leadership approval.",
+        "decision_levels": [
+          "consult"
+        ]
+      },
+      {
+        "id": "l3",
+        "n": 3,
+        "label": "Escalate",
+        "tone": "escalate",
+        "text": "Decisions outside assigned authority or issues with significant operational, financial or customer impact.",
+        "decision_levels": [
+          "approval"
+        ]
+      },
+      {
+        "id": "l4",
+        "n": 4,
+        "label": "Immediate Intervention",
+        "tone": "critical",
+        "text": "Critical safety, legal, financial, security or reputational concerns requiring immediate attention.",
+        "decision_levels": []
+      }
+    ],
+    "fields": [
+      {
+        "id": "issues",
+        "label": "Types of issues",
+        "area": true,
+        "placeholder": {
+          "l1": "e.g. Rescheduling a client within the same week",
+          "l2": "e.g. A request that touches another person’s work",
+          "l3": "e.g. Refunds over our approval limit",
+          "l4": "e.g. A data breach, an injury, a legal threat"
+        }
+      },
+      {
+        "id": "examples",
+        "label": "Examples of applicable situations",
+        "area": true
+      },
+      {
+        "id": "notify",
+        "label": "Who should be notified",
+        "kind": "members"
+      },
+      {
+        "id": "channel",
+        "label": "Primary communication channel",
+        "kind": "channel"
+      },
+      {
+        "id": "timeframe",
+        "label": "Expected notification timeframe",
+        "kind": "response"
+      },
+      {
+        "id": "info",
+        "label": "Required information",
+        "area": true
+      },
+      {
+        "id": "decider",
+        "label": "Who makes the decision",
+        "kind": "member"
+      },
+      {
+        "id": "followup",
+        "label": "Follow-up expectations",
+        "area": true
+      }
+    ],
+    "defaults": {
+      "l1": {
+        "timeframe": "none",
+        "info": "",
+        "followup": "Note what you did where the work is tracked."
+      },
+      "l2": {
+        "timeframe": "h4",
+        "info": "What you’re working on, what you need from them and by when.",
+        "followup": "Close the loop with the person you consulted."
+      },
+      "l3": {
+        "timeframe": "h4",
+        "info": "Use the escalation template below.",
+        "followup": "Record the decision where final decisions are documented."
+      },
+      "l4": {
+        "timeframe": "immediate",
+        "info": "What happened, where and who is affected. Don’t wait to work out a solution.",
+        "followup": "A short review within a week of what happened and what changes."
+      }
+    },
+    "template": [
+      {
+        "id": "happened",
+        "text": "What happened?"
+      },
+      {
+        "id": "impact",
+        "text": "What is the impact?"
+      },
+      {
+        "id": "tried",
+        "text": "What has already been attempted?"
+      },
+      {
+        "id": "options",
+        "text": "What possible solutions exist?"
+      },
+      {
+        "id": "recommend",
+        "text": "What is your recommended next step?"
+      },
+      {
+        "id": "need",
+        "text": "What decision or support do you need?"
+      }
+    ],
+    "template_intro": "Use this structure for non-emergency problems. Encourage your team to think through possible solutions when it’s appropriate, so they bring you a recommendation, not only a problem.",
+    "urgent_note": "Urgent or critical issues should never be delayed while someone develops a proposed solution. Level 4 issues go straight to the people listed, right away."
+  },
+  "review": {
+    "areas": [
+      {
+        "id": "dependency",
+        "label": "Leadership dependency"
+      },
+      {
+        "id": "ownership",
+        "label": "Role and ownership clarity"
+      },
+      {
+        "id": "communication",
+        "label": "Communication effectiveness"
+      },
+      {
+        "id": "rhythm",
+        "label": "Management rhythm"
+      },
+      {
+        "id": "coordination",
+        "label": "Coordination and handoffs"
+      },
+      {
+        "id": "accountability",
+        "label": "Accountability"
+      },
+      {
+        "id": "decisions",
+        "label": "Decision-making authority"
+      },
+      {
+        "id": "escalation",
+        "label": "Escalation readiness"
+      },
+      {
+        "id": "delegation",
+        "label": "Delegation opportunities"
+      },
+      {
+        "id": "growth",
+        "label": "Readiness for team growth"
+      }
+    ],
+    "sections": [
+      {
+        "id": "working",
+        "label": "What’s Working"
+      },
+      {
+        "id": "friction",
+        "label": "Where Friction May Exist"
+      },
+      {
+        "id": "improvements",
+        "label": "Recommended Improvements"
+      },
+      {
+        "id": "next",
+        "label": "Your Next Move"
+      }
+    ],
+    "private_note": "Your review stays with you. It isn’t included in the team-facing Team Operating System."
+  },
+  "commitment": {
+    "question": "What is one management practice you will implement, eliminate or improve within the next seven days?",
+    "changes": [
+      {
+        "id": "implement",
+        "label": "Implement"
+      },
+      {
+        "id": "eliminate",
+        "label": "Eliminate"
+      },
+      {
+        "id": "improve",
+        "label": "Improve"
+      }
+    ],
+    "fields": {
+      "practice": "Management practice",
+      "change": "Intended change",
+      "owner": "Responsible person",
+      "date": "Target implementation date",
+      "outcome": "Expected outcome"
+    }
+  },
+  "document": {
+    "sections": [
+      {
+        "id": "overview",
+        "label": "Business overview"
+      },
+      {
+        "id": "team",
+        "label": "Team structure and management responsibilities"
+      },
+      {
+        "id": "protocols",
+        "label": "Communication protocols"
+      },
+      {
+        "id": "boundaries",
+        "label": "Communication boundaries"
+      },
+      {
+        "id": "rhythm",
+        "label": "Management rhythm and meeting cadence"
+      },
+      {
+        "id": "agendas",
+        "label": "Recurring meeting agendas"
+      },
+      {
+        "id": "accountability",
+        "label": "Accountability protocol"
+      },
+      {
+        "id": "escalation",
+        "label": "Escalation matrix"
+      },
+      {
+        "id": "template",
+        "label": "Escalation communication template"
+      },
+      {
+        "id": "priorities",
+        "label": "Implementation priorities"
+      }
+    ]
+  },
+  "completion": {
+    "title": "You’ve designed how your team operates.",
+    "body": [
+      "You’ve established how information moves, how people work together, how commitments are managed and when leadership needs to intervene.",
+      "Your Team Operating System is a living resource. As your business grows, your management system should evolve with it."
+    ],
+    "toolkit": "Your Team Operating System Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period. Come back anytime to add people, change your rhythm or regenerate your document."
+  },
+  "ai_prompts": {
+    "boundaries": {
+      "task": "the communication boundaries of my Team Operating System",
+      "ask": "Help me write clear communication boundaries: standard working hours, after-hours expectations, what counts as urgent, weekends and holidays, where final decisions are documented, how information is shared, and when to meet live versus write.",
+      "format": "One or two sentences for each, labelled."
+    },
+    "accountability": {
+      "task": "the accountability framework of my Team Operating System",
+      "ask": "Help me answer how my team sets expectations, assigns ownership, monitors progress, addresses gaps and closes the loop on commitments.",
+      "format": "Short answers grouped under the five stages."
+    },
+    "escalation": {
+      "task": "the escalation matrix of my Team Operating System",
+      "ask": "Help me decide which issues my team should resolve on their own, which need a consult, which must be escalated to leadership and which require immediate intervention, with examples for each.",
+      "format": "Four labelled levels, each with 3–5 example situations."
+    }
+  },
+  "limits": {
+    "members": 60,
+    "protocols": 30,
+    "channels": 30,
+    "activities": 60,
+    "agenda": 15,
+    "text": 1200,
+    "versions": 12,
+    "recs": 12
+  }
+}

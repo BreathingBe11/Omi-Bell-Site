@@ -1,0 +1,29 @@
+{
+  "id": "team-operating-system",
+  "title": "Team Operating System Builder",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": {
+    "1": "definition.v1.json"
+  },
+  "contexts": [
+    "reset",
+    "standalone"
+  ],
+  "editable_after_submit": true,
+  "completes_day": false,
+  "day_completion": "button",
+  "max_answers_chars": 600000,
+  "assist": true,
+  "assist_text_max": 4000,
+  "toolkit_entry": true,
+  "uses": [
+    "business-profile"
+  ],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  }
+}

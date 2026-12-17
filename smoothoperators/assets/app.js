@@ -1234,6 +1234,10 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
       next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your SOP Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
       next.actions = [{ label: 'Return to Today’s Lesson', href: `${B}/app/day/${r.day_number}` }];
     }
+    if (r.definition.id === 'team-operating-system') {
+      next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your Team Operating System Builder stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
+      next.actions = [{ label: 'Return to today’s curriculum', href: `${B}/app/day/${r.day_number}` }];
+    }
     if (milestone) {
       next.body = 'Your blueprint stays here and updates as you refine your tools. Come back anytime from this day or Library → My Tools.';
       next.heading = 'Close out Week One';

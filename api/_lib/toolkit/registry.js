@@ -9,6 +9,7 @@ module.exports = {
   "operations-audit": { manifest: require('./operations-audit/tool.json'), engine: require('./operations-audit/engine.js'), versions: { "1": require('./operations-audit/definition.v1.json') } },
   "role-architect": { manifest: require('./role-architect/tool.json'), engine: require('./role-architect/engine.js'), versions: { "1": require('./role-architect/definition.v1.json') } },
   "sop-builder": { manifest: require('./sop-builder/tool.json'), engine: require('./sop-builder/engine.js'), versions: { "1": require('./sop-builder/definition.v1.json') } },
+  "team-operating-system": { manifest: require('./team-operating-system/tool.json'), engine: require('./team-operating-system/engine.js'), versions: { "1": require('./team-operating-system/definition.v1.json') } },
   "tech-model-canvas": { manifest: require('./tech-model-canvas/tool.json'), engine: require('./tech-model-canvas/engine.js'), versions: { "1": require('./tech-model-canvas/definition.v1.json') } },
   "working-standards": { manifest: require('./working-standards/tool.json'), engine: require('./working-standards/engine.js'), versions: { "1": require('./working-standards/definition.v1.json') } },
 };

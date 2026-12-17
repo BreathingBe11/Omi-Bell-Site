@@ -35,7 +35,7 @@ test('one profile brings Days 1–6 together, with stable IDs and private analys
               values (${m.user.id}, ${c.id}, 'Lee', 'Owner', 'Bright Path Studio', '5555550100', '1 Main', 'Oakland', 'CA', '94612')`;
   let p = (await h.api('GET', 'business-profile', { token: m.token })).body.business_profile;
   assert.equal(p.business.name, 'Bright Path Studio');
-  assert.deepEqual(Object.values(p.days).map(d => d.status), ['not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started'], 'Days 1–6 and Days 8–11');
+  assert.deepEqual(Object.values(p.days).map(d => d.status), ['not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started'], 'Days 1–6 and Days 8–12');
   assert.equal(p.shareable.roles.length, 0);
 
   const aud = { checklist: Object.fromEntries(AE.checklistItems(adef).map(i => [i.id, 'yes'])), clarity: Object.fromEntries(AE.clarityQuestions(adef).map(q => [q.id, 'c'])) };
@@ -62,7 +62,7 @@ test('one profile brings Days 1–6 together, with stable IDs and private analys
   p = (await h.api('GET', 'business-profile', { token: m.token })).body.business_profile;
   assert.equal(p.profile_version, 1);
   assert.deepEqual(p.business.document_names, { leadership: null, standards: null }, 'no different name typed on the documents');
-  assert.deepEqual(Object.fromEntries(Object.entries(p.days).map(([k, v]) => [k, v.status])), { 1: 'completed', 2: 'in_progress', 3: 'completed', 4: 'completed', 5: 'completed', 6: 'completed', 8: 'not_started', 9: 'not_started', 10: 'not_started', 11: 'not_started' });
+  assert.deepEqual(Object.fromEntries(Object.entries(p.days).map(([k, v]) => [k, v.status])), { 1: 'completed', 2: 'in_progress', 3: 'completed', 4: 'completed', 5: 'completed', 6: 'completed', 8: 'not_started', 9: 'not_started', 10: 'not_started', 11: 'not_started', 12: 'not_started' });
   assert.ok(p.updated_at);
   // Shareable, by the tools' own IDs.
   assert.ok(p.shareable.business_structure.functions.some(f => f.id === 'finance'));

@@ -40,6 +40,10 @@
     "sop-builder": {
       "current_version": 1,
       "toolkit_commit": "5877fd6"
+    },
+    "team-operating-system": {
+      "current_version": 1,
+      "toolkit_commit": "aa71669"
     }
   }
 }
