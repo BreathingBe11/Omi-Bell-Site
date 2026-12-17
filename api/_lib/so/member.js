@@ -189,6 +189,8 @@ routes['GET me'] = async ({ sql, req, now }) => {
     timezone: profile.timezone,
     avatar_url: await avatarUrl(profile.avatar_path),
     is_admin: profile.role === 'admin',
+    // Any staff role (owner, admin, support) can open the admin workspace and View member site.
+    is_staff: ['owner', 'admin', 'support'].includes(profile.role),
     enrolled: !!enrollment,
     access: { active: access.active, reason: access.reason },
     review_state: enrollment ? enrollment.review_state : null,

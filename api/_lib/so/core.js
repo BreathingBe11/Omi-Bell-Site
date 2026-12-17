@@ -50,7 +50,9 @@ async function loadEnrollment(sql, userId, cohortId) {
 }
 
 async function memberContext(sql, user, now, { requireAccess = true } = {}) {
-  const cohort = await loadCohort(sql);
+  const base = await loadCohort(sql);
+  // Only the read-only Member view stand-in (verified admin) ever gets every day open.
+  const cohort = user && user.preview && user.preview_all ? { ...base, preview_all: true } : base;
   const enrollment = await loadEnrollment(sql, user.id, cohort.id);
   const access = S.accessStatus(cohort, enrollment, now);
   if (requireAccess && !access.active) {
@@ -69,6 +71,8 @@ async function memberContext(sql, user, now, { requireAccess = true } = {}) {
 
 // ------------------------------------------------------------- days
 function dayState(cohort, day, now) {
+  // Admin "View member site" (all days): every day opens as if live, drafts included, so it can be checked before publishing.
+  if (cohort.preview_all) return 'available';
   if (!S.isDayUnlocked(cohort, day.day_number, now)) return 'locked';
   // One date per day: the cohort schedule. A published day opens on its date.
   // (The old per-day "scheduled publish time" is no longer used.)
@@ -105,7 +109,7 @@ function dayPreview(cohort, sched, weeks, day, now) {
 // ---------------------------------------------------------- resources
 function resourceReleased(cohort, resource, linkedDays, now) {
   if (resource.status !== 'published') return false;
-  if (resource.release_mode === 'immediately') return true;
+  if (resource.release_mode === 'immediately' || cohort.preview_all) return true;
   if (resource.release_mode === 'at_time') return now.getTime() >= new Date(resource.release_at).getTime();
   return linkedDays.some(d => d.status === 'published' && S.isDayUnlocked(cohort, d.day_number, now));
 }

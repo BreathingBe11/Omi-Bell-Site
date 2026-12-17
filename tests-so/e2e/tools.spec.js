@@ -167,7 +167,7 @@ test('member view: admin can take the whole audit, nothing is saved', async ({ p
   test.skip(info.project.name !== 'desktop', 'admin checks run once');
   await page.addInitScript(t => sessionStorage.setItem('ob_admin_token', t), process.env.SO_E2E_ADMIN_TOKEN);
   await page.goto(`${base()}/smoothoperators/admin#overview`);
-  await page.getByRole('link', { name: 'Member view' }).click();
+  await page.getByRole('link', { name: 'View member site' }).click();
   await expect(page.getByRole('region', { name: 'Member view' })).toBeVisible();
   await page.goto(`${base()}/smoothoperators/app/day/2/tool`);
   await expect(page.getByRole('heading', { name: 'Operations Checklist' })).toBeVisible();
