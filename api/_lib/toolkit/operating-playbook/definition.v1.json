@@ -1,0 +1,99 @@
+{
+  "id": "operating-playbook",
+  "version": 1,
+  "title": "Business Operating Playbook",
+  "summary": "Your Week Three workspace: the Business Systems Plan (Day 14), the Business Scorecard Builder (Days 15–19) and your Business Operating Playbook (Day 21), built from the work you’ve already saved.",
+  "brand": "Smooth Operators",
+  "limits": { "short": 200, "text": 1500, "actions": 120 },
+  "states": {
+    "suggested": "Suggested",
+    "confirmed": "Confirmed",
+    "needs_review": "Needs review",
+    "not_established": "Not yet established",
+    "incomplete": "Incomplete",
+    "not_applicable": "Not applicable"
+  },
+  "modules": {
+    "systems": { "day": 14, "title": "Business Systems Plan", "week": "Week Two", "lesson": "Test, Refine & Reset" },
+    "playbook": { "day": 21, "title": "Business Operating Playbook", "week": "Week Three", "lesson": "Step Into the Operator Seat", "opens": "Your Business Operating Playbook comes together on Day 21. Until then, your Business Systems Plan and roadmap are saved here." }
+  },
+  "systems": {
+    "story": {
+      "label": "Your Week Two in review",
+      "skip": "Skip to my Business Systems Plan",
+      "opening": "You are not the system. You are the architect of the system.",
+      "opening_narrative": "This week you built the systems that carry your business when you step back.",
+      "days": [
+        { "day": 8, "done": "You identified where your business depends on you.", "started": "You started identifying where your business depends on you.", "open": "Where your business depends on you is still to be mapped." },
+        { "day": 9, "done": "You mapped the technology that powers your operations.", "started": "You started mapping the technology that powers your operations.", "open": "Your technology map is still to come." },
+        { "day": 10, "done": "You redesigned the flow of work.", "started": "You started redesigning the flow of work.", "open": "Your process maps are still to come." },
+        { "day": 11, "done": "You made your knowledge transferable.", "started": "You started making your knowledge transferable.", "open": "Your SOP library is still to come." },
+        { "day": 12, "done": "You designed how your team operates.", "started": "You started designing how your team operates.", "open": "Your Team Operating System is still to come." },
+        { "day": 13, "done": "You planned how the right people join and get up to speed.", "started": "You started planning how the right people join and get up to speed.", "open": "Your hiring and onboarding plan is still to come." }
+      ],
+      "closing": "You’ve spent the week building a business that doesn’t require you to be everywhere, know everything or do everything.",
+      "cta": "See Your Business Systems Plan"
+    },
+    "intro": {
+      "heading": "Your Business Systems Plan",
+      "body": "Everything you built in Week Two, in one place. Review each part, see what’s still open, and turn it into a short roadmap. You don’t need to finish everything today: choose one improvement for the next seven days."
+    },
+    "steps": [
+      { "id": "plan", "label": "Review your plan" },
+      { "id": "roadmap", "label": "Build your roadmap" },
+      { "id": "stress", "label": "Stress test", "optional": true },
+      { "id": "commit", "label": "Commit" }
+    ],
+    "sections": [
+      { "id": "dependencies", "day": 8, "title": "Operational dependencies", "tool": "Operational Systems Audit", "what": "Where your business depends on you, and which systems are missing, informal or established." },
+      { "id": "technology", "day": 9, "title": "Technology", "tool": "Tech Model Canvas", "what": "The tools that run your operations, who owns them, and where work still moves by hand." },
+      { "id": "processes", "day": 10, "title": "Processes", "tool": "Business Process Mapper", "what": "How work flows today, how it could flow, and the improvement you committed to." },
+      { "id": "sops", "day": 11, "title": "SOP library", "tool": "SOP Builder", "what": "Your documented procedures and the processes that still live in someone’s head." },
+      { "id": "team", "day": 12, "title": "Team Operating System", "tool": "Team Operating System Builder", "what": "Who does what, how your team meets, communicates and escalates." },
+      { "id": "hiring", "day": 13, "title": "Hiring & onboarding", "tool": "Hiring & Onboarding Builder", "what": "The roles you’re planning and how new people will be brought in and supported." }
+    ],
+    "columns": [
+      { "id": "next_7", "label": "Next 7 days", "help": "Small, specific and doable this week." },
+      { "id": "next_30", "label": "Next 30 days" },
+      { "id": "next_90", "label": "Next 90 days" },
+      { "id": "later", "label": "Later" }
+    ],
+    "tray": "Not prioritized",
+    "priorities": [ { "id": "high", "label": "High" }, { "id": "medium", "label": "Medium" }, { "id": "low", "label": "Low" } ],
+    "statuses": [ { "id": "not_started", "label": "Not started" }, { "id": "in_progress", "label": "In progress" }, { "id": "blocked", "label": "Blocked" }, { "id": "done", "label": "Done" } ],
+    "stress": {
+      "title": "Can Your Business Handle It?",
+      "intro": "An optional gut check. For each situation, choose the answer that feels most honest. This is a reflection to guide your roadmap, not a validated assessment or a score.",
+      "answers": [
+        { "id": "prepared", "label": "We’re prepared." },
+        { "id": "difficulty", "label": "We could manage with some difficulty." },
+        { "id": "disrupt", "label": "This would significantly disrupt us." },
+        { "id": "na", "label": "Not applicable" }
+      ],
+      "scenarios": [
+        { "id": "away", "title": "You are unavailable for seven days", "prompt": "No calls, no messages, no quick approvals. What keeps running?" },
+        { "id": "volume", "title": "Your volume doubles", "prompt": "Twice the clients, orders or projects next month. Where does it break first?" },
+        { "id": "leaves", "title": "A key team member leaves", "prompt": "Someone you rely on gives notice. What leaves with them?" },
+        { "id": "tech", "title": "A critical technology fails", "prompt": "Your most important tool is down for a week, or you lose access to it." },
+        { "id": "newhire", "title": "Someone new joins the team", "prompt": "A new team member starts Monday. Could they get up to speed without you?" }
+      ]
+    },
+    "commit": {
+      "heading": "Your seven-day commitment",
+      "action": "Review your Business Systems Plan and select one improvement to implement within the next seven days.",
+      "help": "Choose one action from Next 7 days, or write a new one. You can change it anytime."
+    },
+    "closing": {
+      "headline": "You’ve built the infrastructure. Now it’s time to measure what matters.",
+      "pillars_heading": "Your Business Operating Playbook so far",
+      "pillars": [
+        { "id": "blueprint", "label": "Business Architecture Blueprint", "week": "Week One", "days": [1, 2, 3, 4, 5, 6] },
+        { "id": "systems", "label": "Business Systems Plan", "week": "Week Two", "days": [8, 9, 10, 11, 12, 13, 14] },
+        { "id": "scorecards", "label": "Business Scorecards", "week": "Week Three", "days": [15, 16, 17, 18, 19] }
+      ],
+      "breath": "Before you move on, take a few minutes for today’s breathwork practice on the Day 14 page.",
+      "preview_heading": "Coming up in Week Three",
+      "preview": "Next, you’ll turn the systems you built into measures: the goals, KPIs and scorecards that tell you how your business is really doing, without you watching everything."
+    }
+  }
+}

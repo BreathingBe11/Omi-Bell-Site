@@ -6,6 +6,7 @@ module.exports = {
   "business-process-mapper": { manifest: require('./business-process-mapper/tool.json'), engine: require('./business-process-mapper/engine.js'), versions: { "1": require('./business-process-mapper/definition.v1.json') } },
   "hiring-onboarding": { manifest: require('./hiring-onboarding/tool.json'), engine: require('./hiring-onboarding/engine.js'), versions: { "1": require('./hiring-onboarding/definition.v1.json') } },
   "leadership-standards": { manifest: require('./leadership-standards/tool.json'), engine: require('./leadership-standards/engine.js'), versions: { "1": require('./leadership-standards/definition.v1.json') } },
+  "operating-playbook": { manifest: require('./operating-playbook/tool.json'), engine: require('./operating-playbook/engine.js'), versions: { "1": require('./operating-playbook/definition.v1.json') } },
   "operational-systems-audit": { manifest: require('./operational-systems-audit/tool.json'), engine: require('./operational-systems-audit/engine.js'), versions: { "1": require('./operational-systems-audit/definition.v1.json') } },
   "operations-audit": { manifest: require('./operations-audit/tool.json'), engine: require('./operations-audit/engine.js'), versions: { "1": require('./operations-audit/definition.v1.json') } },
   "role-architect": { manifest: require('./role-architect/tool.json'), engine: require('./role-architect/engine.js'), versions: { "1": require('./role-architect/definition.v1.json') } },

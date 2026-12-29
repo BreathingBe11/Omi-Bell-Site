@@ -110,3 +110,68 @@
 .otk-aip-msg { font-size: .85rem; color: var(--otk-muted); }
 .otk-aip-tip { margin: .5rem 0 0; font-size: .8rem; color: var(--otk-muted); }
 .otk-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ------------------------------------------------ story player (Week Three openings and reveals) */
+.otk-story-host { --otk-night: #0f2333; --otk-night-2: #17324a; --otk-sand: #ddd5c8; --otk-gold: var(--gold, #b8862b); --otk-serif: var(--serif, Georgia, serif); --otk-ink: var(--ink, #13293d); --otk-line: var(--line, #ddd5c8); --otk-muted: var(--muted, #5b6670); }
+.otk-story-host * { box-sizing: border-box; }
+.otk-story { background: radial-gradient(120% 120% at 80% 0%, var(--otk-night-2) 0%, var(--otk-night) 60%); color: #fff; border-radius: 14px; padding: clamp(1rem, 3vw, 2rem); min-height: min(70vh, 40rem); display: flex; flex-direction: column; gap: 1rem; }
+.otk-st-top, .otk-st-row { display: flex; justify-content: space-between; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.otk-st-btns { display: flex; gap: .4rem; flex-wrap: wrap; }
+.otk-st-kicker { margin: 0; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--otk-sand); }
+.otk-story-page .otk-st-kicker { color: var(--otk-muted); }
+.otk-st-scene { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 46rem; }
+.otk-st-h { font-family: var(--otk-serif); font-weight: 400; font-size: clamp(1.8rem, 4.6vw, 3rem); line-height: 1.1; margin: 0 0 1rem; color: #fff; }
+.otk-st-h:focus { outline: none; }
+.otk-st-scene.is-open .otk-st-h { color: var(--otk-sand); }
+.otk-st-narr { font-size: 1.1rem; line-height: 1.6; color: #eef2f5; margin: 0; }
+.otk-st-ins { list-style: none; padding: 0; margin: 1.2rem 0 0; display: grid; gap: .55rem; }
+.otk-st-ins li { border: 1px solid rgba(255,255,255,.18); border-left: 3px solid var(--otk-gold); border-radius: 8px; padding: .55rem .85rem; background: rgba(255,255,255,.05); display: grid; gap: .1rem; }
+.otk-st-big { font-size: 1.7rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.otk-st-l { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--otk-sand); }
+.otk-st-cta { align-self: flex-start; margin-top: 1.4rem; font: inherit; font-weight: 600; min-height: 44px; padding: .55rem 1.3rem; border-radius: 999px; border: 1px solid #fff; background: #fff; color: var(--otk-night); cursor: pointer; }
+.otk-story-page .otk-st-cta { background: var(--otk-ink); color: #fff; border-color: var(--otk-ink); margin: 0; }
+.otk-st-controls { display: grid; gap: .6rem; }
+.otk-st-bar { height: 3px; background: rgba(255,255,255,.15); border-radius: 2px; overflow: hidden; }
+.otk-st-bar span { display: block; height: 100%; background: var(--otk-gold); transition: width .2s linear; }
+.otk-st-btn { font: inherit; font-size: .85rem; min-height: 40px; padding: .35rem .9rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; cursor: pointer; }
+.otk-st-btn-dark { color: var(--otk-ink); border-color: var(--otk-line); }
+.otk-st-btn:disabled { opacity: .45; cursor: default; }
+.otk-st-link { font: inherit; font-size: .9rem; background: none; border: 0; color: #fff; text-decoration: underline; cursor: pointer; min-height: 40px; padding: 0 .2rem; }
+.otk-st-btn:focus-visible, .otk-st-link:focus-visible, .otk-st-cta:focus-visible, .otk-st-dots button:focus-visible { outline: 3px solid var(--otk-gold); outline-offset: 2px; }
+.otk-st-dots { list-style: none; display: flex; flex-wrap: wrap; gap: .2rem; padding: 0; margin: 0; }
+.otk-st-dots button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; cursor: pointer; position: relative; }
+.otk-st-dots button::after { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: rgba(255,255,255,.4); }
+.otk-st-dots button.is-open::after { background: transparent; border: 1px solid rgba(255,255,255,.6); }
+.otk-st-dots button[aria-current="step"]::after { background: var(--otk-gold); inset: 8px; }
+.otk-anim .otk-st-w { display: inline-block; opacity: 0; transform: translateY(.4em); animation: otk-rise .6s cubic-bezier(.2,.7,.2,1) forwards; }
+.otk-anim .otk-st-narr { opacity: 0; animation: otk-fade .8s .35s ease forwards; }
+.otk-anim .otk-st-ins li { opacity: 0; transform: translateY(8px); animation: otk-rise .6s ease forwards; }
+@keyframes otk-rise { to { opacity: 1; transform: none; } }
+@keyframes otk-fade { to { opacity: 1; } }
+.otk-story-page { display: grid; gap: .9rem; max-width: 46rem; color: var(--otk-ink); }
+.otk-st-ph { font-family: var(--otk-serif); font-weight: 400; font-size: 2rem; margin: 0; }
+.otk-st-card { border: 1px solid var(--otk-line); border-left: 3px solid var(--otk-gold); border-radius: 8px; padding: .8rem 1rem; background: #fffdf9; }
+.otk-st-card.is-open { border-left-color: var(--otk-line); }
+.otk-st-card h3 { margin: .2rem 0; font-size: 1.1rem; }
+.otk-st-card p { margin: .2rem 0 0; }
+@media (max-width: 640px) { .otk-story { min-height: auto; } .otk-st-btn { padding: .3rem .7rem; } }
+@media (prefers-reduced-motion: reduce) { .otk-anim .otk-st-w, .otk-anim .otk-st-narr, .otk-anim .otk-st-ins li { animation: none; opacity: 1; transform: none; } }
+
+/* ------------------------------------------------ document export (print) */
+.otk-print-root { display: none; }
+@media print {
+  html.otk-printing body > *:not(.otk-print-root) { display: none !important; }
+  html.otk-printing .otk-print-root { display: block; }
+  .otk-print { font-family: Helvetica, Arial, sans-serif; color: #13293d; font-size: 10.5pt; line-height: 1.5; }
+  .otk-print .cover { height: 92vh; display: flex; flex-direction: column; justify-content: center; page-break-after: always; border-left: 6px solid #b8862b; padding-left: 1.5rem; }
+  .otk-print .brand { letter-spacing: .14em; text-transform: uppercase; font-size: 9pt; color: #0f6b73; }
+  .otk-print h1 { font-family: Georgia, serif; font-weight: 400; font-size: 30pt; margin: .3rem 0; }
+  .otk-print .biz { font-size: 16pt; } .otk-print .meta { color: #5b6670; }
+  .otk-print section { margin: 0 0 1.2rem; }
+  .otk-print h2 { font-family: Georgia, serif; font-weight: 400; font-size: 17pt; border-bottom: 1px solid #ddd5c8; padding-bottom: .2rem; break-after: avoid; }
+  .otk-print .t { font-weight: 700; color: #0f6b73; margin: .5rem 0 .2rem; }
+  .otk-print .miss { color: #a3292c; font-style: italic; }
+  .otk-print table { border-collapse: collapse; width: 100%; font-size: 9pt; }
+  .otk-print th, .otk-print td { border-bottom: 1px solid #ddd5c8; padding: .25rem .4rem; text-align: left; vertical-align: top; }
+  .otk-print dl div { display: flex; gap: .5rem; } .otk-print dt { font-weight: 700; } .otk-print dd { margin: 0; }
+}

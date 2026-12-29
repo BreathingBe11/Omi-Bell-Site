@@ -48,6 +48,10 @@
     "hiring-onboarding": {
       "current_version": 1,
       "toolkit_commit": "6db875d"
+    },
+    "operating-playbook": {
+      "current_version": 1,
+      "toolkit_commit": "28f535a"
     }
   }
 }
