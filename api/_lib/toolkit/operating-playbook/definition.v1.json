@@ -1,99 +1,1357 @@
 {
-  "id": "operating-playbook",
-  "version": 1,
-  "title": "Business Operating Playbook",
-  "summary": "Your Week Three workspace: the Business Systems Plan (Day 14), the Business Scorecard Builder (Days 15–19) and your Business Operating Playbook (Day 21), built from the work you’ve already saved.",
-  "brand": "Smooth Operators",
-  "limits": { "short": 200, "text": 1500, "actions": 120 },
-  "states": {
-    "suggested": "Suggested",
-    "confirmed": "Confirmed",
-    "needs_review": "Needs review",
-    "not_established": "Not yet established",
-    "incomplete": "Incomplete",
-    "not_applicable": "Not applicable"
-  },
-  "modules": {
-    "systems": { "day": 14, "title": "Business Systems Plan", "week": "Week Two", "lesson": "Test, Refine & Reset" },
-    "playbook": { "day": 21, "title": "Business Operating Playbook", "week": "Week Three", "lesson": "Step Into the Operator Seat", "opens": "Your Business Operating Playbook comes together on Day 21. Until then, your Business Systems Plan and roadmap are saved here." }
-  },
+ "id": "operating-playbook",
+ "version": 1,
+ "title": "Business Operating Playbook",
+ "summary": "Your Week Three workspace: the Business Systems Plan (Day 14), the Business Scorecard Builder (Days 15–19) and your Business Operating Playbook (Day 21), built from the work you’ve already saved.",
+ "brand": "Smooth Operators",
+ "limits": {
+  "short": 200,
+  "text": 1500,
+  "actions": 120
+ },
+ "states": {
+  "suggested": "Suggested",
+  "confirmed": "Confirmed",
+  "needs_review": "Needs review",
+  "not_established": "Not yet established",
+  "incomplete": "Incomplete",
+  "not_applicable": "Not applicable"
+ },
+ "modules": {
   "systems": {
-    "story": {
-      "label": "Your Week Two in review",
-      "skip": "Skip to my Business Systems Plan",
-      "opening": "You are not the system. You are the architect of the system.",
-      "opening_narrative": "This week you built the systems that carry your business when you step back.",
-      "days": [
-        { "day": 8, "done": "You identified where your business depends on you.", "started": "You started identifying where your business depends on you.", "open": "Where your business depends on you is still to be mapped." },
-        { "day": 9, "done": "You mapped the technology that powers your operations.", "started": "You started mapping the technology that powers your operations.", "open": "Your technology map is still to come." },
-        { "day": 10, "done": "You redesigned the flow of work.", "started": "You started redesigning the flow of work.", "open": "Your process maps are still to come." },
-        { "day": 11, "done": "You made your knowledge transferable.", "started": "You started making your knowledge transferable.", "open": "Your SOP library is still to come." },
-        { "day": 12, "done": "You designed how your team operates.", "started": "You started designing how your team operates.", "open": "Your Team Operating System is still to come." },
-        { "day": 13, "done": "You planned how the right people join and get up to speed.", "started": "You started planning how the right people join and get up to speed.", "open": "Your hiring and onboarding plan is still to come." }
-      ],
-      "closing": "You’ve spent the week building a business that doesn’t require you to be everywhere, know everything or do everything.",
-      "cta": "See Your Business Systems Plan"
-    },
-    "intro": {
-      "heading": "Your Business Systems Plan",
-      "body": "Everything you built in Week Two, in one place. Review each part, see what’s still open, and turn it into a short roadmap. You don’t need to finish everything today: choose one improvement for the next seven days."
-    },
-    "steps": [
-      { "id": "plan", "label": "Review your plan" },
-      { "id": "roadmap", "label": "Build your roadmap" },
-      { "id": "stress", "label": "Stress test", "optional": true },
-      { "id": "commit", "label": "Commit" }
-    ],
-    "sections": [
-      { "id": "dependencies", "day": 8, "title": "Operational dependencies", "tool": "Operational Systems Audit", "what": "Where your business depends on you, and which systems are missing, informal or established." },
-      { "id": "technology", "day": 9, "title": "Technology", "tool": "Tech Model Canvas", "what": "The tools that run your operations, who owns them, and where work still moves by hand." },
-      { "id": "processes", "day": 10, "title": "Processes", "tool": "Business Process Mapper", "what": "How work flows today, how it could flow, and the improvement you committed to." },
-      { "id": "sops", "day": 11, "title": "SOP library", "tool": "SOP Builder", "what": "Your documented procedures and the processes that still live in someone’s head." },
-      { "id": "team", "day": 12, "title": "Team Operating System", "tool": "Team Operating System Builder", "what": "Who does what, how your team meets, communicates and escalates." },
-      { "id": "hiring", "day": 13, "title": "Hiring & onboarding", "tool": "Hiring & Onboarding Builder", "what": "The roles you’re planning and how new people will be brought in and supported." }
-    ],
-    "columns": [
-      { "id": "next_7", "label": "Next 7 days", "help": "Small, specific and doable this week." },
-      { "id": "next_30", "label": "Next 30 days" },
-      { "id": "next_90", "label": "Next 90 days" },
-      { "id": "later", "label": "Later" }
-    ],
-    "tray": "Not prioritized",
-    "priorities": [ { "id": "high", "label": "High" }, { "id": "medium", "label": "Medium" }, { "id": "low", "label": "Low" } ],
-    "statuses": [ { "id": "not_started", "label": "Not started" }, { "id": "in_progress", "label": "In progress" }, { "id": "blocked", "label": "Blocked" }, { "id": "done", "label": "Done" } ],
-    "stress": {
-      "title": "Can Your Business Handle It?",
-      "intro": "An optional gut check. For each situation, choose the answer that feels most honest. This is a reflection to guide your roadmap, not a validated assessment or a score.",
-      "answers": [
-        { "id": "prepared", "label": "We’re prepared." },
-        { "id": "difficulty", "label": "We could manage with some difficulty." },
-        { "id": "disrupt", "label": "This would significantly disrupt us." },
-        { "id": "na", "label": "Not applicable" }
-      ],
-      "scenarios": [
-        { "id": "away", "title": "You are unavailable for seven days", "prompt": "No calls, no messages, no quick approvals. What keeps running?" },
-        { "id": "volume", "title": "Your volume doubles", "prompt": "Twice the clients, orders or projects next month. Where does it break first?" },
-        { "id": "leaves", "title": "A key team member leaves", "prompt": "Someone you rely on gives notice. What leaves with them?" },
-        { "id": "tech", "title": "A critical technology fails", "prompt": "Your most important tool is down for a week, or you lose access to it." },
-        { "id": "newhire", "title": "Someone new joins the team", "prompt": "A new team member starts Monday. Could they get up to speed without you?" }
-      ]
-    },
-    "commit": {
-      "heading": "Your seven-day commitment",
-      "action": "Review your Business Systems Plan and select one improvement to implement within the next seven days.",
-      "help": "Choose one action from Next 7 days, or write a new one. You can change it anytime."
-    },
-    "closing": {
-      "headline": "You’ve built the infrastructure. Now it’s time to measure what matters.",
-      "pillars_heading": "Your Business Operating Playbook so far",
-      "pillars": [
-        { "id": "blueprint", "label": "Business Architecture Blueprint", "week": "Week One", "days": [1, 2, 3, 4, 5, 6] },
-        { "id": "systems", "label": "Business Systems Plan", "week": "Week Two", "days": [8, 9, 10, 11, 12, 13, 14] },
-        { "id": "scorecards", "label": "Business Scorecards", "week": "Week Three", "days": [15, 16, 17, 18, 19] }
-      ],
-      "breath": "Before you move on, take a few minutes for today’s breathwork practice on the Day 14 page.",
-      "preview_heading": "Coming up in Week Three",
-      "preview": "Next, you’ll turn the systems you built into measures: the goals, KPIs and scorecards that tell you how your business is really doing, without you watching everything."
-    }
+   "day": 14,
+   "title": "Business Systems Plan",
+   "week": "Week Two",
+   "lesson": "Test, Refine & Reset"
+  },
+  "playbook": {
+   "day": 21,
+   "title": "Business Operating Playbook",
+   "week": "Week Three",
+   "lesson": "Step Into the Operator Seat",
+   "opens": "Your Business Operating Playbook comes together on Day 21. Until then, your Business Systems Plan and roadmap are saved here."
+  },
+  "goals": {
+   "day": 15,
+   "title": "Goals & KPIs",
+   "week": "Week Three",
+   "lesson": "Measure What Matters"
+  },
+  "business": {
+   "day": 16,
+   "title": "Business Performance",
+   "week": "Week Three",
+   "lesson": "Measure Business Performance"
+  },
+  "team": {
+   "day": 17,
+   "title": "Team Performance",
+   "week": "Week Three",
+   "lesson": "Measure Team Performance"
+  },
+  "scorecards": {
+   "day": 18,
+   "title": "Scorecards & CEO Dashboard",
+   "week": "Week Three",
+   "lesson": "Build Your Business Scorecards"
+  },
+  "decisions": {
+   "day": 19,
+   "title": "Operator’s Decision Loop",
+   "week": "Week Three",
+   "lesson": "Turn Data Into Decisions"
   }
+ },
+ "systems": {
+  "story": {
+   "label": "Your Week Two in review",
+   "skip": "Skip to my Business Systems Plan",
+   "opening": "You are not the system. You are the architect of the system.",
+   "opening_narrative": "This week you built the systems that carry your business when you step back.",
+   "days": [
+    {
+     "day": 8,
+     "done": "You identified where your business depends on you.",
+     "started": "You started identifying where your business depends on you.",
+     "open": "Where your business depends on you is still to be mapped."
+    },
+    {
+     "day": 9,
+     "done": "You mapped the technology that powers your operations.",
+     "started": "You started mapping the technology that powers your operations.",
+     "open": "Your technology map is still to come."
+    },
+    {
+     "day": 10,
+     "done": "You redesigned the flow of work.",
+     "started": "You started redesigning the flow of work.",
+     "open": "Your process maps are still to come."
+    },
+    {
+     "day": 11,
+     "done": "You made your knowledge transferable.",
+     "started": "You started making your knowledge transferable.",
+     "open": "Your SOP library is still to come."
+    },
+    {
+     "day": 12,
+     "done": "You designed how your team operates.",
+     "started": "You started designing how your team operates.",
+     "open": "Your Team Operating System is still to come."
+    },
+    {
+     "day": 13,
+     "done": "You planned how the right people join and get up to speed.",
+     "started": "You started planning how the right people join and get up to speed.",
+     "open": "Your hiring and onboarding plan is still to come."
+    }
+   ],
+   "closing": "You’ve spent the week building a business that doesn’t require you to be everywhere, know everything or do everything.",
+   "cta": "See Your Business Systems Plan"
+  },
+  "intro": {
+   "heading": "Your Business Systems Plan",
+   "body": "Everything you built in Week Two, in one place. Review each part, see what’s still open, and turn it into a short roadmap. You don’t need to finish everything today: choose one improvement for the next seven days."
+  },
+  "steps": [
+   {
+    "id": "plan",
+    "label": "Review your plan"
+   },
+   {
+    "id": "roadmap",
+    "label": "Build your roadmap"
+   },
+   {
+    "id": "stress",
+    "label": "Stress test",
+    "optional": true
+   },
+   {
+    "id": "commit",
+    "label": "Commit"
+   }
+  ],
+  "sections": [
+   {
+    "id": "dependencies",
+    "day": 8,
+    "title": "Operational dependencies",
+    "tool": "Operational Systems Audit",
+    "what": "Where your business depends on you, and which systems are missing, informal or established."
+   },
+   {
+    "id": "technology",
+    "day": 9,
+    "title": "Technology",
+    "tool": "Tech Model Canvas",
+    "what": "The tools that run your operations, who owns them, and where work still moves by hand."
+   },
+   {
+    "id": "processes",
+    "day": 10,
+    "title": "Processes",
+    "tool": "Business Process Mapper",
+    "what": "How work flows today, how it could flow, and the improvement you committed to."
+   },
+   {
+    "id": "sops",
+    "day": 11,
+    "title": "SOP library",
+    "tool": "SOP Builder",
+    "what": "Your documented procedures and the processes that still live in someone’s head."
+   },
+   {
+    "id": "team",
+    "day": 12,
+    "title": "Team Operating System",
+    "tool": "Team Operating System Builder",
+    "what": "Who does what, how your team meets, communicates and escalates."
+   },
+   {
+    "id": "hiring",
+    "day": 13,
+    "title": "Hiring & onboarding",
+    "tool": "Hiring & Onboarding Builder",
+    "what": "The roles you’re planning and how new people will be brought in and supported."
+   }
+  ],
+  "columns": [
+   {
+    "id": "next_7",
+    "label": "Next 7 days",
+    "help": "Small, specific and doable this week."
+   },
+   {
+    "id": "next_30",
+    "label": "Next 30 days"
+   },
+   {
+    "id": "next_90",
+    "label": "Next 90 days"
+   },
+   {
+    "id": "later",
+    "label": "Later"
+   }
+  ],
+  "tray": "Not prioritized",
+  "priorities": [
+   {
+    "id": "high",
+    "label": "High"
+   },
+   {
+    "id": "medium",
+    "label": "Medium"
+   },
+   {
+    "id": "low",
+    "label": "Low"
+   }
+  ],
+  "statuses": [
+   {
+    "id": "not_started",
+    "label": "Not started"
+   },
+   {
+    "id": "in_progress",
+    "label": "In progress"
+   },
+   {
+    "id": "blocked",
+    "label": "Blocked"
+   },
+   {
+    "id": "done",
+    "label": "Done"
+   }
+  ],
+  "stress": {
+   "title": "Can Your Business Handle It?",
+   "intro": "An optional gut check. For each situation, choose the answer that feels most honest. This is a reflection to guide your roadmap, not a validated assessment or a score.",
+   "answers": [
+    {
+     "id": "prepared",
+     "label": "We’re prepared."
+    },
+    {
+     "id": "difficulty",
+     "label": "We could manage with some difficulty."
+    },
+    {
+     "id": "disrupt",
+     "label": "This would significantly disrupt us."
+    },
+    {
+     "id": "na",
+     "label": "Not applicable"
+    }
+   ],
+   "scenarios": [
+    {
+     "id": "away",
+     "title": "You are unavailable for seven days",
+     "prompt": "No calls, no messages, no quick approvals. What keeps running?"
+    },
+    {
+     "id": "volume",
+     "title": "Your volume doubles",
+     "prompt": "Twice the clients, orders or projects next month. Where does it break first?"
+    },
+    {
+     "id": "leaves",
+     "title": "A key team member leaves",
+     "prompt": "Someone you rely on gives notice. What leaves with them?"
+    },
+    {
+     "id": "tech",
+     "title": "A critical technology fails",
+     "prompt": "Your most important tool is down for a week, or you lose access to it."
+    },
+    {
+     "id": "newhire",
+     "title": "Someone new joins the team",
+     "prompt": "A new team member starts Monday. Could they get up to speed without you?"
+    }
+   ]
+  },
+  "commit": {
+   "heading": "Your seven-day commitment",
+   "action": "Review your Business Systems Plan and select one improvement to implement within the next seven days.",
+   "help": "Choose one action from Next 7 days, or write a new one. You can change it anytime."
+  },
+  "closing": {
+   "headline": "You’ve built the infrastructure. Now it’s time to measure what matters.",
+   "pillars_heading": "Your Business Operating Playbook so far",
+   "pillars": [
+    {
+     "id": "blueprint",
+     "label": "Business Architecture Blueprint",
+     "week": "Week One",
+     "days": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "systems",
+     "label": "Business Systems Plan",
+     "week": "Week Two",
+     "days": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+     ]
+    },
+    {
+     "id": "scorecards",
+     "label": "Business Scorecards",
+     "week": "Week Three",
+     "days": [
+      15,
+      16,
+      17,
+      18,
+      19
+     ]
+    }
+   ],
+   "breath": "Before you move on, take a few minutes for today’s breathwork practice on the Day 14 page.",
+   "preview_heading": "Coming up in Week Three",
+   "preview": "Next, you’ll turn the systems you built into measures: the goals, KPIs and scorecards that tell you how your business is really doing, without you watching everything."
+  }
+ },
+ "scorecards": {
+  "builder": "Business Scorecard Builder",
+  "units": [
+   {
+    "id": "currency",
+    "label": "Money"
+   },
+   {
+    "id": "percent",
+    "label": "Percent"
+   },
+   {
+    "id": "count",
+    "label": "Count"
+   },
+   {
+    "id": "hours",
+    "label": "Hours"
+   },
+   {
+    "id": "days",
+    "label": "Days"
+   },
+   {
+    "id": "months",
+    "label": "Months"
+   },
+   {
+    "id": "score",
+    "label": "Score"
+   }
+  ],
+  "directions": [
+   {
+    "id": "higher",
+    "label": "Higher is better"
+   },
+   {
+    "id": "lower",
+    "label": "Lower is better"
+   },
+   {
+    "id": "range",
+    "label": "Within a range"
+   }
+  ],
+  "frequencies": [
+   {
+    "id": "weekly",
+    "label": "Weekly"
+   },
+   {
+    "id": "monthly",
+    "label": "Monthly"
+   },
+   {
+    "id": "quarterly",
+    "label": "Quarterly"
+   }
+  ],
+  "kinds": [
+   {
+    "id": "leading",
+    "label": "Leading",
+    "help": "Moves before results do, so you can act on it."
+   },
+   {
+    "id": "lagging",
+    "label": "Lagging",
+    "help": "Tells you what already happened."
+   }
+  ],
+  "timeframes": [
+   {
+    "id": "90d",
+    "label": "Next 90 days"
+   },
+   {
+    "id": "6m",
+    "label": "Next 6 months"
+   },
+   {
+    "id": "12m",
+    "label": "Next 12 months"
+   }
+  ],
+  "models": [
+   {
+    "id": "services",
+    "label": "Client services or projects"
+   },
+   {
+    "id": "retainer",
+    "label": "Retainers, memberships or subscriptions"
+   },
+   {
+    "id": "products",
+    "label": "Physical products"
+   },
+   {
+    "id": "digital",
+    "label": "Courses or digital products"
+   },
+   {
+    "id": "mixed",
+    "label": "A mix of these"
+   }
+  ],
+  "functions": [
+   {
+    "id": "leadership",
+    "name": "Leadership & Strategy"
+   },
+   {
+    "id": "sales",
+    "name": "Sales"
+   },
+   {
+    "id": "marketing",
+    "name": "Marketing"
+   },
+   {
+    "id": "delivery",
+    "name": "Client or Product Delivery"
+   },
+   {
+    "id": "finance",
+    "name": "Finance"
+   },
+   {
+    "id": "operations",
+    "name": "Operations"
+   },
+   {
+    "id": "customer_experience",
+    "name": "Customer Experience"
+   },
+   {
+    "id": "people",
+    "name": "People"
+   }
+  ],
+  "tech_for": {
+   "finance": [
+    "finance"
+   ],
+   "sales": [
+    "sales"
+   ],
+   "marketing": [
+    "marketing",
+    "sales"
+   ],
+   "delivery": [
+    "ops"
+   ],
+   "operations": [
+    "ops",
+    "knowledge"
+   ],
+   "customer_experience": [
+    "sales",
+    "comms",
+    "support"
+   ],
+   "people": [
+    "hr",
+    "comms"
+   ],
+   "leadership": [
+    "ops"
+   ]
+  },
+  "status": {
+   "green": {
+    "label": "On track",
+    "icon": "✓"
+   },
+   "yellow": {
+    "label": "Watch",
+    "icon": "!"
+   },
+   "red": {
+    "label": "Off track",
+    "icon": "✕"
+   },
+   "gray": {
+    "label": "Not yet measured",
+    "icon": "○"
+   }
+  },
+  "goals_lib": [
+   {
+    "id": "grow_revenue",
+    "title": "Grow revenue",
+    "function": "finance",
+    "kpis": [
+     "monthly_revenue",
+     "sales_conversations",
+     "conversion_rate"
+    ],
+    "objectives": [
+     "grow",
+     "expand"
+    ]
+   },
+   {
+    "id": "recurring",
+    "title": "Increase recurring revenue",
+    "function": "finance",
+    "kpis": [
+     "recurring_revenue",
+     "retention_rate",
+     "pipeline_value"
+    ],
+    "models": [
+     "retainer",
+     "mixed"
+    ]
+   },
+   {
+    "id": "profit",
+    "title": "Improve profitability",
+    "function": "finance",
+    "kpis": [
+     "gross_margin",
+     "average_sale",
+     "rework_rate"
+    ],
+    "objectives": [
+     "stabilize"
+    ]
+   },
+   {
+    "id": "cash",
+    "title": "Strengthen cash flow",
+    "function": "finance",
+    "kpis": [
+     "cash_runway",
+     "days_to_paid",
+     "overdue_invoices"
+    ],
+    "objectives": [
+     "stabilize"
+    ]
+   },
+   {
+    "id": "leads",
+    "title": "Build a predictable flow of new clients",
+    "function": "marketing",
+    "kpis": [
+     "new_clients",
+     "new_leads",
+     "calls_booked"
+    ],
+    "objectives": [
+     "grow",
+     "expand"
+    ]
+   },
+   {
+    "id": "owner_time",
+    "title": "Free up the owner’s time",
+    "function": "operations",
+    "kpis": [
+     "owner_hours",
+     "tasks_delegated",
+     "sops_active"
+    ],
+    "objectives": [
+     "reduce_dependence",
+     "grow"
+    ]
+   },
+   {
+    "id": "client_experience",
+    "title": "Deliver a consistently great client experience",
+    "function": "customer_experience",
+    "kpis": [
+     "client_satisfaction",
+     "response_time",
+     "onboarding_time"
+    ]
+   },
+   {
+    "id": "delivery",
+    "title": "Deliver work faster with fewer errors",
+    "function": "delivery",
+    "kpis": [
+     "on_time_delivery",
+     "turnaround_time",
+     "rework_rate"
+    ],
+    "objectives": [
+     "stabilize"
+    ]
+   },
+   {
+    "id": "team",
+    "title": "Build a team that runs without me",
+    "function": "people",
+    "kpis": [
+     "team_retention",
+     "onboarding_on_time",
+     "decisions_escalated"
+    ],
+    "objectives": [
+     "build_team",
+     "reduce_dependence"
+    ]
+   }
+  ],
+  "kpi_lib": [
+   {
+    "id": "monthly_revenue",
+    "name": "Monthly revenue",
+    "function": "finance",
+    "kind": "lagging",
+    "unit": "currency",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "Money earned from sales in the month.",
+    "why": "The clearest signal of whether the business is growing.",
+    "formula": "Total invoiced (or collected) revenue for the month.",
+    "source": "Your accounting or payment software.",
+    "informs": "Pricing, spending and hiring decisions.",
+    "tech": [
+     "finance"
+    ]
+   },
+   {
+    "id": "recurring_revenue",
+    "name": "Monthly recurring revenue",
+    "function": "finance",
+    "kind": "lagging",
+    "unit": "currency",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "Revenue you can expect every month from retainers, memberships or subscriptions.",
+    "why": "Predictable revenue makes planning and hiring safer.",
+    "formula": "Sum of active retainers, memberships and subscriptions for the month.",
+    "source": "Your billing or subscription software.",
+    "informs": "Capacity planning, hiring and offer design.",
+    "tech": [
+     "finance"
+    ],
+    "models": [
+     "retainer",
+     "mixed"
+    ]
+   },
+   {
+    "id": "gross_margin",
+    "name": "Gross profit margin",
+    "function": "finance",
+    "kind": "lagging",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How much of each sale is left after the direct cost of delivering it.",
+    "why": "Growth only helps if each sale is profitable.",
+    "formula": "(Revenue − direct delivery costs) ÷ revenue × 100.",
+    "source": "Your accounting software (profit and loss report).",
+    "informs": "Pricing, offer and delivery-cost decisions.",
+    "tech": [
+     "finance"
+    ]
+   },
+   {
+    "id": "cash_runway",
+    "name": "Cash runway",
+    "function": "finance",
+    "kind": "leading",
+    "unit": "months",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How many months you could operate on cash in the bank.",
+    "why": "Shows how much room you have before cash becomes a crisis.",
+    "formula": "Cash in the bank ÷ average monthly expenses.",
+    "source": "Your bank and accounting software.",
+    "informs": "Spending, investment and hiring timing.",
+    "tech": [
+     "finance"
+    ]
+   },
+   {
+    "id": "days_to_paid",
+    "name": "Average days to get paid",
+    "function": "finance",
+    "kind": "leading",
+    "unit": "days",
+    "direction": "lower",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How long it takes clients to pay after you invoice.",
+    "why": "Slow payments squeeze cash even when sales are strong.",
+    "formula": "Average days between invoice date and payment date.",
+    "source": "Your invoicing or accounting software.",
+    "informs": "Payment terms, deposits and follow-up routines.",
+    "tech": [
+     "finance"
+    ]
+   },
+   {
+    "id": "overdue_invoices",
+    "name": "Overdue invoices",
+    "function": "finance",
+    "kind": "leading",
+    "unit": "currency",
+    "direction": "lower",
+    "frequency": "weekly",
+    "review": "weekly",
+    "measures": "The value of invoices past their due date.",
+    "why": "An early warning for cash-flow problems.",
+    "formula": "Total value of unpaid invoices past due.",
+    "source": "Your invoicing or accounting software.",
+    "informs": "Collections follow-up and payment terms.",
+    "tech": [
+     "finance"
+    ]
+   },
+   {
+    "id": "sales_conversations",
+    "name": "Sales conversations held",
+    "function": "sales",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "weekly",
+    "review": "weekly",
+    "measures": "Discovery or sales calls held with qualified prospects.",
+    "why": "Revenue follows conversations: it’s the number you can influence this week.",
+    "formula": "Count of sales conversations held in the period.",
+    "source": "Your calendar or CRM.",
+    "informs": "Where to spend sales time and whether to add help.",
+    "tech": [
+     "sales"
+    ]
+   },
+   {
+    "id": "conversion_rate",
+    "name": "Proposal-to-client conversion rate",
+    "function": "sales",
+    "kind": "lagging",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "The share of proposals that become paying clients.",
+    "why": "Shows whether your offer, pricing and sales process are working.",
+    "formula": "Clients signed ÷ proposals sent × 100.",
+    "source": "Your CRM or proposal tool.",
+    "informs": "Offer, pricing and sales-process changes.",
+    "tech": [
+     "sales"
+    ]
+   },
+   {
+    "id": "pipeline_value",
+    "name": "Pipeline value",
+    "function": "sales",
+    "kind": "leading",
+    "unit": "currency",
+    "direction": "higher",
+    "frequency": "weekly",
+    "review": "weekly",
+    "measures": "The total value of open opportunities.",
+    "why": "Tells you what revenue may arrive in the next weeks.",
+    "formula": "Sum of open proposals or opportunities.",
+    "source": "Your CRM.",
+    "informs": "Marketing push, capacity and cash planning.",
+    "tech": [
+     "sales"
+    ]
+   },
+   {
+    "id": "new_clients",
+    "name": "New clients signed",
+    "function": "sales",
+    "kind": "lagging",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "Clients who signed or bought in the period.",
+    "why": "The result of your marketing and sales together.",
+    "formula": "Count of new clients in the period.",
+    "source": "Your CRM or accounting software.",
+    "informs": "Marketing spend and onboarding capacity.",
+    "tech": [
+     "sales"
+    ]
+   },
+   {
+    "id": "average_sale",
+    "name": "Average sale value",
+    "function": "sales",
+    "kind": "lagging",
+    "unit": "currency",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "quarterly",
+    "measures": "The average amount a client spends per purchase.",
+    "why": "Raising it grows revenue without more clients.",
+    "formula": "Revenue ÷ number of sales.",
+    "source": "Your accounting or payment software.",
+    "informs": "Pricing, packaging and upsell decisions.",
+    "tech": [
+     "finance",
+     "sales"
+    ]
+   },
+   {
+    "id": "retention_rate",
+    "name": "Client retention rate",
+    "function": "customer_experience",
+    "kind": "lagging",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "quarterly",
+    "measures": "The share of clients who stay or renew.",
+    "why": "Keeping clients is usually cheaper than finding new ones.",
+    "formula": "Clients at the end of the period who were clients at the start ÷ clients at the start × 100.",
+    "source": "Your CRM or billing software.",
+    "informs": "Client experience, renewal and offer decisions.",
+    "tech": [
+     "sales"
+    ],
+    "models": [
+     "retainer",
+     "mixed"
+    ]
+   },
+   {
+    "id": "new_leads",
+    "name": "New qualified leads",
+    "function": "marketing",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "weekly",
+    "review": "weekly",
+    "measures": "People who fit your ideal client and showed interest.",
+    "why": "Feeds every sale that comes later.",
+    "formula": "Count of new leads that meet your qualification criteria.",
+    "source": "Your CRM, forms or email platform.",
+    "informs": "Marketing channels and content focus.",
+    "tech": [
+     "sales",
+     "marketing"
+    ]
+   },
+   {
+    "id": "calls_booked",
+    "name": "Discovery calls booked",
+    "function": "marketing",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "weekly",
+    "review": "weekly",
+    "measures": "Calls booked from your marketing.",
+    "why": "Connects marketing activity to sales opportunities.",
+    "formula": "Count of discovery calls booked in the period.",
+    "source": "Your scheduling tool or CRM.",
+    "informs": "Marketing channels and calls to action.",
+    "tech": [
+     "sales",
+     "marketing"
+    ]
+   },
+   {
+    "id": "cost_per_lead",
+    "name": "Cost per lead",
+    "function": "marketing",
+    "kind": "lagging",
+    "unit": "currency",
+    "direction": "lower",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "What you spend to attract each lead.",
+    "why": "Shows which marketing is worth the money.",
+    "formula": "Marketing spend ÷ new leads.",
+    "source": "Your ad platforms and accounting software.",
+    "informs": "Where to spend the marketing budget.",
+    "tech": [
+     "marketing",
+     "finance"
+    ]
+   },
+   {
+    "id": "list_growth",
+    "name": "Email list growth",
+    "function": "marketing",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "New subscribers to your email list.",
+    "why": "An audience you own drives launches and sales.",
+    "formula": "New subscribers − unsubscribes in the period.",
+    "source": "Your email platform.",
+    "informs": "Content and launch planning.",
+    "tech": [
+     "marketing"
+    ],
+    "models": [
+     "digital",
+     "products",
+     "mixed"
+    ]
+   },
+   {
+    "id": "on_time_delivery",
+    "name": "On-time delivery rate",
+    "function": "delivery",
+    "kind": "lagging",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "The share of work delivered by the promised date.",
+    "why": "Reliability is what clients remember.",
+    "formula": "Projects or orders delivered on time ÷ total delivered × 100.",
+    "source": "Your project management tool.",
+    "informs": "Capacity, scheduling and process fixes.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "turnaround_time",
+    "name": "Average turnaround time",
+    "function": "delivery",
+    "kind": "leading",
+    "unit": "days",
+    "direction": "lower",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How long it takes to deliver from start to finish.",
+    "why": "Faster delivery frees capacity and delights clients.",
+    "formula": "Average days from start to delivery.",
+    "source": "Your project management tool.",
+    "informs": "Process improvements and staffing.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "rework_rate",
+    "name": "Rework or error rate",
+    "function": "operations",
+    "kind": "lagging",
+    "unit": "percent",
+    "direction": "lower",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How often work has to be redone or corrected.",
+    "why": "Errors cost time, money and trust.",
+    "formula": "Items needing rework ÷ items delivered × 100.",
+    "source": "Your project tool or quality checklist.",
+    "informs": "SOP updates, training and quality checks.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "owner_hours",
+    "name": "Owner hours in day-to-day operations",
+    "function": "operations",
+    "kind": "lagging",
+    "unit": "hours",
+    "direction": "lower",
+    "frequency": "weekly",
+    "review": "monthly",
+    "measures": "Hours you spend each week doing operational work yourself.",
+    "why": "Shows whether the business is becoming less dependent on you.",
+    "formula": "Hours you log on day-to-day operational tasks each week.",
+    "source": "Your calendar or a simple time log.",
+    "informs": "Delegation, hiring and SOP priorities.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "sops_active",
+    "name": "Processes with an active SOP",
+    "function": "operations",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "quarterly",
+    "measures": "Key processes someone else can run from a written SOP.",
+    "why": "Documented processes make the business transferable.",
+    "formula": "Count of active SOPs in your library.",
+    "source": "Your SOP Builder (Day 11).",
+    "informs": "Documentation priorities and delegation.",
+    "tech": [
+     "knowledge"
+    ]
+   },
+   {
+    "id": "capacity_used",
+    "name": "Team capacity used",
+    "function": "operations",
+    "kind": "leading",
+    "unit": "percent",
+    "direction": "range",
+    "frequency": "weekly",
+    "review": "monthly",
+    "measures": "How much of your team’s available time is booked.",
+    "why": "Too high leads to burnout and errors; too low means idle cost.",
+    "formula": "Booked hours ÷ available hours × 100.",
+    "source": "Your project or scheduling tool.",
+    "informs": "Hiring, scheduling and sales pacing.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "client_satisfaction",
+    "name": "Client satisfaction score",
+    "function": "customer_experience",
+    "kind": "lagging",
+    "unit": "score",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How satisfied clients say they are.",
+    "why": "Happy clients stay, return and refer.",
+    "formula": "Average rating from a short client survey.",
+    "source": "Your survey or feedback form.",
+    "informs": "Service improvements and training.",
+    "tech": [
+     "sales"
+    ]
+   },
+   {
+    "id": "response_time",
+    "name": "Average first response time",
+    "function": "customer_experience",
+    "kind": "leading",
+    "unit": "hours",
+    "direction": "lower",
+    "frequency": "weekly",
+    "review": "weekly",
+    "measures": "How quickly clients hear back after they reach out.",
+    "why": "Fast responses build confidence and prevent escalations.",
+    "formula": "Average hours from client message to first reply.",
+    "source": "Your inbox, help desk or CRM.",
+    "informs": "Coverage, inbox ownership and templates.",
+    "tech": [
+     "sales",
+     "comms"
+    ]
+   },
+   {
+    "id": "onboarding_time",
+    "name": "Time to onboard a new client",
+    "function": "customer_experience",
+    "kind": "leading",
+    "unit": "days",
+    "direction": "lower",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "Days from signing to the client being fully set up.",
+    "why": "A smooth start sets the tone for the whole relationship.",
+    "formula": "Average days from signed agreement to kickoff complete.",
+    "source": "Your CRM or project tool.",
+    "informs": "Onboarding process and handoffs.",
+    "tech": [
+     "ops",
+     "sales"
+    ]
+   },
+   {
+    "id": "referrals",
+    "name": "Referrals and repeat clients",
+    "function": "customer_experience",
+    "kind": "lagging",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "quarterly",
+    "review": "quarterly",
+    "measures": "New business that came from existing clients.",
+    "why": "The strongest sign that clients value your work.",
+    "formula": "Count of referred or repeat clients in the period.",
+    "source": "Your CRM.",
+    "informs": "Referral programs and client experience.",
+    "tech": [
+     "sales"
+    ]
+   },
+   {
+    "id": "escalations",
+    "name": "Client complaints or escalations",
+    "function": "customer_experience",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "lower",
+    "frequency": "weekly",
+    "review": "monthly",
+    "measures": "Issues clients raise that need a manager or the owner.",
+    "why": "Each escalation is a process or training signal.",
+    "formula": "Count of complaints or escalations in the period.",
+    "source": "Your inbox or help desk.",
+    "informs": "Training, SOP and escalation-path changes.",
+    "tech": [
+     "comms"
+    ]
+   },
+   {
+    "id": "onboarding_on_time",
+    "name": "New hires onboarded on time",
+    "function": "people",
+    "kind": "leading",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "quarterly",
+    "review": "quarterly",
+    "measures": "The share of new team members who complete onboarding on schedule.",
+    "why": "Good onboarding shortens the time to full contribution.",
+    "formula": "Onboarding plans completed on time ÷ total × 100.",
+    "source": "Your Hiring & Onboarding plan (Day 13).",
+    "informs": "Onboarding plan and resource changes.",
+    "tech": [
+     "hr"
+    ]
+   },
+   {
+    "id": "team_retention",
+    "name": "Team retention",
+    "function": "people",
+    "kind": "lagging",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "quarterly",
+    "review": "quarterly",
+    "measures": "The share of team members who stay.",
+    "why": "Turnover is expensive and drains knowledge.",
+    "formula": "Team members at the end of the period who were there at the start ÷ starting count × 100.",
+    "source": "Your team records.",
+    "informs": "Culture, compensation reviews and management practices.",
+    "tech": [
+     "hr"
+    ]
+   },
+   {
+    "id": "one_on_ones",
+    "name": "One-to-ones held as scheduled",
+    "function": "people",
+    "kind": "leading",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "How consistently scheduled one-to-ones happen.",
+    "why": "Regular one-to-ones catch problems early.",
+    "formula": "One-to-ones held ÷ scheduled × 100.",
+    "source": "Your calendar.",
+    "informs": "Management rhythm and coaching.",
+    "tech": [
+     "comms"
+    ]
+   },
+   {
+    "id": "tasks_delegated",
+    "name": "Tasks delegated from the owner",
+    "function": "leadership",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "monthly",
+    "measures": "Recurring tasks you have handed to someone else.",
+    "why": "Each one gives you back time for leadership work.",
+    "formula": "Count of recurring tasks moved off your plate in the period.",
+    "source": "Your Role Blueprints and task list.",
+    "informs": "Delegation and hiring priorities.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "priorities_on_track",
+    "name": "Quarterly priorities on track",
+    "function": "leadership",
+    "kind": "leading",
+    "unit": "percent",
+    "direction": "higher",
+    "frequency": "monthly",
+    "review": "quarterly",
+    "measures": "The share of this quarter’s priorities that are on schedule.",
+    "why": "Keeps strategy moving, not just daily work.",
+    "formula": "Priorities on track ÷ total priorities × 100.",
+    "source": "Your roadmap (Day 14).",
+    "informs": "Focus, resourcing and what to stop doing.",
+    "tech": [
+     "ops"
+    ]
+   },
+   {
+    "id": "decisions_escalated",
+    "name": "Decisions escalated to the owner",
+    "function": "leadership",
+    "kind": "leading",
+    "unit": "count",
+    "direction": "lower",
+    "frequency": "weekly",
+    "review": "monthly",
+    "measures": "Decisions brought to you that your Decision Rights say others can make.",
+    "why": "Shows whether your team is using the authority you gave them.",
+    "formula": "Count of escalated decisions that were within someone else’s rights.",
+    "source": "A simple tally in your weekly review.",
+    "informs": "Decision rights, coaching and SOP updates.",
+    "tech": [
+     "comms"
+    ]
+   }
+  ],
+  "texts": {
+   "goals": {
+    "intro": "Start with what you want the business to achieve, then choose how you’ll know you’re getting there. Pick three goals; each needs at least one KPI.",
+    "model_q": "How do you mainly earn revenue? (optional)",
+    "model_help": "One tap helps us suggest KPIs that fit. You can skip it.",
+    "teach_title": "Leading and lagging KPIs",
+    "teach": [
+     "A lagging KPI tells you what already happened. Monthly recurring revenue is lagging: by the time it drops, the clients have already left.",
+     "A leading KPI moves first, so you can act on it. The number of renewal conversations you hold this month is leading: hold fewer, and recurring revenue tends to follow.",
+     "A good goal has at least one of each."
+    ],
+    "action": "Select or establish three primary business goals and identify at least one KPI for each."
+   },
+   "business": {
+    "intro": "Choose the measures that show how each part of your business is performing. Aim for five to ten across your functions: enough to see the whole business, few enough to review.",
+    "action": "Choose the KPIs that will tell you how each part of your business is performing."
+   },
+   "team": {
+    "intro": "Connect your KPIs to the people and roles responsible for them. Every priority KPI needs an owner. If you’re running this solo, that’s you for now, and that’s fine.",
+    "action": "Give every priority KPI an owner."
+   },
+   "scorecards": {
+    "intro": "Your scorecards are views of the same KPIs: one for you as CEO, one per function and one per role. Confirm each priority KPI so its target and method are clear, then enter results as you have them.",
+    "action": "Confirm the target and measurement method for each priority KPI."
+   },
+   "decisions": {
+    "intro": "Numbers only help when they lead to decisions. The Operator’s Decision Loop turns a gap into an action with an owner and a date to check back.",
+    "steps": [
+     {
+      "id": "measure",
+      "label": "Measure",
+      "help": "What does the KPI say now?"
+     },
+     {
+      "id": "compare",
+      "label": "Compare",
+      "help": "How does that compare with the target?"
+     },
+     {
+      "id": "investigate",
+      "label": "Investigate",
+      "help": "What factors explain the gap?"
+     },
+     {
+      "id": "decide",
+      "label": "Decide",
+      "help": "What will you do about it?"
+     },
+     {
+      "id": "assign",
+      "label": "Assign",
+      "help": "Who owns it, and by when?"
+     },
+     {
+      "id": "review",
+      "label": "Review",
+      "help": "When will you check whether it worked?"
+     }
+    ],
+    "closing": "Your numbers should inform your decisions, not define your worth.",
+    "action": "Set your review rhythm and run one decision loop."
+   }
+  },
+  "cadences": [
+   {
+    "id": "weekly",
+    "label": "Weekly operations review",
+    "help": "Leading KPIs and anything off track."
+   },
+   {
+    "id": "monthly",
+    "label": "Monthly performance review",
+    "help": "Your Executive Scorecard and function scorecards."
+   },
+   {
+    "id": "quarterly",
+    "label": "Quarterly review",
+    "help": "Goals, targets and the roadmap."
+   }
+  ],
+  "practice": {
+   "title": "Practice loop: client response time",
+   "note": "A practice example. Nothing here is saved to your scorecards.",
+   "kpi": "Average first response time",
+   "target": "24 hours or less",
+   "current": "41 hours",
+   "answers": {
+    "measure": "Last month clients waited 41 hours on average for a first reply.",
+    "compare": "That’s 17 hours slower than the 24-hour target: off track.",
+    "investigate": "New clients doubled, and no one owns the shared inbox while Sam is with clients.",
+    "decide": "Make the shared inbox a named responsibility and add two reply templates.",
+    "assign": "Sam owns the inbox, with the templates done by Friday.",
+    "review": "Check response time again at the next monthly review."
+   }
+  }
+ }
 }

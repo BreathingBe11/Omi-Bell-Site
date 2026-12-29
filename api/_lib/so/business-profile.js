@@ -153,6 +153,11 @@ async function businessProfile(sql, userId, cohortId) {
     14: { title: 'Business Systems Plan', status: opbRow ? opbRow.tool.engine.moduleStatus(opbRow.def, opbRow.r.answers, 'systems') : 'not_started',
       completed_at: opbRow ? E14(opbRow).completed_at : null },
   };
+  // Days 15–19: the Business Scorecard Builder modules of the same workspace.
+  [[15, 'goals', 'Goals & KPIs'], [16, 'business', 'Business Performance'], [17, 'team', 'Team Performance'], [18, 'scorecards', 'Business Scorecards'], [19, 'decisions', 'Operator’s Decision Loop']].forEach(([d, m, title]) => {
+    days[d] = { title, status: opbRow ? opbRow.tool.engine.moduleStatus(opbRow.def, opbRow.r.answers, m) : 'not_started',
+      completed_at: opbRow ? (opbRow.tool.engine.normalize(opbRow.def, opbRow.r.answers).scorecards.modules[m].completed_at || null) : null };
+  });
   const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at, tosRow && tosRow.r.updated_at, hobRow && hobRow.r.updated_at, opbRow && opbRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   const profile = {
     profile_version: PROFILE_VERSION,
@@ -186,6 +191,8 @@ async function businessProfile(sql, userId, cohortId) {
       hiring_onboarding: null,
       // Day 14: the Implementation Roadmap and seven-day commitment.
       systems_plan: null,
+      // Days 15–19: goals, KPIs (targets, target history, latest result, status), review rhythm and the Leadership Decision Log.
+      scorecards: null,
     },
     private: {
       operations_audit: audit,
@@ -239,6 +246,7 @@ async function businessProfile(sql, userId, cohortId) {
   if (opbRow) {
     const x = opbRow.tool.engine.profileSection(opbRow.def, opbRow.r.answers, { profile });
     profile.shareable.systems_plan = x.shareable;
+    profile.shareable.scorecards = x.scorecards || null;
     profile.private.systems_plan_analysis = x.private;
   }
   return profile;

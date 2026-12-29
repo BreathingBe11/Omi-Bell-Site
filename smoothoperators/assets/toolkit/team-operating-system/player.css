@@ -299,3 +299,4 @@
   .tos-stepper, .tos-actions, .tos-doc-actions, .tos-commit, .tos-versions, .tos-next, .tos-save { display: none !important; }
   .tos-doc { border: 0; padding: 0; }
 }
+.tos-perf h4 { margin: .2rem 0; font-size: .95rem; } .tos-perf p, .tos-perf ul { margin: .2rem 0; }

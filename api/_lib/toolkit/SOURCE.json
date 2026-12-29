@@ -43,7 +43,7 @@
     },
     "team-operating-system": {
       "current_version": 1,
-      "toolkit_commit": "aa71669"
+      "toolkit_commit": "1551276"
     },
     "hiring-onboarding": {
       "current_version": 1,
@@ -51,7 +51,7 @@
     },
     "operating-playbook": {
       "current_version": 1,
-      "toolkit_commit": "28f535a"
+      "toolkit_commit": "1551276"
     }
   }
 }

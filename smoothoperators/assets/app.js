@@ -1227,7 +1227,7 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
     // After the results: send them back to finish the rest of the day.
     const next = {
       heading: 'What’s next',
-      body: `You’ve finished ${r.module === 'decisions' ? 'your Decision Rights & RACI' : `the ${r.definition.title}`}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
+      body: `You’ve finished ${r.module === 'decisions' && r.definition.id === 'role-architect' ? 'your Decision Rights & RACI' : `the ${r.definition.title}`}. Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your results stay here, and you can come back to them anytime from this day or from Library → My Tools.`,
       actions: [{ label: `Back to Day ${r.day_number}`, href: `${B}/app/day/${r.day_number}` }],
     };
     // Tools that finish the day (the Business Function Map) offer "Complete Day N" once saved.
@@ -1246,7 +1246,8 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
       next.actions = [{ label: 'Return to today’s curriculum', href: `${B}/app/day/${r.day_number}` }];
     }
     if (r.definition.id === 'operating-playbook') {
-      next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your ${r.title || 'Business Systems Plan'} stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
+      const sc = ['goals', 'business', 'team', 'scorecards', 'decisions'].includes(r.module);
+      next.body = `Head back to Day ${r.day_number} to finish today: your Leadership Journal Prompt and the rest of today’s Small Doable Actions. Your ${sc ? 'Business Scorecard Builder' : r.title || 'Business Systems Plan'} stays in your Toolkit (Library → My Tools) throughout your 12-month access period.`;
       next.actions = [{ label: 'Return to today’s curriculum', href: `${B}/app/day/${r.day_number}` }];
     }
     if (r.definition.id === 'team-operating-system') {

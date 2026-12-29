@@ -306,6 +306,14 @@ ${r.why ? `<p class="tos-small tos-muted"><strong>Why:</strong> ${esc(r.why)}</p
 <div class="tos-rec-acts">${r.state === 'open' || editing ? `${editing ? `<button type="button" class="tos-btn tos-btn-sm tos-btn-primary" data-act="rec-save" data-scope="${scope}" data-key="${esc(key)}" data-k="rec-save-${esc(key)}">Save and accept</button>` : `<button type="button" class="tos-btn tos-btn-sm tos-btn-primary" data-act="rec-accept" data-scope="${scope}" data-key="${esc(key)}" data-k="rec-acc-${esc(key)}">Accept</button><button type="button" class="tos-btn tos-btn-sm tos-btn-secondary" data-act="rec-edit" data-scope="${scope}" data-key="${esc(key)}" data-k="rec-ed-${esc(key)}">Edit</button>`}<button type="button" class="tos-btn tos-btn-sm tos-btn-secondary" data-act="rec-dismiss" data-scope="${scope}" data-key="${esc(key)}" data-k="rec-dis-${esc(key)}">Dismiss</button>`
     : `${pill(r.state === 'accepted' ? 'Accepted' : 'Dismissed', r.state === 'accepted' ? '' : 'tos-pill-soft')} <button type="button" class="tos-link" data-act="rec-undo" data-scope="${scope}" data-key="${esc(key)}" data-k="rec-undo-${esc(key)}">Undo</button>`}</div></li>`;
     }
+    // Read-only: the performance reviews set in the Business Scorecard Builder (Days 15–19). Nothing here is saved to Day 12.
+    function perfReviews() {
+      const sc = related && related.profile && related.profile.shareable && related.profile.shareable.scorecards;
+      const rows = sc && Array.isArray(sc.rhythm) ? sc.rhythm.filter(r => r.mode === 'review' || (r.mode === 'link' && r.meeting)) : [];
+      if (!rows.length) return '';
+      const L = { weekly: 'Weekly operations review', monthly: 'Monthly performance review', quarterly: 'Quarterly review' };
+      return `<section class="tos-src tos-perf" aria-labelledby="${uid}-perf-h"><h4 id="${uid}-perf-h">Performance review</h4><p class="tos-small">From your Business Scorecard Builder (Day 19). Shown here so your rhythm is complete; change it there.</p><ul>${rows.map(r => `<li>${esc(L[r.id] || r.id)}: ${r.mode === 'link' ? `reviewed in “${esc(r.meeting)}”` : `its own review${r.day ? ` · ${esc(r.day)}` : ''}`}</li>`).join('')}</ul></section>`;
+    }
     function renderRhythm() {
       const a = st.a;
       const acts = a.rhythm.activities;
@@ -320,6 +328,7 @@ ${G.length ? `<p class="tos-src">Your Day 8 Operational Systems Audit shows ${es
 ${libraryPanel()}
 <p class="tos-help tos-board-help">Drag a card to another column, or use its “Move to” menu. Select a card to configure it.</p>
 <div class="tos-board" data-board>${def.columns.map(c => { const xs = acts.filter(v => v.column === c.id); return `<section class="tos-col" data-col="${esc(c.id)}" aria-label="${esc(c.label)}"><h4>${esc(c.label)} <span class="tos-count">${xs.length}</span></h4><ul class="tos-col-list">${xs.map((v, i) => actCard(v, i, xs.length)).join('')}</ul><button type="button" class="tos-link tos-col-add" data-act="col-add" data-to="${esc(c.id)}" data-k="col-add-${esc(c.id)}">${icon('plus')} Add to ${esc(c.label.toLowerCase())}</button></section>`; }).join('')}</div>
+${perfReviews()}
 ${x ? configPanel(x) : ''}
 <section class="tos-check" aria-labelledby="${uid}-chk-h"><h3 id="${uid}-chk-h">Meeting Efficiency Check</h3><p class="tos-help">Looks for overlapping meetings, updates that could be written, activities without a clear purpose or owner, and whether the rhythm fits the size of your team.</p>
 <div class="tos-row">${busyBtn('check', chk ? 'Run the check again' : 'Run the Meeting Efficiency Check', 'Checking…', '', acts.length ? '' : 'disabled')}</div>

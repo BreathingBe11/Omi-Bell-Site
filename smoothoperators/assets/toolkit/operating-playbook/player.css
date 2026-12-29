@@ -114,3 +114,66 @@
 .opb-sc > .opb-btn, .opb-sc > .opb-ok { justify-self: start; }
 .opb-radios { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .opb-closing .opb-h3 { margin-top: .4rem; }
+
+/* ------------------------------------------------------------ Business Scorecard Builder (Days 15–19) */
+.opb-mods ol { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.opb-steps button:disabled { opacity: .55; cursor: default; }
+.opb-sc { border: 1px solid var(--opb-line); border-radius: var(--opb-radius); padding: .8rem 1rem; margin: .8rem 0; background: var(--opb-card); }
+.opb-sc legend { font-weight: 700; color: var(--opb-ink); padding: 0 .3rem; }
+.opb-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+.opb-chip { font: inherit; font-size: .88rem; min-height: 40px; padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--opb-line); background: var(--opb-card); color: var(--opb-ink); cursor: pointer; }
+.opb-chip[aria-pressed="true"] { background: var(--opb-ink); color: #fff; border-color: var(--opb-ink); }
+.opb-chip:focus-visible { outline: 3px solid var(--opb-focus); outline-offset: 2px; }
+.opb-teach { border-left: 4px solid var(--opb-accent); background: var(--opb-accent-soft); padding: .6rem 1rem; border-radius: 0 var(--opb-radius) var(--opb-radius) 0; margin: .8rem 0; }
+.opb-teach summary { font-weight: 700; color: var(--opb-ink); cursor: pointer; min-height: 32px; }
+.opb-teach p { margin: .4rem 0; }
+.opb-goals { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; }
+.opb-goal { border: 1px solid var(--opb-line); border-radius: var(--opb-radius); padding: .9rem 1rem; background: var(--opb-card); display: grid; gap: .4rem; }
+.opb-suggs { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .5rem; }
+.opb-why summary { font-size: .85rem; color: var(--opb-accent-deep); cursor: pointer; min-height: 32px; }
+.opb-kv { margin: .3rem 0 0; display: grid; gap: .3rem; font-size: .88rem; }
+.opb-kv div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: .6rem; }
+.opb-kv dt { font-weight: 600; color: var(--opb-ink); } .opb-kv dd { margin: 0; }
+.opb-tag { font-size: .72rem; font-weight: 600; border: 1px solid var(--opb-line); border-radius: 999px; padding: .05rem .45rem; color: var(--opb-muted); vertical-align: middle; }
+.opb-kpi > details > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; min-height: 44px; }
+.opb-check { display: inline-flex; gap: .4rem; align-items: center; min-height: 40px; cursor: pointer; }
+.opb-check input { width: 1.15rem; height: 1.15rem; }
+.opb-sub { border: 1px solid var(--opb-line); border-radius: var(--opb-radius); padding: .6rem .8rem; margin: .3rem 0; }
+.opb-sub legend { font-weight: 600; color: var(--opb-ink); padding: 0 .3rem; font-size: .9rem; }
+.opb-confirm { margin: .3rem 0; }
+.opb-count { margin: .2rem 0 .6rem; }
+.opb-fns { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.opb-note { background: var(--opb-gold-soft); border-radius: var(--opb-radius); padding: .6rem .9rem; }
+.opb-owners input[type="text"], .opb-owners select { min-width: 9rem; }
+.opb-st { display: inline-flex; align-items: center; gap: .25rem; font-size: .78rem; font-weight: 600; border-radius: 999px; padding: .1rem .55rem; border: 1px solid transparent; white-space: nowrap; }
+.opb-st-green { background: #e4f2ea; color: #1b5e3f; border-color: #a9d3bb; }
+.opb-st-yellow { background: #fdf3d8; color: #6b4a00; border-color: #e7cf86; }
+.opb-st-red { background: #fbe6e4; color: #8c1f1f; border-color: #e5b0ab; }
+.opb-st-gray { background: #eef0f2; color: #47525c; border-color: #cfd5da; }
+.opb-tiles { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
+.opb-tile { border: 1px solid var(--opb-line); border-top-width: 6px; border-radius: var(--opb-radius); padding: .7rem .85rem; background: var(--opb-card); }
+.opb-tile p { margin: .1rem 0; }
+.opb-tile-green { border-top-color: #2e8a5c; } .opb-tile-yellow { border-top-color: #c99a1c; } .opb-tile-red { border-top-color: #b8433d; } .opb-tile-gray { border-top-color: #9aa5ae; }
+.opb-tile-s { font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--opb-ink); }
+.opb-tile-n { font-weight: 600; color: var(--opb-ink); }
+.opb-tile-v { font-family: var(--opb-serif); font-size: 1.6rem; color: var(--opb-ink); }
+.opb-view { margin: .4rem 0 1rem; }
+.opb-tablewrap { overflow-x: auto; max-width: 100%; }
+.opb-loop { list-style: none; counter-reset: loop; padding: 0; margin: .6rem 0; display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.opb-loop li { counter-increment: loop; border: 1px solid var(--opb-line); border-radius: var(--opb-radius); padding: .5rem .7rem; background: var(--opb-card); display: grid; }
+.opb-loop li::before { content: counter(loop); font-size: .75rem; color: var(--opb-muted); }
+.opb-loop li[aria-current="step"] { border-color: var(--opb-ink); background: var(--opb-accent-soft); }
+.opb-practice { border-left: 4px solid var(--opb-accent); padding: .3rem .9rem; margin: .5rem 0; }
+.opb-practice:focus { outline: none; }
+.opb-quote { font-family: var(--opb-serif); font-size: 1.15rem; color: var(--opb-ink); margin: .6rem 0; }
+.opb-done { border: 1px solid #a9d3bb; background: var(--opb-ok-bg); border-radius: var(--opb-radius); padding: .8rem 1rem; display: grid; gap: .5rem; margin-top: .6rem; }
+.opb-done:focus { outline: none; }
+@media (max-width: 760px) {
+  .opb-mods ol { grid-template-columns: 1fr; }
+  .opb-kv div { grid-template-columns: 1fr; gap: 0; }
+}
+.opb-chev { display: inline-block; transition: transform .15s; color: var(--opb-accent-deep); }
+.opb-kpi > details[open] > summary .opb-chev { transform: rotate(90deg); }
+.opb-kpi { border-bottom: 1px solid var(--opb-line); }
+.opb-goal > .opb-link, .opb-kpi .opb-link.opb-danger, .opb-sec > .opb-link { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .opb-chev { transition: none; } }
