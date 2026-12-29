@@ -107,10 +107,21 @@ async function hiringRow(sql, userId, cohortId) {
   return def ? { r, def, tool } : null;
 }
 
+// Day 14 (and later Week Three days): the member's Business Operating Playbook workspace, one per member and cohort.
+// Shares the Implementation Roadmap and seven-day commitment (shareable.systems_plan); the stress test stays private.
+const E14 = row => row.tool.engine.normalize(row.def, row.r.answers).systems;
+async function playbookRow(sql, userId, cohortId) {
+  const tool = toolkit.get('operating-playbook');
+  const r = tool && await latest(sql, userId, cohortId, 'operating-playbook');
+  if (!r) return null;
+  const def = toolkit.definition('operating-playbook', r.tool_version);
+  return def ? { r, def, tool } : null;
+}
+
 async function businessProfile(sql, userId, cohortId) {
   const intake = (await sql`select business_name, website_url from so_intakes where user_id = ${userId} and cohort_id = ${cohortId}
                             order by created_at desc limit 1`.catch(() => []))[0] || null;
-  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow, tosRow, hobRow] = await Promise.all([
+  const [audit, structure, leadership, roles, standards, systems, techRow, procRow, sopsRow, tosRow, hobRow, opbRow] = await Promise.all([
     operationsAudit(sql, userId, cohortId),
     BP.businessStructure(sql, userId, cohortId),
     BP.leadershipStandards(sql, userId, cohortId),
@@ -122,6 +133,7 @@ async function businessProfile(sql, userId, cohortId) {
     sopRow(sql, userId, cohortId),
     teamRow(sql, userId, cohortId),
     hiringRow(sql, userId, cohortId),
+    playbookRow(sql, userId, cohortId),
   ]);
   const ra = roles || null;
   const dr = ra && ra.decision_rights ? ra.decision_rights : null;
@@ -138,8 +150,10 @@ async function businessProfile(sql, userId, cohortId) {
     11: { title: 'SOP Builder', status: sopsRow ? sopsRow.r.status : 'not_started', completed_at: sopsRow ? sopsRow.r.submitted_at || null : null },
     12: { title: 'Team Operating System', status: tosRow ? tosRow.r.status : 'not_started', completed_at: tosRow ? tosRow.r.submitted_at || null : null },
     13: { title: 'Hiring & Onboarding', status: hobRow ? hobRow.r.status : 'not_started', completed_at: hobRow ? hobRow.r.submitted_at || null : null },
+    14: { title: 'Business Systems Plan', status: opbRow ? opbRow.tool.engine.moduleStatus(opbRow.def, opbRow.r.answers, 'systems') : 'not_started',
+      completed_at: opbRow ? E14(opbRow).completed_at : null },
   };
-  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at, tosRow && tosRow.r.updated_at, hobRow && hobRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
+  const stamps = [audit.updated_at, structure && structure.updated_at, leadership && leadership.updated_at, ra && ra.updated_at, standards && standards.updated_at, systems && systems.updated_at, techRow && techRow.r.updated_at, procRow && procRow.r.updated_at, sopsRow && sopsRow.r.updated_at, tosRow && tosRow.r.updated_at, hobRow && hobRow.r.updated_at, opbRow && opbRow.r.updated_at].filter(Boolean).map(d => new Date(d).getTime());
   const profile = {
     profile_version: PROFILE_VERSION,
     business: { name: intake ? intake.business_name : null, website: intake ? intake.website_url || null : null,
@@ -170,6 +184,8 @@ async function businessProfile(sql, userId, cohortId) {
       team_operating_system: null,
       // Day 13: published hiring & onboarding plans (role, capacity need, playbook, scorecard basis), planned roles, templates.
       hiring_onboarding: null,
+      // Day 14: the Implementation Roadmap and seven-day commitment.
+      systems_plan: null,
     },
     private: {
       operations_audit: audit,
@@ -191,6 +207,8 @@ async function businessProfile(sql, userId, cohortId) {
       team_operating_system_analysis: null,
       // Day 13: readiness gaps and per-plan progress.
       hiring_onboarding_analysis: null,
+      // Day 14: the optional stress test (a reflection, not a score).
+      systems_plan_analysis: null,
     },
   };
   if (techRow) {
@@ -217,6 +235,11 @@ async function businessProfile(sql, userId, cohortId) {
     const x = hobRow.tool.engine.profileSection(hobRow.def, hobRow.r.answers, { profile });
     profile.shareable.hiring_onboarding = x.shareable;
     profile.private.hiring_onboarding_analysis = x.private;
+  }
+  if (opbRow) {
+    const x = opbRow.tool.engine.profileSection(opbRow.def, opbRow.r.answers, { profile });
+    profile.shareable.systems_plan = x.shareable;
+    profile.private.systems_plan_analysis = x.private;
   }
   return profile;
 }

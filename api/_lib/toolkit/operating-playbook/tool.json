@@ -1,0 +1,44 @@
+{
+  "id": "operating-playbook",
+  "title": "Business Operating Playbook",
+  "schema_version": 1,
+  "current_version": 1,
+  "versions": {
+    "1": "definition.v1.json"
+  },
+  "contexts": [
+    "reset",
+    "standalone"
+  ],
+  "scope": "cohort",
+  "module": "playbook",
+  "aliases": {
+    "business-systems-plan": {
+      "title": "Business Systems Plan",
+      "module": "systems",
+      "summary": "Everything you built in Week Two in one view, an implementation roadmap and your seven-day commitment."
+    }
+  },
+  "editable_after_submit": true,
+  "completes_day": false,
+  "day_completion": "button",
+  "max_answers_chars": 400000,
+  "toolkit_entry": true,
+  "tool_links": true,
+  "uses": [
+    "business-profile"
+  ],
+  "components": [
+    "components/tiles.js",
+    "components/sortboard.js",
+    "components/story.js",
+    "components/document.js",
+    "components/components.css"
+  ],
+  "files": {
+    "engine": "engine.js",
+    "player": "player.js",
+    "styles": "player.css",
+    "standalone_page": "standalone.html"
+  }
+}
