@@ -16,12 +16,12 @@
   'use strict';
   const TOOL_ID = 'operating-playbook';
   const SCHEMA_VERSION = 1;
-  const MODULES = ['systems', 'playbook'];
+  const MODULES = ['systems', 'goals', 'business', 'team', 'scorecards', 'decisions', 'playbook'];
   const COLUMNS = ['next_7', 'next_30', 'next_90', 'later'];
   const PRIORITIES = ['high', 'medium', 'low'];
   const STATUSES = ['not_started', 'in_progress', 'blocked', 'done'];
   const STRESS = ['prepared', 'difficulty', 'disrupt', 'na'];
-  const ORIGINS = ['systems', 'stress', 'decisions', 'playbook'];
+  const ORIGINS = ['systems', 'stress', 'scorecards', 'decisions', 'playbook'];
   const XID = /^[a-z]{1,3}_[a-z0-9]{3,16}$/;
   const SKEY = /^[A-Za-z0-9_:.\-]{1,160}$/;
   const ISO = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
@@ -72,6 +72,7 @@
         stress, completed_at: ISO.test(s.completed_at || '') ? s.completed_at : null,
       },
       roadmap: { actions, dismissed: uniq(arr(r.dismissed).filter(k => typeof k === 'string' && SKEY.test(k))).slice(0, 300) },
+      scorecards: normScorecards(def, a.scorecards, actions),
     };
   }
 
@@ -358,19 +359,22 @@
   function validateSubmit(def, answers, module) {
     const a = normalize(def, answers);
     if (module === 'playbook') return { complete: false, missing: [{ id: 'playbook', label: def.modules.playbook.opens }] };
+    if (SC_MODULES.includes(module)) return validateScorecards(def, a, module);
     return validateSystems(def, a);
   }
-  function hasAnyAnswer(answers) { const a = obj(answers); return !!(arr(obj(a.roadmap).actions).length || obj(a.systems).story_seen_at || Object.keys(obj(obj(a.systems).stress)).length); }
+  function hasAnyAnswer(answers) { const a = obj(answers); return !!(arr(obj(a.roadmap).actions).length || arr(obj(a.scorecards).goals).length || arr(obj(a.scorecards).kpis).length || obj(a.systems).story_seen_at || Object.keys(obj(obj(a.systems).stress)).length); }
   function deriveStatus(answers, submittedAt) { return submittedAt ? 'completed' : hasAnyAnswer(answers) ? 'in_progress' : 'not_started'; }
   function moduleStatus(def, answers, module) {
     const a = normalize(def, answers);
     if (module === 'playbook') return 'not_started';
+    if (SC_MODULES.includes(module)) return scStatus(def, a, module);
     if (a.systems.completed_at && validateSystems(def, a).complete) return 'completed';
     return a.systems.completed_at || a.systems.story_seen_at || a.roadmap.actions.length || Object.keys(a.systems.stress).length ? 'in_progress' : 'not_started';
   }
   function moduleProgress(def, answers, module) {
     const a = normalize(def, answers);
     if (module === 'playbook') return { answered: 0, total: 1, label: 'Opens on Day 21' };
+    if (SC_MODULES.includes(module)) return scProgress(def, a, module);
     const n = a.roadmap.actions.length;
     const c = a.roadmap.actions.find(x => x.id === a.systems.commitment_id);
     const label = moduleStatus(def, a, 'systems') === 'completed' ? `${plural(n, 'roadmap action')} · commitment set` : n ? `${plural(n, 'roadmap action')}${c ? ' · commitment chosen' : ''}` : a.systems.story_seen_at ? 'Plan reviewed' : 'Not started';
@@ -379,7 +383,8 @@
   function progress(def, answers) { return moduleProgress(def, answers, 'systems'); }
   function markComplete(def, answers, module, nowIso) {
     const a = normalize(def, answers);
-    if (module !== 'playbook') a.systems.completed_at = a.systems.completed_at || nowIso;
+    if (SC_MODULES.includes(module)) { a.scorecards.modules[module].completed_at = a.scorecards.modules[module].completed_at || nowIso; if (module === 'scorecards') a.scorecards.confirmed_at = a.scorecards.confirmed_at || nowIso; }
+    else if (module !== 'playbook') a.systems.completed_at = a.systems.completed_at || nowIso;
     return a;
   }
   function computeResults(def, answers) {
@@ -388,6 +393,418 @@
     return { schema_version: SCHEMA_VERSION, actions: a.roadmap.actions.length, commitment: c ? c.title : null, label: moduleProgress(def, a, 'systems').label };
   }
   function resultLabel(results) { return results && results.commitment ? 'Commitment set' : null; }
+
+
+  // ============================================================ Business Scorecard Builder (Days 15–19)
+  // One set of goals and KPIs, viewed five ways: Goals & KPIs (15), Business Performance (16), Team Performance (17),
+  // Scorecards & CEO Dashboard (18) and the Operator's Decision Loop (19). Every scorecard is a view of the same KPIs.
+  // Targets keep their history: a new target is appended, and each recorded actual keeps the target that applied then.
+  // A missing actual is "Not yet measured", never zero; a missing baseline becomes a roadmap action, never a guess.
+  const SC_MODULES = ['goals', 'business', 'team', 'scorecards', 'decisions'];
+  const KINDS = ['leading', 'lagging'];
+  const UNITS = ['currency', 'percent', 'count', 'hours', 'days', 'months', 'score'];
+  const DIRS = ['higher', 'lower', 'range'];
+  const FREQS = ['weekly', 'monthly', 'quarterly'];
+  const TIMEFRAMES = ['90d', '6m', '12m'];
+  const MODELS = ['services', 'retainer', 'products', 'digital', 'mixed'];
+  const CADENCES = ['weekly', 'monthly', 'quarterly'];
+  const DEC_STATUS = ['open', 'in_progress', 'closed'];
+  const val = x => { const n = typeof x === 'string' && x.trim() !== '' ? Number(x.replace(/[,$%\s]/g, '')) : x; return typeof n === 'number' && isFinite(n) && Math.abs(n) <= 1e12 ? Math.round(n * 10000) / 10000 : null; };
+  const pick = (x, list) => (list.includes(x) ? x : '');
+  const isoOr = x => (ISO.test(x || '') ? x : null);
+  const dateOr = x => (DATE.test(x || '') ? x : null);
+  const kLib = (def, id) => def.scorecards.kpi_lib.find(k => k.id === id) || null;
+  const gLib = (def, id) => def.scorecards.goals_lib.find(g => g.id === id) || null;
+  const fnName = (def, related, id) => { const f = scFunctions(def, related).find(x => x.id === id) || def.scorecards.functions.find(x => x.id === id); return f ? f.name : null; };
+
+  function normTarget(t) { const o = obj(t); const value = val(o.value), min = val(o.min), max = val(o.max); return value == null && min == null && max == null ? null : { value, min, max, date: dateOr(o.date), set_at: isoOr(o.set_at) }; }
+  function normKpi(def, x) {
+    const k = obj(x); const s = obj(k.source); const th = obj(k.thresholds); const bl = obj(k.baseline);
+    return {
+      id: okId(k.id, 'k'), name: str(k.name, 160), description: txt(k.description, 600), lib: kLib(def, k.lib) ? k.lib : null,
+      goal_id: typeof k.goal_id === 'string' && XID.test(k.goal_id) ? k.goal_id : null, function_id: str(k.function_id, 60) || null,
+      role_id: typeof k.role_id === 'string' && /^[A-Za-z0-9_:-]{1,60}$/.test(k.role_id) ? k.role_id : null, kind: pick(k.kind, KINDS), owner: str(k.owner, 120),
+      priority: k.priority === true, na: k.na === true,
+      definition: txt(k.definition, 600), formula: str(k.formula, 300), unit: pick(k.unit, UNITS), data_source: str(k.data_source, 160),
+      frequency: pick(k.frequency, FREQS), review: pick(k.review, FREQS), direction: pick(k.direction, DIRS),
+      baseline: val(bl.value) == null ? null : { value: val(bl.value), date: dateOr(bl.date) },
+      targets: arr(k.targets).slice(-40).map(normTarget).filter(Boolean),
+      thresholds: { green: val(th.green), red: val(th.red) },
+      actuals: arr(k.actuals).slice(-200).map(v => { const o = obj(v); const value = val(o.value); return value == null || !DATE.test(o.period || '') ? null
+        : { id: okId(o.id, 'v'), period: o.period, value, note: str(o.note, 300), target: normTarget(o.target), entered_at: isoOr(o.entered_at) }; }).filter(Boolean),
+      response: txt(k.response, 600), notes: txt(k.notes, 1000), source: s.key && SKEY.test(s.key) ? { key: s.key, label: str(s.label, 120) || null } : null,
+      confirmed_at: isoOr(k.confirmed_at), created_at: isoOr(k.created_at), updated_at: isoOr(k.updated_at),
+    };
+  }
+  function normDecision(def, x, actionIds) {
+    const d = obj(x);
+    return { id: okId(d.id, 'dl'), kpi_id: typeof d.kpi_id === 'string' && XID.test(d.kpi_id) ? d.kpi_id : null, goal_id: typeof d.goal_id === 'string' && XID.test(d.goal_id) ? d.goal_id : null,
+      current: str(d.current, 120), expected: str(d.expected, 120), gap: str(d.gap, 200), factors: txt(d.factors, 1000), decision: txt(d.decision, 1000),
+      action_id: actionIds.has(d.action_id) ? d.action_id : null, owner: str(d.owner, 120), due_date: dateOr(d.due_date), expected_outcome: txt(d.expected_outcome, 600),
+      follow_up: dateOr(d.follow_up), actual_outcome: txt(d.actual_outcome, 1000), status: DEC_STATUS.includes(d.status) ? d.status : 'open', created_at: isoOr(d.created_at), updated_at: isoOr(d.updated_at) };
+  }
+  function normScorecards(def, s, actions) {
+    const o = obj(s);
+    const seenG = new Set();
+    const goals = arr(o.goals).slice(0, 12).map(g => { const x = obj(g); const src = obj(x.source);
+      return { id: okId(x.id, 'g'), title: str(x.title, 160), description: txt(x.description, 600), function_id: str(x.function_id, 60) || null, timeframe: pick(x.timeframe, TIMEFRAMES) || '90d',
+        lib: gLib(def, x.lib) ? x.lib : null, source: src.key && SKEY.test(src.key) ? { key: src.key, label: str(src.label, 120) || null } : null, created_at: isoOr(x.created_at) }; })
+      .filter(g => g.title && !seenG.has(g.id) && seenG.add(g.id));
+    const gids = new Set(goals.map(g => g.id));
+    const seenK = new Set();
+    const kpis = arr(o.kpis).slice(0, 80).map(k => normKpi(def, k)).filter(k => k.name && !seenK.has(k.id) && seenK.add(k.id)).map(k => (k.goal_id && !gids.has(k.goal_id) ? Object.assign(k, { goal_id: null }) : k));
+    const ids = new Set(actions.map(a => a.id));
+    const rhythm = {};
+    for (const c of CADENCES) { const r = obj(obj(o.rhythm)[c]); const mode = ['link', 'review', 'none'].includes(r.mode) ? r.mode : null;
+      if (mode) rhythm[c] = { mode, link_id: mode === 'link' ? str(r.link_id, 60) || null : null, day: str(r.day, 60), notes: txt(r.notes, 400) }; }
+    const mods = {};
+    for (const m of SC_MODULES) { const v = obj(obj(o.modules)[m]); mods[m] = { completed_at: isoOr(v.completed_at), visited_at: isoOr(v.visited_at) }; }
+    return { model: pick(o.model, MODELS) || null, goals, kpis, dismissed: uniq(arr(o.dismissed).filter(k => typeof k === 'string' && SKEY.test(k))).slice(0, 400),
+      na_roles: uniq(arr(o.na_roles).filter(k => typeof k === 'string' && /^[A-Za-z0-9_:-]{1,60}$/.test(k))).slice(0, 60),
+      interim: Object.fromEntries(Object.entries(obj(o.interim)).filter(([k, v]) => /^[A-Za-z0-9_:-]{1,60}$/.test(k) && typeof v === 'string').slice(0, 60).map(([k, v]) => [k, str(v, 120)])),
+      rhythm, decisions: arr(o.decisions).slice(0, 200).map(d => normDecision(def, d, ids)), practice_done_at: isoOr(o.practice_done_at), confirmed_at: isoOr(o.confirmed_at), modules: mods };
+  }
+
+  // ------------------------------------------------------------ what the profile offers
+  function scFunctions(def, related) {
+    const bs = obj(SH(related).business_structure);
+    const fns = arr(bs.functions).filter(f => !(f.current && f.current.owner === 'not_applicable' && (!f.next || f.next.owner === 'not_applicable' || !f.next.owner)));
+    return fns.length ? fns.map(f => ({ id: f.id, name: f.name, owner: f.current && (f.current.person || f.current.owner_label) || null })) : def.scorecards.functions.map(f => ({ id: f.id, name: f.name, owner: null }));
+  }
+  function scRoles(related) {
+    const sh = SH(related);
+    const roles = arr(sh.roles).filter(r => !r.archived && r.title).map(r => ({ id: r.id, title: r.title, status: r.status === 'future' ? 'future' : 'current', person: r.owner_name || null,
+      functions: arr(r.functions).map(f => f.id), outcomes: arr(r.outcomes).map(o => ({ id: o.id, text: o.text })) }));
+    const tos = sh.team_operating_system;
+    return { roles, solo: !!(tos && tos.solo) || !roles.some(r => r.status === 'current' && r.person && !/^me$/i.test(r.person)) };
+  }
+  function dataSources(def, related, fn) {
+    const cats = obj(def.scorecards.tech_for)[fn] || [];
+    return arr(obj(SH(related).technology).technologies).filter(t => arr(t.categories).some(c => cats.includes(c.id))).map(t => t.name);
+  }
+  const kpiOwnerFor = (def, related, fn) => { const f = scFunctions(def, related).find(x => x.id === fn); return f && f.owner && !/^me$/i.test(f.owner) ? f.owner : 'Me'; };
+
+  // ------------------------------------------------------------ goals
+  function goalSuggestions(def, answers, related) {
+    const a = normalize(def, answers); const sc = a.scorecards;
+    const P0 = P(related); const sh = SH(related);
+    const objs = arr(obj(sh.business_structure).objectives).map(o => o.id);
+    const reasons = {};
+    const add = (id, why) => { (reasons[id] = reasons[id] || []).push(why); };
+    for (const g of def.scorecards.goals_lib) {
+      if (arr(g.objectives).some(o => objs.includes(o))) add(g.id, 'Matches the objective you set on Day 2.');
+      if (sc.model && arr(g.models).includes(sc.model)) add(g.id, 'Fits how you earn revenue.');
+    }
+    if (arr(obj(PR(related).operational_systems_analysis).owner_dependent).length) add('owner_time', 'Day 8 showed parts of the business depend on you.');
+    if (arr(obj(sh.hiring_onboarding).plans).length) add('team', 'You’re planning a hire (Day 13).');
+    if (arr(obj(sh.technology).manual_flows).length || arr(obj(sh.processes).processes).length) add('delivery', 'You mapped processes that could run faster (Days 9–10).');
+    if (obj(obj(P0.private).operations_audit).gaps && arr(P0.private.operations_audit.gaps).some(g => /scorecard|metrics/.test(g.ref))) add('grow_revenue', 'Day 1 showed you don’t track metrics yet.');
+    const taken = new Set(sc.goals.map(g => g.lib).filter(Boolean));
+    return def.scorecards.goals_lib.filter(g => !taken.has(g.id) && !sc.dismissed.includes(`goal:${g.id}`))
+      .map(g => ({ key: `goal:${g.id}`, lib: g.id, title: g.title, function_id: g.function, why: arr(reasons[g.id]), recommended: !!reasons[g.id] }))
+      .sort((x, y) => y.why.length - x.why.length);
+  }
+  function addGoal(def, answers, fields, nowIso) {
+    const a = normalize(def, answers);
+    if (a.scorecards.goals.length >= 12) return { answers: a, goal: null };
+    const lib = fields.lib ? gLib(def, fields.lib) : null;
+    const g = { id: newId('g'), title: str(fields.title || (lib && lib.title), 160), function_id: fields.function_id || (lib && lib.function) || null, timeframe: fields.timeframe || '90d', lib: lib ? lib.id : null,
+      source: lib ? { key: `goal:${lib.id}`, label: 'Suggested goal' } : null, created_at: nowIso || new Date().toISOString() };
+    if (!g.title) return { answers: a, goal: null };
+    a.scorecards.goals.push(g);
+    return { answers: normalize(def, a), goal: g };
+  }
+  function updateGoal(def, answers, id, patch) {
+    const a = normalize(def, answers); const g = a.scorecards.goals.find(x => x.id === id);
+    if (g) for (const k of ['title', 'description', 'function_id', 'timeframe']) if (k in patch) g[k] = patch[k];
+    return normalize(def, a);
+  }
+  function removeGoal(def, answers, id) {
+    const a = normalize(def, answers);
+    a.scorecards.goals = a.scorecards.goals.filter(g => g.id !== id);
+    a.scorecards.kpis.forEach(k => { if (k.goal_id === id) k.goal_id = null; });
+    return normalize(def, a);
+  }
+  function dismissKey(def, answers, key) { const a = normalize(def, answers); if (SKEY.test(key) && !a.scorecards.dismissed.includes(key)) a.scorecards.dismissed.push(key); return a; }
+
+  // ------------------------------------------------------------ KPIs
+  // Library KPIs not yet in the scorecard (each library KPI is added once, whichever day suggests it).
+  function kpiSuggestions(def, answers, related, ctx) {
+    const a = normalize(def, answers); const sc = a.scorecards; const c = obj(ctx);
+    const have = new Set(sc.kpis.map(k => k.lib).filter(Boolean));
+    let list = def.scorecards.kpi_lib;
+    if (c.goal_id) { const g = sc.goals.find(x => x.id === c.goal_id); const gl = g && g.lib ? gLib(def, g.lib) : null;
+      const ids = gl ? gl.kpis : list.filter(k => k.function === (g && g.function_id)).map(k => k.id);
+      list = ids.map(id => kLib(def, id)).filter(Boolean); }
+    else if (c.function_id) list = list.filter(k => k.function === c.function_id);
+    else if (c.functions) list = list.filter(k => c.functions.includes(k.function));
+    const fitModel = k => !k.models || !sc.model || k.models.includes(sc.model);
+    const ctxKey = c.goal_id || c.function_id || c.role_id || 'all';
+    return list.filter(k => !have.has(k.id) && !sc.dismissed.includes(`kpi:${k.id}`) && !sc.dismissed.includes(`kpi:${k.id}:${ctxKey}`))
+      .sort((x, y) => Number(fitModel(y)) - Number(fitModel(x)))
+      .map(k => Object.assign({ key: `kpi:${k.id}`, sources: dataSources(def, related, k.function) }, k));
+  }
+  function addKpi(def, answers, related, fields, nowIso) {
+    const a = normalize(def, answers);
+    if (a.scorecards.kpis.length >= 80) return { answers: a, kpi: null };
+    const lib = fields.lib ? kLib(def, fields.lib) : null;
+    if (lib && a.scorecards.kpis.some(k => k.lib === lib.id)) return { answers: a, kpi: null };
+    const t = nowIso || new Date().toISOString();
+    const fn = fields.function_id || (lib && lib.function) || null;
+    const srcs = lib ? dataSources(def, related, lib.function) : [];
+    const k = normKpi(def, Object.assign(lib ? { name: lib.name, description: lib.measures, lib: lib.id, kind: lib.kind, unit: lib.unit, direction: lib.direction, frequency: lib.frequency,
+      review: lib.review, definition: lib.measures, formula: lib.formula, data_source: srcs[0] || '', source: { key: `kpi:${lib.id}`, label: 'KPI library' } } : {},
+    { owner: kpiOwnerFor(def, related, fn) }, fields, { id: newId('k'), function_id: fn, created_at: t, updated_at: t }));
+    if (k.goal_id && !('priority' in fields)) k.priority = true;
+    if (!k.name) return { answers: a, kpi: null };
+    a.scorecards.kpis.push(k);
+    return { answers: normalize(def, a), kpi: k };
+  }
+  const currentTarget = k => (k.targets.length ? k.targets[k.targets.length - 1] : null);
+  // Edits a KPI. A changed target is appended (history kept); everything else is replaced in place.
+  function updateKpi(def, answers, id, patch, nowIso) {
+    const a = normalize(def, answers); const k = a.scorecards.kpis.find(x => x.id === id);
+    if (!k) return a;
+    const t = nowIso || new Date().toISOString();
+    for (const f of ['name', 'description', 'goal_id', 'function_id', 'role_id', 'kind', 'owner', 'priority', 'na', 'definition', 'formula', 'unit', 'data_source', 'frequency', 'review', 'direction', 'baseline', 'thresholds', 'response', 'notes'])
+      if (f in patch) k[f] = f === 'thresholds' ? Object.assign({}, k.thresholds, patch.thresholds) : patch[f];
+    if (patch.target) {
+      const nt = normTarget(Object.assign({}, patch.target, { set_at: t })); const cur = currentTarget(k);
+      if (nt && (!cur || cur.value !== nt.value || cur.min !== nt.min || cur.max !== nt.max || cur.date !== nt.date)) {
+        if (cur && !k.confirmed_at && !k.actuals.length) k.targets[k.targets.length - 1] = nt; else k.targets.push(nt);
+      }
+    }
+    k.updated_at = t;
+    return normalize(def, a);
+  }
+  function removeKpi(def, answers, id) {
+    const a = normalize(def, answers); const k = a.scorecards.kpis.find(x => x.id === id);
+    a.scorecards.kpis = a.scorecards.kpis.filter(x => x.id !== id);
+    if (k && k.lib) a.scorecards.dismissed.push(`kpi:${k.lib}`);
+    return normalize(def, a);
+  }
+  function addActual(def, answers, id, entry, nowIso) {
+    const a = normalize(def, answers); const k = a.scorecards.kpis.find(x => x.id === id);
+    const value = val(entry.value);
+    if (!k || value == null || !DATE.test(entry.period || '')) return { answers: a, ok: false };
+    k.actuals.push({ id: newId('v'), period: entry.period, value, note: str(entry.note, 300), target: currentTarget(k), entered_at: nowIso || new Date().toISOString() });
+    k.actuals.sort((x, y) => x.period.localeCompare(y.period));
+    return { answers: normalize(def, a), ok: true };
+  }
+  function removeActual(def, answers, id, vid) { const a = normalize(def, answers); const k = a.scorecards.kpis.find(x => x.id === id); if (k) k.actuals = k.actuals.filter(v => v.id !== vid); return normalize(def, a); }
+
+  // Suggested thresholds from the target: clearly labeled, never applied without the member choosing them.
+  function suggestedThresholds(k) {
+    const t = currentTarget(k); if (!t || k.direction === 'range') return null;
+    if (t.value == null) return null;
+    const r = n => Math.round(n * 100) / 100;
+    return k.direction === 'lower' ? { green: t.value, red: r(t.value * 1.1) } : { green: t.value, red: r(t.value * 0.9) };
+  }
+  function statusOf(def, k, v) {
+    const t = currentTarget(k);
+    if (v == null) return 'gray';
+    if (k.direction === 'range') {
+      if (!t || t.min == null || t.max == null) return 'gray';
+      if (v >= t.min && v <= t.max) return 'green';
+      const band = Math.max(Math.abs(t.max - t.min) * 0.1, 1e-9);
+      return v >= t.min - band && v <= t.max + band ? 'yellow' : 'red';
+    }
+    const g = k.thresholds.green != null ? k.thresholds.green : t ? t.value : null;
+    if (g == null) return 'gray';
+    // Without an off-track threshold, more than 10% short of the on-track line counts as off track.
+    const red = k.thresholds.red != null ? k.thresholds.red : Math.round(g * (k.direction === 'lower' ? 1.1 : 0.9) * 10000) / 10000;
+    if (k.direction === 'lower') return v <= g ? 'green' : v > red ? 'red' : 'yellow';
+    return v >= g ? 'green' : v < red ? 'red' : 'yellow';
+  }
+  function kpiStatus(def, k) {
+    const latest = k.actuals.length ? k.actuals[k.actuals.length - 1] : null;
+    const color = k.na ? 'gray' : statusOf(def, k, latest ? latest.value : null);
+    const S = def.scorecards.status[color];
+    const t = currentTarget(k);
+    const label = k.na ? 'Not applicable' : !latest ? 'Not yet measured' : color === 'gray' ? 'No target yet' : S.label;
+    return { color, label, icon: S.icon, latest, target: t, trend: k.actuals.slice(-4).map(v => v.value) };
+  }
+  function fmt(def, k, v) {
+    if (v == null) return '—';
+    const n = Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    return { currency: `$${n}`, percent: `${n}%`, hours: `${n} h`, days: `${n} days`, months: `${n} months` }[k.unit] || n;
+  }
+  function targetText(def, k, t) { t = t === undefined ? currentTarget(k) : t; if (!t) return 'Not set'; const v = k.direction === 'range' ? `${fmt(def, k, t.min)}–${fmt(def, k, t.max)}` : `${k.direction === 'lower' ? '≤ ' : k.direction === 'higher' ? '≥ ' : ''}${fmt(def, k, t.value)}`; return `${v}${t.date ? ` by ${t.date}` : ''}`; }
+  // What a KPI still needs before it can be confirmed (Day 18).
+  function confirmMissing(def, k) {
+    const m = [];
+    const t = currentTarget(k);
+    if (!(t && (k.direction === 'range' ? t.min != null && t.max != null : t.value != null))) m.push({ id: 'target', label: 'Target value' });
+    if (!(t && t.date)) m.push({ id: 'target_date', label: 'Target date' });
+    if (!k.definition && !k.formula) m.push({ id: 'method', label: 'How it’s measured' });
+    if (!k.data_source) m.push({ id: 'data_source', label: 'Data source' });
+    if (!k.owner) m.push({ id: 'owner', label: 'Owner' });
+    if (!k.review) m.push({ id: 'review', label: 'Review frequency' });
+    if (!k.direction) m.push({ id: 'direction', label: 'Which direction is better' });
+    if (k.direction !== 'range' && k.thresholds.green == null && k.thresholds.red == null) m.push({ id: 'thresholds', label: 'On-track and off-track thresholds' });
+    return m;
+  }
+  function kpiState(def, k) { return k.na ? 'not_applicable' : k.confirmed_at && !confirmMissing(def, k).length ? 'confirmed' : 'incomplete'; }
+  function confirmKpi(def, answers, id, nowIso) {
+    const a = normalize(def, answers); const k = a.scorecards.kpis.find(x => x.id === id);
+    if (!k || confirmMissing(def, k).length) return { answers: a, ok: false };
+    k.confirmed_at = nowIso || new Date().toISOString();
+    return { answers: normalize(def, a), ok: true };
+  }
+  // A KPI without a baseline: an action to establish one (on the shared roadmap, once).
+  function baselineAction(def, answers, id, nowIso) {
+    const a = normalize(def, answers); const k = a.scorecards.kpis.find(x => x.id === id);
+    if (!k || a.roadmap.actions.some(x => x.source && x.source.key === `baseline:${k.id}`)) return { answers: a, action: null };
+    return addAction(def, a, { title: `Establish a baseline for ${k.name}`, owner: k.owner, column: 'next_30', origin: 'scorecards',
+      description: k.data_source ? `Pull the current figure from ${k.data_source}.` : '', source: { key: `baseline:${k.id}`, day: 18, section: 'scorecards', label: 'Day 18 · Scorecards' } }, nowIso);
+  }
+  const activeKpis = a => a.scorecards.kpis.filter(k => !k.na);
+  const priorityKpis = a => activeKpis(a).filter(k => k.priority);
+
+  // ------------------------------------------------------------ scorecard views (one source of truth)
+  function scorecardRow(def, related, k) {
+    const s = kpiStatus(def, k);
+    return { id: k.id, name: k.name, kind: k.kind, owner: k.owner || '—', function: fnName(def, related, k.function_id) || '—', target: targetText(def, k),
+      latest: s.latest ? `${fmt(def, k, s.latest.value)} (${s.latest.period})` : 'Not yet measured', status: s.color, status_label: s.label, icon: s.icon,
+      frequency: k.frequency, state: kpiState(def, k), baseline: k.baseline ? fmt(def, k, k.baseline.value) : null };
+  }
+  function scorecardViews(def, answers, related) {
+    const a = normalize(def, answers);
+    const rows = activeKpis(a).map(k => scorecardRow(def, related, k));
+    const by = (key, k) => (key === 'function' ? k.function_id || 'none' : k.role_id || 'none');
+    const group = key => { const g = {}; for (const k of activeKpis(a)) (g[by(key, k)] = g[by(key, k)] || []).push(scorecardRow(def, related, k)); return g; };
+    const R = scRoles(related).roles;
+    return {
+      executive: rows.filter(r => a.scorecards.kpis.find(k => k.id === r.id).priority),
+      functions: Object.entries(group('function')).map(([id, list]) => ({ id, name: id === 'none' ? 'Not linked to a function' : fnName(def, related, id) || id, rows: list })),
+      roles: Object.entries(group('role')).map(([id, list]) => ({ id, name: id === 'none' ? 'Not linked to a role' : ((R.find(r => r.id === id) || {}).title || id), rows: list })),
+      counts: ['green', 'yellow', 'red', 'gray'].reduce((o, c) => Object.assign(o, { [c]: rows.filter(r => r.status === c && a.scorecards.kpis.find(k => k.id === r.id).priority).length }), {}),
+    };
+  }
+
+  // ------------------------------------------------------------ roles (Day 17)
+  function roleSuggestions(def, answers, related, roleId) {
+    const a = normalize(def, answers);
+    const role = scRoles(related).roles.find(r => r.id === roleId); if (!role) return [];
+    const lib = kpiSuggestions(def, a, related, { functions: role.functions, role_id: roleId }).slice(0, 3);
+    const outs = role.outcomes.filter(o => !a.scorecards.kpis.some(k => k.source && k.source.key === `outcome:${o.id}`) && !a.scorecards.dismissed.includes(`outcome:${o.id}`))
+      .map(o => ({ key: `outcome:${o.id}`, outcome: o.id, name: o.text.replace(/\.$/, ''), measures: 'An outcome from this role’s Role Blueprint (Day 4).', function: role.functions[0] || null }));
+    return [...outs, ...lib];
+  }
+
+  // ------------------------------------------------------------ the review rhythm and decisions (Day 19)
+  function rhythmView(def, answers, related) {
+    const a = normalize(def, answers);
+    const tos = arr(obj(SH(related).team_operating_system).rhythm);
+    return def.scorecards.cadences.map(c => { const r = a.scorecards.rhythm[c.id] || null; const link = r && r.mode === 'link' ? tos.find(x => x.id === r.link_id) : null;
+      return Object.assign({}, c, { mode: r ? r.mode : null, meeting: link ? link.name : null, day: r ? r.day : '', notes: r ? r.notes : '', kpis: activeKpis(a).filter(k => (k.review || k.frequency) === c.id).map(k => k.name),
+        options: tos.map(x => ({ id: x.id, name: x.name, column: x.column })) }); });
+  }
+  function addDecision(def, answers, fields, nowIso) {
+    const a = normalize(def, answers); const t = nowIso || new Date().toISOString();
+    const d = normDecision(def, Object.assign({}, fields, { id: newId('dl'), created_at: t, updated_at: t }), new Set(a.roadmap.actions.map(x => x.id)));
+    if (!d.decision && !d.kpi_id) return { answers: a, decision: null };
+    a.scorecards.decisions.push(d);
+    return { answers: normalize(def, a), decision: d };
+  }
+  function updateDecision(def, answers, id, patch, nowIso) {
+    const a = normalize(def, answers); const i = a.scorecards.decisions.findIndex(d => d.id === id);
+    if (i >= 0) a.scorecards.decisions[i] = normDecision(def, Object.assign({}, a.scorecards.decisions[i], patch, { id, updated_at: nowIso || new Date().toISOString() }), new Set(a.roadmap.actions.map(x => x.id)));
+    return normalize(def, a);
+  }
+  // The decision's action lives on the shared roadmap; the decision keeps a link to it.
+  function decisionAction(def, answers, id, title, nowIso) {
+    const a = normalize(def, answers); const d = a.scorecards.decisions.find(x => x.id === id);
+    if (!d || d.action_id) return { answers: a, action: null };
+    const r = addAction(def, a, { title: str(title || d.decision, 200), owner: d.owner, target_date: d.due_date, outcome: d.expected_outcome, column: 'next_7', origin: 'decisions',
+      source: { key: `decision:${d.id}`, day: 19, section: 'decisions', label: 'Day 19 · Decision Log' } }, nowIso);
+    if (r.action) { const x = r.answers.scorecards.decisions.find(y => y.id === id); x.action_id = r.action.id; }
+    return { answers: normalize(def, r.answers), action: r.action };
+  }
+  function gapText(def, k) {
+    if (!k) return '';
+    const s = kpiStatus(def, k); const t = s.target;
+    if (!s.latest) return 'Not yet measured.';
+    if (!t || t.value == null) return `Latest ${fmt(def, k, s.latest.value)}; no target yet.`;
+    const diff = Math.round((s.latest.value - t.value) * 100) / 100;
+    return `${fmt(def, k, s.latest.value)} against a target of ${targetText(def, k)} (${diff >= 0 ? '+' : ''}${diff.toLocaleString('en-US')}): ${s.label.toLowerCase()}.`;
+  }
+
+  // ------------------------------------------------------------ completion per module
+  function validateScorecards(def, a, m) {
+    const sc = a.scorecards; const missing = [];
+    if (m === 'goals') {
+      if (sc.goals.length < 3) missing.push({ id: 'goals', label: `Choose ${3 - sc.goals.length} more goal${sc.goals.length === 2 ? '' : 's'} (three in all).` });
+      for (const g of sc.goals) if (!activeKpis(a).some(k => k.goal_id === g.id)) missing.push({ id: `kpi:${g.id}`, label: `Add at least one KPI for “${g.title}”.` });
+    }
+    if (m === 'business') { const n = activeKpis(a).filter(k => k.function_id).length; if (n < 3) missing.push({ id: 'business', label: `Select ${3 - n} more KPI${n === 2 ? '' : 's'} linked to your business functions (at least three).` }); }
+    if (m === 'team') {
+      const pr = priorityKpis(a);
+      if (!pr.length) missing.push({ id: 'priority', label: 'Mark at least one KPI as a priority.' });
+      for (const k of pr) if (!k.owner) missing.push({ id: `owner:${k.id}`, label: `Choose an owner for “${k.name}”.` });
+    }
+    if (m === 'scorecards') {
+      const pr = priorityKpis(a);
+      if (!pr.length) missing.push({ id: 'priority', label: 'Mark at least one KPI as a priority.' });
+      for (const k of pr) if (kpiState(def, k) !== 'confirmed') missing.push({ id: `confirm:${k.id}`, label: `Confirm “${k.name}” (target, date and how it’s measured).` });
+    }
+    if (m === 'decisions') {
+      if (!CADENCES.some(c => sc.rhythm[c] && sc.rhythm[c].mode !== 'none')) missing.push({ id: 'rhythm', label: 'Set at least one review in your rhythm.' });
+      if (!sc.decisions.length && !sc.practice_done_at) missing.push({ id: 'loop', label: 'Run one decision loop (a real one or the practice loop).' });
+    }
+    return { complete: !missing.length, missing };
+  }
+  function scStatus(def, a, m) {
+    const v = validateScorecards(def, a, m).complete;
+    if (a.scorecards.modules[m].completed_at && v) return 'completed';
+    const started = { goals: a.scorecards.goals.length || a.scorecards.kpis.length || a.scorecards.model, business: activeKpis(a).some(k => k.function_id && !k.goal_id),
+      team: a.scorecards.kpis.some(k => k.role_id) || a.scorecards.na_roles.length, scorecards: a.scorecards.kpis.some(k => k.confirmed_at || k.actuals.length),
+      decisions: a.scorecards.decisions.length || Object.keys(a.scorecards.rhythm).length || a.scorecards.practice_done_at }[m];
+    return a.scorecards.modules[m].completed_at || a.scorecards.modules[m].visited_at || started ? 'in_progress' : 'not_started';
+  }
+  function scProgress(def, a, m) {
+    const sc = a.scorecards; const pr = priorityKpis(a);
+    const label = {
+      goals: `${plural(sc.goals.length, 'goal')} · ${plural(activeKpis(a).filter(k => k.goal_id).length, 'KPI')}`,
+      business: `${plural(activeKpis(a).filter(k => k.function_id).length, 'business KPI')}`,
+      team: `${pr.filter(k => k.owner).length} of ${plural(pr.length, 'priority KPI')} owned`,
+      scorecards: `${pr.filter(k => kpiState(def, k) === 'confirmed').length} of ${plural(pr.length, 'priority KPI')} confirmed`,
+      decisions: `${plural(sc.decisions.length, 'decision')} logged`,
+    }[m];
+    const v = validateScorecards(def, a, m);
+    return { answered: v.complete ? 1 : 0, total: 1, label: scStatus(def, a, m) === 'not_started' ? 'Not started' : label };
+  }
+  function scorecardCsv(def, answers, related) {
+    const a = normalize(def, answers);
+    return { head: ['KPI', 'Goal', 'Function', 'Role', 'Leading or lagging', 'Owner', 'Priority', 'How it’s measured', 'Formula', 'Unit', 'Data source', 'Measured', 'Reviewed', 'Direction', 'Baseline', 'Baseline date', 'Target', 'Target date', 'Green at', 'Red at', 'Latest result', 'Latest period', 'Status', 'State'],
+      rows: activeKpis(a).map(k => { const s = kpiStatus(def, k); const t = currentTarget(k); const g = a.scorecards.goals.find(x => x.id === k.goal_id); const role = scRoles(related).roles.find(r => r.id === k.role_id);
+        return [k.name, g ? g.title : '', fnName(def, related, k.function_id) || '', role ? role.title : '', k.kind, k.owner, k.priority ? 'Yes' : '', k.definition, k.formula, k.unit, k.data_source, k.frequency, k.review, k.direction,
+          k.baseline ? k.baseline.value : 'Not yet established', k.baseline ? k.baseline.date || '' : '', t ? (k.direction === 'range' ? `${t.min}–${t.max}` : t.value) : '', t ? t.date || '' : '', k.thresholds.green == null ? '' : k.thresholds.green, k.thresholds.red == null ? '' : k.thresholds.red,
+          s.latest ? s.latest.value : 'Not yet measured', s.latest ? s.latest.period : '', s.label, def.states[kpiState(def, k)]]; }) };
+  }
+  function scorecardDocument(def, answers, related, nowIso) {
+    const a = normalize(def, answers); const v = scorecardViews(def, a, related);
+    const table = rows => ({ type: 'table', head: ['KPI', 'Owner', 'Target', 'Latest', 'Status'], rows: rows.map(r => [r.name, r.owner, r.target, r.latest, r.status_label]) });
+    const goals = a.scorecards.goals.map(g => `${g.title} (${(def.scorecards.timeframes.find(t => t.id === g.timeframe) || {}).label || ''}): ${activeKpis(a).filter(k => k.goal_id === g.id).map(k => k.name).join(', ') || 'no KPI yet'}`);
+    return { brand: def.brand, title: 'Business Scorecards', business: businessName(related), generated_at: nowIso || new Date().toISOString(), label: `Week Three · ${a.scorecards.confirmed_at ? 'Confirmed' : 'Draft'} scorecard`,
+      sections: [
+        { title: 'Goals', blocks: goals.length ? [{ type: 'list', items: goals }] : [{ type: 'missing', text: 'No goals chosen yet.' }] },
+        { title: 'Executive Business Scorecard', blocks: v.executive.length ? [table(v.executive)] : [{ type: 'missing', text: 'No priority KPIs yet.' }] },
+        ...v.functions.map(f => ({ title: `Function scorecard: ${f.name}`, blocks: [table(f.rows)] })),
+        ...v.roles.filter(r => r.id !== 'none').map(r => ({ title: `Role scorecard: ${r.name}`, blocks: [table(r.rows)] })),
+        { title: 'Leadership Decision Log', blocks: a.scorecards.decisions.length ? [{ type: 'table', head: ['Decision', 'KPI', 'Owner', 'Due', 'Status'], rows: a.scorecards.decisions.map(d => [d.decision || '—', (a.scorecards.kpis.find(k => k.id === d.kpi_id) || {}).name || '—', d.owner || '—', d.due_date || '—', d.status]) }] : [{ type: 'missing', text: 'No decisions logged yet.' }] },
+      ] };
+  }
+  function scorecardsProfile(def, a, related) {
+    const sc = a.scorecards;
+    return { model: sc.model, confirmed_at: sc.confirmed_at, goals: sc.goals.map(g => ({ id: g.id, title: g.title, function_id: g.function_id, timeframe: g.timeframe })),
+      kpis: sc.kpis.map(k => { const s = kpiStatus(def, k); return { id: k.id, name: k.name, goal_id: k.goal_id, function_id: k.function_id, role_id: k.role_id, kind: k.kind, owner: k.owner || null, priority: k.priority, na: k.na,
+        unit: k.unit, direction: k.direction, frequency: k.frequency, review: k.review, data_source: k.data_source || null, baseline: k.baseline, target: currentTarget(k), target_history: k.targets,
+        latest: s.latest ? { period: s.latest.period, value: s.latest.value } : null, status: s.color, state: kpiState(def, k) }; }),
+      rhythm: rhythmView(def, a, related).map(r => ({ id: r.id, mode: r.mode, meeting: r.meeting, day: r.day || null })),
+      decisions: sc.decisions.map(d => ({ id: d.id, kpi_id: d.kpi_id, decision: d.decision, owner: d.owner || null, due_date: d.due_date, action_id: d.action_id, follow_up: d.follow_up, status: d.status })),
+      modules: Object.fromEntries(SC_MODULES.map(m => [m, scStatus(def, a, m)])) };
+  }
 
   // ------------------------------------------------------------ the exported Business Systems Plan
   function planDocument(def, answers, related, nowIso) {
@@ -424,11 +841,12 @@
   }
 
   // What the host adds back into the Business Profile: the roadmap and commitment (shareable), the stress test (private).
-  function profileSection(def, answers) {
+  function profileSection(def, answers, related) {
     const a = normalize(def, answers);
     const c = a.roadmap.actions.find(x => x.id === a.systems.commitment_id);
     return {
       shareable: { completed_at: a.systems.completed_at, roadmap: a.roadmap.actions.map(x => actionOut(def, x)), commitment: c ? actionOut(def, c) : null },
+      scorecards: scorecardsProfile(def, a, related),
       private: { stress: stressSummary(def, a) },
     };
   }
@@ -441,10 +859,16 @@
     for (const s of def.systems.sections) if (!SECTION_FNS[s.id]) errs.push(`section ${s.id}`);
     for (const s of STATUSES) if (!def.systems.statuses.some(x => x.id === s)) errs.push(`status ${s}`);
     for (const s of STRESS) if (!def.systems.stress.answers.some(x => x.id === s)) errs.push(`stress ${s}`);
+    for (const g of def.scorecards.goals_lib) for (const k of g.kpis) if (!kLib(def, k)) errs.push(`goal ${g.id} kpi ${k}`);
+    for (const k of def.scorecards.kpi_lib) { if (!KINDS.includes(k.kind) || !UNITS.includes(k.unit) || !DIRS.includes(k.direction) || !FREQS.includes(k.frequency) || !FREQS.includes(k.review)) errs.push(`kpi ${k.id}`);
+      if (!def.scorecards.functions.some(f => f.id === k.function)) errs.push(`kpi ${k.id} function`); }
     return errs;
   }
 
   return { TOOL_ID, SCHEMA_VERSION, MODULES, COLUMNS, normalize, normAction, businessName, ownerChoices, planSections, suggestions, addAction, addSuggestion, dismissSuggestion,
     updateAction, removeAction, actionOut, columnLabel, stressFacts, stressSummary, scenes, pillars, commitment, validateSubmit, hasAnyAnswer, deriveStatus,
-    moduleStatus, moduleProgress, progress, markComplete, computeResults, resultLabel, planDocument, roadmapCsv, profileSection, checkDefinition, newId, plural, listJoin };
+    moduleStatus, moduleProgress, progress, markComplete, computeResults, resultLabel, planDocument, roadmapCsv, profileSection, checkDefinition, newId, plural, listJoin,
+    SC_MODULES, scFunctions, scRoles, dataSources, goalSuggestions, addGoal, updateGoal, removeGoal, dismissKey, kpiSuggestions, addKpi, updateKpi, removeKpi, addActual, removeActual,
+    currentTarget, suggestedThresholds, kpiStatus, fmt, targetText, confirmMissing, kpiState, confirmKpi, baselineAction, scorecardViews, roleSuggestions, rhythmView,
+    addDecision, updateDecision, decisionAction, gapText, scorecardCsv, scorecardDocument, scorecardsProfile };
 });

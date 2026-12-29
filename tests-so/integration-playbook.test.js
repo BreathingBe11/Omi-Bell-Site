@@ -108,3 +108,75 @@ test('Day 21 opens the same saved workspace (one copy per member and cohort)', a
   await h.sql`update so_days set tool_id = null where day_number = 21`;
   await h.setLiveDay(14);
 });
+
+test('Days 15–19: Business Scorecard Builder modules of the same workspace', async () => {
+  const days = [[15, 'goals-kpis', 'goals'], [16, 'business-performance', 'business'], [17, 'team-performance', 'team'], [18, 'business-scorecards', 'scorecards'], [19, 'decision-loop', 'decisions']];
+  await h.sql`update so_days set tool_id = 'team-operating-system' where day_number = 12`;
+  for (const [n, t] of days) await h.sql`update so_days set tool_id = ${t}, status = 'published', is_sample = false, preview_published = true, published_at = now() where day_number = ${n}`;
+  await h.setLiveDay(19);
+  const m = await h.enroll(addr('opb-sc'));
+
+  // Day 15: three goals, each with a KPI.
+  let g = await h.api('GET', 'day/15/tool', { token: m.token });
+  assert.equal(g.status, 200, JSON.stringify(g.body));
+  assert.equal(g.body.definition.id, 'operating-playbook');
+  assert.equal(g.body.module, 'goals');
+  assert.equal(g.body.title, 'Goals & KPIs');
+  assert.deepEqual([...g.body.modules].sort(), ['business', 'decisions', 'goals', 'scorecards', 'systems', 'team']);
+  const R = g.body.related;
+  let a = g.body.state.answers;
+  let r = await h.api('POST', 'day/15/tool/submit', { token: m.token, body: { answers: a } });
+  assert.equal(r.status, 400);
+  assert.ok(r.body.missing.some(x => x.id === 'goals'));
+  for (const lib of ['grow_revenue', 'owner_time', 'cash']) {
+    const x = E.addGoal(DEF, a, { lib });
+    a = E.addKpi(DEF, x.answers, R, { lib: DEF.scorecards.goals_lib.find(y => y.id === lib).kpis[0], goal_id: x.goal.id }).answers;
+  }
+  r = await h.api('POST', 'day/15/tool/submit', { token: m.token, body: { answers: a } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  a = r.body.answers;
+  assert.ok(a.scorecards.modules.goals.completed_at);
+  assert.equal(a.scorecards.kpis.length, 3);
+  assert.equal(a.scorecards.kpis[0].baseline, null, 'nothing invented');
+
+  // Day 18 isn't complete until each priority KPI is confirmed; the same row is shared.
+  r = await h.api('POST', 'day/18/tool/submit', { token: m.token, body: { answers: a } });
+  assert.equal(r.status, 400);
+  assert.ok(r.body.missing.some(x => /^confirm:/.test(x.id)));
+
+  // Day 19: title, a review rhythm and a decision linked to a roadmap action.
+  g = await h.api('GET', 'day/19/tool', { token: m.token });
+  assert.equal(g.body.module, 'decisions');
+  assert.equal(g.body.title, 'Operator’s Decision Loop');
+  assert.equal(g.body.state.answers.scorecards.goals.length, 3);
+  const d = E.addDecision(DEF, a, { kpi_id: a.scorecards.kpis[0].id, decision: 'Two sales calls a week', owner: 'Me' });
+  a = E.decisionAction(DEF, d.answers, d.decision.id).answers;
+  a.scorecards.rhythm.monthly = { mode: 'review', day: 'First Monday' };
+  r = await h.api('POST', 'day/19/tool/submit', { token: m.token, body: { answers: a } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const rows = await h.sql`select count(*)::int as n from so_tool_assignments where user_id = ${m.user.id} and tool_id = 'operating-playbook'`;
+  assert.equal(rows[0].n, 1);
+
+  // Business Profile: day statuses and shareable scorecards; Day 12 reads the review without changing Day 12.
+  const bp = (await h.api('GET', 'business-profile', { token: m.token })).body.business_profile;
+  assert.equal(bp.days[15].status, 'completed');
+  assert.equal(bp.days[19].status, 'completed');
+  assert.equal(bp.days[18].status, 'not_started'); // never opened
+  assert.equal(bp.shareable.scorecards.goals.length, 3);
+  assert.equal(bp.shareable.scorecards.decisions[0].decision, 'Two sales calls a week');
+  assert.equal(bp.shareable.scorecards.rhythm.find(x => x.id === 'monthly').mode, 'review');
+  assert.equal(bp.shareable.systems_plan.roadmap.find(x => x.origin === 'decisions').title, 'Two sales calls a week');
+  const t12 = await h.api('GET', 'day/12/tool', { token: m.token });
+  assert.equal(t12.status, 200);
+  assert.equal(t12.body.related.profile.shareable.scorecards.rhythm.find(x => x.id === 'monthly').day, 'First Monday');
+
+  // Library and admin.
+  const lib = JSON.stringify((await h.api('GET', 'tools', { token: m.token })).body);
+  assert.match(lib, /Goals &(amp;)? KPIs/);
+  assert.match(lib, /Operator’s Decision Loop/);
+  const at = await h.api('GET', `admin/members/${m.user.id}/tools`, { token: h.adminToken });
+  assert.ok(JSON.stringify(at.body).includes('Two sales calls a week'));
+  for (const [n] of days) await h.sql`update so_days set tool_id = null where day_number = ${n}`;
+  await h.sql`update so_days set tool_id = null where day_number = 12`;
+  await h.setLiveDay(14);
+});
