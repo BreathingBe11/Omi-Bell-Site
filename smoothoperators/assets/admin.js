@@ -1187,7 +1187,8 @@ ${t.category === 'optional' ? `<label class="check"><input type="checkbox" id="t
 <label class="sr-only" for="t-to">Test recipient</label><input id="t-to" type="email" placeholder="test@your-email.com" style="max-width:15rem"><button class="btn btn-ghost btn-sm" type="button" id="t-test">Send test</button></div>
 <p id="t-out" class="small" role="status"></p><pre class="email-preview" id="t-preview" hidden></pre></form>
 <details class="more"><summary>Version history</summary><div id="t-versions" class="small">Loading…</div></details>
-${t.category === 'optional' ? `<section class="card" style="margin-top:1rem"><h2 style="margin-top:0">Send this reminder</h2>
+${key === 'daily_content' ? '<section class="card" style="margin-top:1rem"><h2 style="margin-top:0">Automatic sending</h2><div id="daily-status" class="small">Loading…</div></section>'
+      : t.category === 'optional' ? `<section class="card" style="margin-top:1rem"><h2 style="margin-top:0">Send this reminder</h2>
 <p class="small">Goes only to <strong>approved</strong> members who opted in to this kind of reminder in their account. This isn’t a marketing campaign.</p>
 ${key === 'call_reminder' ? `<div class="field"><label for="b-call">Session</label><select id="b-call">${calls.filter(c => c.status === 'scheduled').map(c => `<option value="${c.id}">${esc(c.title)} · ${esc(dt(c.starts_at))}</option>`).join('')}</select></div>` : ''}
 <button class="btn btn-secondary btn-sm" id="b-check">Check recipients</button> <span id="b-out" class="small" role="status"></span></section>` : ''}
@@ -1207,6 +1208,16 @@ ${key === 'call_reminder' ? `<div class="field"><label for="b-call">Session</lab
       catch (x) { out.textContent = x.message; }
     };
     api('GET', `admin/email-templates/${key}/versions`).then(v => { q('#t-versions').innerHTML = v.versions.length ? v.versions.map(x => `<p><strong>v${x.version}</strong> · ${esc(dt(x.created_at))} · ${esc(x.created_by || '')}<br>${esc(x.subject)}</p>`).join('') : 'Using the default text (no edits yet).'; }).catch(() => {});
+    if (q('#daily-status')) api('GET', 'admin/daily-email').then(d => {
+      const problems = [!t.enabled && 'This email is switched off. Tick Enabled above and save to turn it on.',
+        !d.cron_configured && 'CRON_SECRET isn’t set in Vercel, so nothing sends automatically yet.',
+        !d.delivery_ready && `Email delivery isn’t ready (${d.email_mode}), so nothing sends yet.`,
+        d.next && !d.next.published && `Day ${d.next.day_number} isn’t published. No email goes out for a day until it is.`].filter(Boolean);
+      q('#daily-status').innerHTML = `<p>Goes out from <strong>${esc(d.time)}</strong> (${esc(d.timezone)}) on the morning each published day opens, to <strong>${d.audience === 'everyone' ? 'all members except those who turned it off' : 'only members who ticked the box in their account'}</strong>. Right now that’s ${d.recipients} member${d.recipients === 1 ? '' : 's'}.</p>
+${d.next ? `<p>Next: Day ${d.next.day_number}${d.next.title ? `, ${esc(d.next.title)}` : ''}, opening ${esc(dt(d.next.unlock_at))}.</p>` : '<p>Every day has opened, so there’s nothing left to send.</p>'}
+${problems.map(p => `<p class="notice notice-warn">${esc(p)}</p>`).join('')}
+<p>Change the time or who gets it in <a href="#settings/content">Site content</a> under “Daily email”.</p>`;
+    }).catch(x => { q('#daily-status').textContent = x.message; });
     const bc = q('#b-check');
     if (bc) bc.onclick = async () => {
       const body = { key, ...(q('#b-call') ? { call_id: q('#b-call').value } : {}) };

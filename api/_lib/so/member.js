@@ -5,6 +5,7 @@
 const crypto = require('crypto');
 const S = require('./schedule');
 const C = require('./core');
+const daily = require('./daily');
 const H = require('./http');
 const { requireUser, ensureProfile, getAuthUser } = require('./identity');
 const storage = require('./storage');
@@ -669,7 +670,9 @@ routes['GET account'] = async ({ sql, req, now }) => {
   const p = await ensureProfile(sql, user);
   const cohort = await C.loadCohort(sql);
   return {
-    email: user.email, display_name: p.display_name, timezone: p.timezone, email_prefs: p.email_prefs || {},
+    email: user.email, display_name: p.display_name, timezone: p.timezone,
+    // The daily box shows what the member will actually get, including when it's on by default.
+    email_prefs: { ...p.email_prefs, daily_content: daily.wantsDaily(p.email_prefs, daily.settings(await C.loadContent(sql)).audience) },
     avatar_url: await avatarUrl(p.avatar_path), member_since: p.created_at,
     ...(await accountBilling(sql, user, cohort, now)),
   };
@@ -685,6 +688,7 @@ routes['PUT account'] = async ({ sql, req }) => {
   if (tz && !isValidTimeZone(tz)) throw new HttpError(400, 'invalid_input', 'Unknown timezone.');
   const prefs = {};
   for (const k of PREF_KEYS) prefs[k] = !!(b.email_prefs && b.email_prefs[k] === true);
+  prefs.daily_choice = true; // from here on, "off" for the daily email is this member's own choice
   const rows = await sql`update so_profiles set display_name = ${name}, timezone = ${tz}, email_prefs = ${sql.json(prefs)}, updated_at = now()
                          where user_id = ${user.id} returning display_name, timezone, email_prefs`;
   return rows[0];

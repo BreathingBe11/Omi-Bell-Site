@@ -115,7 +115,26 @@ function escapeHtml(s) {
 // Returned by handlers that wrote the response themselves (downloads).
 const HANDLED = Symbol('handled');
 
+// A small standalone page (email links that don't need a sign-in).
+function simplePage(res, title, body) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.statusCode = 200;
+  res.end(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><link rel="stylesheet" href="/smoothoperators/assets/so.css"></head>
+<body><main id="main" class="band"><div class="wrap narrow"><p class="wordmark">Smooth Operators</p><h1>${escapeHtml(title)}</h1>${body}</div></main></body></html>`);
+  return HANDLED;
+}
+
+// Vercel Cron sends "Authorization: Bearer $CRON_SECRET".
+function requireCron(req) {
+  const secret = process.env.CRON_SECRET;
+  const given = Buffer.from(String(req.headers.authorization || ''));
+  const want = Buffer.from(`Bearer ${secret || ''}`);
+  if (!secret || given.length !== want.length || !require('crypto').timingSafeEqual(given, want)) throw new HttpError(401, 'unauthorized', 'Not allowed.');
+}
+
 module.exports = {
   HANDLED, HttpError, sendJson, sendError, body, text, optionalUrl, int, oneOf, isoDate, uuid,
-  clientIp, rateLimit, escapeHtml,
+  clientIp, rateLimit, escapeHtml, simplePage, requireCron,
 };

@@ -31,6 +31,7 @@ register(require('./_lib/so/support').routes);
 register(require('./_lib/so/admin').routes);
 register(require('./_lib/so/pages').routes);
 register(require('./_lib/so/leads').routes);
+register(require('./_lib/so/daily').routes);
 register(require('./_lib/so/tools').routes);
 register(require('./_lib/so/blueprint').routes);
 register(require('./_lib/so/business-profile').routes);

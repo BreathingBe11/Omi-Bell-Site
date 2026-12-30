@@ -144,6 +144,34 @@
     {
       "path": "/api/so/cron/reminders",
       "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/so/cron/daily",
+      "schedule": "0 19 * * *"
     }
   ],
   "functions": {
