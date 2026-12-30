@@ -103,10 +103,23 @@ test('Day 21 opens the same saved workspace (one copy per member and cohort)', a
   assert.equal(g.body.module, 'playbook');
   assert.deepEqual([...g.body.modules].sort(), ['playbook', 'systems']);
   assert.equal(g.body.state.answers.roadmap.actions[0].title, 'Shared action');
+  assert.equal(g.body.title, 'Business Operating Playbook');
+  assert.equal((await h.api('GET', 'me', { token: m.token })).body.playbook_day, 21, 'My Playbook joins the menu');
+  // Day 21 needs the final commitment.
+  let r = await h.api('POST', 'day/21/tool/submit', { token: m.token, body: { answers: g.body.state.answers } });
+  assert.equal(r.status, 400);
+  assert.deepEqual(r.body.missing.map(x => x.id), ['outcome', 'behavior', 'review_date']);
+  const done = Object.assign({}, g.body.state.answers, { playbook: { outcome: 'Sam owns onboarding', behavior: 'Ask before I answer', review_date: '2027-02-21' } });
+  r = await h.api('POST', 'day/21/tool/submit', { token: m.token, body: { answers: done } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.ok(r.body.answers.playbook.completed_at);
+  const bp = (await h.api('GET', 'business-profile', { token: m.token })).body.business_profile;
+  assert.equal(bp.shareable.playbook.review_date, '2027-02-21');
   const rows = await h.sql`select count(*)::int as n from so_tool_assignments where user_id = ${m.user.id} and tool_id = 'operating-playbook'`;
   assert.equal(rows[0].n, 1);
   await h.sql`update so_days set tool_id = null where day_number = 21`;
   await h.setLiveDay(14);
+  assert.equal((await h.api('GET', 'me', { token: m.token })).body.playbook_day, null);
 });
 
 test('Days 15–19: Business Scorecard Builder modules of the same workspace', async () => {

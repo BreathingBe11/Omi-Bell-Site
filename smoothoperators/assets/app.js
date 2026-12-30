@@ -301,7 +301,10 @@
   }
 
   function navHtml(active, idPrefix) {
-    const items = NAV.map(([p, label]) => `<li><a href="${B}${p}"${p === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
+    // "My Playbook" joins the menu once Day 21's Business Operating Playbook has opened.
+    const pd = state.me && state.me.playbook_day;
+    const nav = pd ? [...NAV.slice(0, 3), [`/app/day/${pd}/tool?entry=toolkit`, 'My Playbook'], ...NAV.slice(3)] : NAV;
+    const items = nav.map(([p, label]) => `<li><a href="${B}${p}"${p === active ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
     return `<ul class="nav-list" id="${idPrefix}-nav">${items}</ul>
 <ul class="nav-list nav-secondary">
   <li><a class="nav-account" href="${B}/app/account"${active === '/app/account' ? ' aria-current="page"' : ''}><span data-avatar="sm">${avatarHtml('sm')}</span><span>My Account</span></a></li>
@@ -1133,6 +1136,7 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
   ${day.action_title && day.action_title !== 'Today’s action' ? `<h3 style="font-family:var(--sans);font-size:1.1rem;font-weight:500">${esc(day.action_title)}</h3>` : ''}
   <div class="content-body">${SO.paras(day.action_body || '')}</div>
   ${day.tool ? toolCard(day.tool, day.day_number) : ''}
+  ${day.day_number === 20 && !day.tool ? '<section class="card deliverables" id="deliverables" aria-labelledby="deliv-h"><h3 id="deliv-h">Your deliverables so far</h3><p class="muted small">Loading…</p></section>' : ''}
   ${templates}
   ${day.week_assignment ? `<p class="small muted" style="margin-top:1rem"><strong>This week:</strong> ${esc(day.week_assignment)} Today’s work feeds into it.</p>` : ''}
 </section>
@@ -1147,8 +1151,27 @@ ${day.tool && day.tool.embed ? '<section class="day-embed" id="day-embed"></sect
     if (day.practice) practicePlayer(q('#practice', main), day.practice);
     reflectEditor(q('#reflect-box', main), day, question, promptNote);
     completeToggle(q('#complete-box', main), day);
+    const deliv = q('#deliverables', main);
+    if (deliv) deliverablesPanel(deliv);
     wireJoin(main);
     wireResourceButtons(main);
+  }
+
+  // Day 20 (Reflect, Recover & Refine) has no tool: links to what the member has built so far and the days still open.
+  async function deliverablesPanel(el) {
+    const head = '<h3 id="deliv-h">Your deliverables so far</h3>';
+    let bp;
+    try { bp = (await SO.api('GET', 'business-profile')).business_profile; } catch {
+      el.innerHTML = `${head}<p class="small muted">Your deliverables are in <a href="${B}/app/library">Library → My Tools</a>.</p>`; return;
+    }
+    const days = (bp && bp.days) || {};
+    const st = d => (days[d] && days[d].status) || 'not_started';
+    const word = s => (s === 'completed' ? 'Complete' : s === 'in_progress' ? 'In progress' : 'Not started');
+    const items = [[1, 'Operations Audit'], [7, 'Business Architecture Blueprint (Week One)'], [14, 'Business Systems Plan (Week Two)'], [18, 'Business Scorecards & CEO Dashboard (Week Three)'], [19, 'Leadership Decision Log']];
+    const open = Object.entries(days).map(([d, v]) => [Number(d), v]).filter(([d, v]) => d < 20 && v.status !== 'completed');
+    el.innerHTML = `${head}<p class="small">Take stock before tomorrow. On Day 21 everything below comes together in your Business Operating Playbook.</p>
+<ul class="deliv-list">${items.map(([d, t]) => `<li><a href="${B}/app/day/${d}/tool">${esc(t)}</a> <span class="small muted">· Day ${d}${d === 7 ? '' : ` · ${word(st(d))}`}</span></li>`).join('')}</ul>
+${open.length ? `<h4>Still open</h4><p class="small muted">No pressure: your playbook shows what’s missing, and it updates whenever you finish a day.</p><ul class="deliv-list">${open.map(([d, v]) => `<li><a href="${B}/app/day/${d}">Day ${d}: ${esc(v.title || '')}</a> <span class="small muted">· ${word(v.status)}</span></li>`).join('')}</ul>` : '<p class="small"><strong>Every day is complete.</strong> You’re ready for Day 21.</p>'}`;
   }
 
   // ------------------------------------------------------- toolkit tools

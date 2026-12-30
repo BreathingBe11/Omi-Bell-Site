@@ -73,6 +73,7 @@
       },
       roadmap: { actions, dismissed: uniq(arr(r.dismissed).filter(k => typeof k === 'string' && SKEY.test(k))).slice(0, 300) },
       scorecards: normScorecards(def, a.scorecards, actions),
+      playbook: normPlaybook(a.playbook),
     };
   }
 
@@ -337,7 +338,7 @@
   function pillars(def, answers, related) {
     const a = normalize(def, answers);
     return def.systems.closing.pillars.map(p => {
-      const sts = p.days.map(d => (d === 14 ? moduleStatus(def, a, 'systems') : dayStatus(related, d)));
+      const sts = p.days.map(d => statusOfDay(def, a, related, d));
       const done = sts.filter(s => s === 'completed').length;
       return { id: p.id, label: p.label, week: p.week, total: p.days.length, done,
         status: done === p.days.length ? 'completed' : sts.some(s => s !== 'not_started') ? 'in_progress' : 'not_started' };
@@ -358,22 +359,22 @@
   }
   function validateSubmit(def, answers, module) {
     const a = normalize(def, answers);
-    if (module === 'playbook') return { complete: false, missing: [{ id: 'playbook', label: def.modules.playbook.opens }] };
+    if (module === 'playbook') return validatePlaybook(def, a);
     if (SC_MODULES.includes(module)) return validateScorecards(def, a, module);
     return validateSystems(def, a);
   }
-  function hasAnyAnswer(answers) { const a = obj(answers); return !!(arr(obj(a.roadmap).actions).length || arr(obj(a.scorecards).goals).length || arr(obj(a.scorecards).kpis).length || obj(a.systems).story_seen_at || Object.keys(obj(obj(a.systems).stress)).length); }
+  function hasAnyAnswer(answers) { const a = obj(answers); return !!(arr(obj(a.roadmap).actions).length || arr(obj(a.scorecards).goals).length || arr(obj(a.scorecards).kpis).length || obj(a.playbook).story_seen_at || obj(a.playbook).outcome || obj(a.systems).story_seen_at || Object.keys(obj(obj(a.systems).stress)).length); }
   function deriveStatus(answers, submittedAt) { return submittedAt ? 'completed' : hasAnyAnswer(answers) ? 'in_progress' : 'not_started'; }
   function moduleStatus(def, answers, module) {
     const a = normalize(def, answers);
-    if (module === 'playbook') return 'not_started';
+    if (module === 'playbook') return a.playbook.completed_at && validatePlaybook(def, a).complete ? 'completed' : a.playbook.completed_at || a.playbook.story_seen_at || a.playbook.outcome || a.playbook.behavior || a.playbook.review_date ? 'in_progress' : 'not_started';
     if (SC_MODULES.includes(module)) return scStatus(def, a, module);
     if (a.systems.completed_at && validateSystems(def, a).complete) return 'completed';
     return a.systems.completed_at || a.systems.story_seen_at || a.roadmap.actions.length || Object.keys(a.systems.stress).length ? 'in_progress' : 'not_started';
   }
   function moduleProgress(def, answers, module) {
     const a = normalize(def, answers);
-    if (module === 'playbook') return { answered: 0, total: 1, label: 'Opens on Day 21' };
+    if (module === 'playbook') { const n = ['outcome', 'behavior', 'review_date'].filter(k => a.playbook[k]).length; return { answered: n, total: 3, label: moduleStatus(def, a, 'playbook') === 'completed' ? 'Playbook complete · commitment set' : a.playbook.story_seen_at || n ? `Playbook revealed${n ? ` · ${n} of 3 commitment parts` : ''}` : 'Not started' }; }
     if (SC_MODULES.includes(module)) return scProgress(def, a, module);
     const n = a.roadmap.actions.length;
     const c = a.roadmap.actions.find(x => x.id === a.systems.commitment_id);
@@ -384,7 +385,8 @@
   function markComplete(def, answers, module, nowIso) {
     const a = normalize(def, answers);
     if (SC_MODULES.includes(module)) { a.scorecards.modules[module].completed_at = a.scorecards.modules[module].completed_at || nowIso; if (module === 'scorecards') a.scorecards.confirmed_at = a.scorecards.confirmed_at || nowIso; }
-    else if (module !== 'playbook') a.systems.completed_at = a.systems.completed_at || nowIso;
+    else if (module === 'playbook') a.playbook.completed_at = a.playbook.completed_at || nowIso;
+    else a.systems.completed_at = a.systems.completed_at || nowIso;
     return a;
   }
   function computeResults(def, answers) {
@@ -806,6 +808,103 @@
       modules: Object.fromEntries(SC_MODULES.map(m => [m, scStatus(def, a, m)])) };
   }
 
+
+  // ============================================================ Day 21 · Business Operating Playbook
+  // Everything from Days 1–19 assembled into one document (Standards, Systems, Scorecards, Operating the Business),
+  // plus a final 30-day commitment. Reads the Business Profile and this workspace; copies nothing into other tools.
+  const SC_DAY = { 15: 'goals', 16: 'business', 17: 'team', 18: 'scorecards', 19: 'decisions' };
+  function normPlaybook(p) {
+    const o = obj(p);
+    return { story_seen_at: isoOr(o.story_seen_at), outcome: txt(o.outcome, 600), behavior: txt(o.behavior, 400), review_date: dateOr(o.review_date), completed_at: isoOr(o.completed_at) };
+  }
+  // A day's real status: this workspace for Days 14–19, the Business Profile for the rest.
+  function statusOfDay(def, a, related, d) { return d === 14 ? moduleStatus(def, a, 'systems') : SC_DAY[d] ? scStatus(def, a, SC_DAY[d]) : dayStatus(related, d); }
+  const DAY_TITLES = { 1: 'Operations Audit', 2: 'Business Function Map', 3: 'Leadership & Culture Standards', 4: 'Role Blueprints', 5: 'Decision Rights & RACI', 6: 'Company Working Standards',
+    7: 'Business Architecture Blueprint', 8: 'Operational Systems Audit', 9: 'Tech Model Canvas', 10: 'Business Process Mapper', 11: 'SOP Builder', 12: 'Team Operating System', 13: 'Hiring & Onboarding',
+    14: 'Business Systems Plan', 15: 'Goals & KPIs', 16: 'Business Performance', 17: 'Team Performance', 18: 'Business Scorecards', 19: 'Operator’s Decision Loop' };
+  const dayTitle = (related, d) => (obj(obj(P(related).days)[d]).title) || DAY_TITLES[d];
+  // Days with a deliverable that aren't complete yet (Day 7 is a milestone view, Day 20 has no tool).
+  function unfinishedDays(def, answers, related) {
+    const a = normalize(def, answers);
+    return [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(d => ({ day: d, title: dayTitle(related, d), status: statusOfDay(def, a, related, d) })).filter(x => x.status !== 'completed');
+  }
+  function playbookScenes(def, answers, related) {
+    const a = normalize(def, answers); const S = def.playbook.story; const sh = SH(related); const sc = a.scorecards;
+    const facts = {
+      standards: [obj(sh.leadership).philosophy ? { label: 'Your leadership philosophy', text: sh.leadership.philosophy } : null,
+        arr(obj(sh.leadership).values).length ? { label: 'Values', text: listJoin(sh.leadership.values.map(v => v.name)) } : null,
+        arr(sh.roles).length ? { label: 'Roles defined', text: String(arr(sh.roles).filter(r => !r.archived).length), big: true } : null,
+        arr(obj(sh.decision_rights).decisions).length ? { label: 'Decision rights', text: String(sh.decision_rights.decisions.length), big: true } : null,
+        arr(obj(sh.working_standards).standards).length ? { label: 'Working standards', text: String(sh.working_standards.standards.length), big: true } : null],
+      systems: [arr(obj(sh.processes).processes).length ? { label: 'Processes mapped', text: String(sh.processes.processes.length), big: true } : null,
+        arr(obj(sh.sops).sops).length ? { label: 'SOPs', text: String(sh.sops.sops.length), big: true } : null,
+        a.roadmap.actions.length ? { label: 'Roadmap actions', text: String(a.roadmap.actions.length), big: true } : null,
+        commitment(def, a) ? { label: 'Your seven-day commitment', text: commitment(def, a).title } : null],
+      scorecards: [sc.goals.length ? { label: 'Goals', text: listJoin(sc.goals.map(g => g.title)) } : null,
+        activeKpis(a).length ? { label: 'KPIs', text: String(activeKpis(a).length), big: true } : null,
+        priorityKpis(a).length ? { label: 'Priority KPIs confirmed', text: `${priorityKpis(a).filter(k => kpiState(def, k) === 'confirmed').length} of ${priorityKpis(a).length}`, big: true } : null,
+        sc.decisions.length ? { label: 'Decisions logged', text: String(sc.decisions.length), big: true } : null],
+    };
+    const out = S.chapters.map(c => { const sts = c.days.map(d => statusOfDay(def, a, related, d)); const done = sts.filter(x => x === 'completed').length;
+      const ins = facts[c.id].filter(Boolean).slice(0, 4);
+      return { id: c.id, kicker: c.kicker, headline: c.headline, narrative: `${c.narrative} ${done === c.days.length ? `All ${c.days.length} days complete.` : `${done} of ${c.days.length} days complete.`}`, insights: ins, open: done < c.days.length }; });
+    out.push({ id: 'final', kicker: 'Day 21', headline: S.final, insights: [] });
+    return out;
+  }
+
+  // ------------------------------------------------------------ the document
+  const miss = (d, tool) => ({ type: 'missing', text: `Complete Day ${d} (${tool}) to fill this in.` });
+  function standardsSections(related) {
+    const sh = SH(related);
+    const bs = obj(sh.business_structure); const L = obj(sh.leadership); const roles = arr(sh.roles).filter(r => !r.archived);
+    const dr = arr(obj(sh.decision_rights).decisions); const ws = arr(obj(sh.working_standards).standards);
+    const roleName = id => (roles.find(r => r.id === id) || {}).title || '';
+    return [
+      { title: 'Business Function Map', blocks: arr(bs.functions).length ? [
+        ...(bs.objective && bs.objective.label ? [{ type: 'kv', items: [['Business objective', bs.objective.label]] }] : []),
+        { type: 'table', head: ['Function', 'Owner today', 'Next stage'], rows: bs.functions.map(f => [f.name, obj(f.current).person || obj(f.current).owner_label || '—', obj(f.next).owner_label || '—']) }] : [miss(2, 'Business Function Map')] },
+      { title: 'Leadership & Culture Standards', blocks: L.philosophy || arr(L.values).length ? [
+        ...(L.philosophy ? [{ type: 'kv', items: [['Leadership philosophy', L.philosophy]] }] : []),
+        ...(arr(L.values).length ? [{ type: 'list', title: 'Values', items: L.values.map(v => `${v.name}${v.definition ? `: ${v.definition}` : ''}`) }] : []),
+        ...(arr(L.decision_principles).length ? [{ type: 'list', title: 'Decision principles', items: L.decision_principles }] : []),
+        ...(arr(L.comm_principles).length ? [{ type: 'list', title: 'Communication principles', items: L.comm_principles }] : [])] : [miss(3, 'Leadership Standards Builder')] },
+      { title: 'Role Blueprints', blocks: roles.length ? [{ type: 'table', head: ['Role', 'Status', 'Person', 'Purpose'], rows: roles.map(r => [r.title, r.status === 'future' ? 'Future' : 'Current', r.owner_name || '—', r.purpose || '—']) },
+        ...roles.filter(r => arr(r.outcomes).length).map(r => ({ type: 'list', title: `${r.title}: outcomes`, items: r.outcomes.map(o => o.text) }))] : [miss(4, 'Role Architect')] },
+      { title: 'Decision Rights', blocks: dr.length ? [{ type: 'table', head: ['Decision', 'Who decides', 'Standard'], rows: dr.map(x => [x.name, roleName(x.role_id) || '—', x.standard || '—']) }] : [miss(5, 'Decision Rights & RACI')] },
+      { title: 'Company Working Standards', blocks: ws.length ? [{ type: 'table', head: ['Standard', 'What good looks like', 'Who'], rows: ws.map(x => [x.name, x.standard || '—', arr(x.role_names).join(', ') || 'Everyone']) }] : [miss(6, 'Working Standards')] },
+    ];
+  }
+  function playbookDocument(def, answers, related, nowIso, part) {
+    const a = normalize(def, answers); const PT = def.playbook.parts; const want = part || 'all';
+    const tag = (secs, p) => secs.map((s, i) => (i === 0 ? Object.assign({ part: PT[p] }, s) : s));
+    const plan = planDocument(def, a, related, nowIso).sections.filter(s => !['Implementation roadmap', 'Seven-day commitment', def.systems.stress.title].includes(s.title));
+    const scd = scorecardDocument(def, a, related, nowIso).sections.filter(s => s.title !== 'Leadership Decision Log');
+    const V = scorecardViews(def, a, related);
+    const pb = a.playbook;
+    const rh = rhythmView(def, a, related).filter(r => r.mode && r.mode !== 'none');
+    const operate = [
+      { title: 'CEO Dashboard', blocks: V.executive.length ? [{ type: 'p', text: `On track: ${V.counts.green} · Watch: ${V.counts.yellow} · Off track: ${V.counts.red} · Not yet measured: ${V.counts.gray}` },
+        { type: 'table', head: ['Priority KPI', 'Owner', 'Target', 'Latest', 'Status'], rows: V.executive.map(r => [r.name, r.owner, r.target, r.latest, r.status_label]) }] : [miss(18, 'Business Scorecards')] },
+      { title: 'Implementation Roadmap', blocks: a.roadmap.actions.length ? [{ type: 'table', head: ['Action', 'When', 'Owner', 'Target date', 'Status'],
+        rows: [...def.systems.columns.map(c => c.id), null].flatMap(col => a.roadmap.actions.filter(x => x.column === col).map(x => [x.title, columnLabel(def, x.column), x.owner || '—', x.target_date || '—', def.systems.statuses.find(s => s.id === x.status).label])) }] : [miss(14, 'Business Systems Plan')] },
+      { title: 'Review rhythm', blocks: rh.length ? [{ type: 'list', items: rh.map(r => `${r.label}: ${r.mode === 'link' ? `in “${r.meeting || 'an existing meeting'}”` : r.day || 'its own review'}`) }] : [miss(19, 'Operator’s Decision Loop')] },
+      { title: 'Leadership Decision Log', blocks: a.scorecards.decisions.length ? [{ type: 'table', head: ['Decision', 'KPI', 'Owner', 'Due', 'Check back', 'Status'],
+        rows: a.scorecards.decisions.map(d => [d.decision || '—', (a.scorecards.kpis.find(k => k.id === d.kpi_id) || {}).name || '—', d.owner || '—', d.due_date || '—', d.follow_up || '—', { open: 'Open', in_progress: 'In progress', closed: 'Closed' }[d.status]]) }] : [miss(19, 'Operator’s Decision Loop')] },
+      { title: 'My 30-day commitment', blocks: pb.outcome || pb.behavior ? [{ type: 'kv', items: [['30-day outcome', pb.outcome || '—'], ['Leadership behavior', pb.behavior || '—'], ['Next playbook review', pb.review_date || '—']] }] : [{ type: 'missing', text: 'Make your final commitment on Day 21.' }] },
+    ];
+    const parts = { standards: tag(standardsSections(related), 'standards'), systems: tag(plan, 'systems'), scorecards: tag(scd, 'scorecards'), operate: tag(operate, 'operate') };
+    const titles = { all: def.modules.playbook.title, standards: 'Standards (Week One)', systems: 'Systems (Week Two)', scorecards: 'Scorecards (Week Three)', operate: 'Operating the Business' };
+    return { brand: def.brand, title: want === 'all' ? titles.all : `${def.modules.playbook.title}: ${titles[want]}`, business: businessName(related), generated_at: nowIso || new Date().toISOString(),
+      label: want === 'all' ? 'Smooth Operators · 21 days' : titles[want], sections: want === 'all' ? [...parts.standards, ...parts.systems, ...parts.scorecards, ...parts.operate] : parts[want] };
+  }
+  function validatePlaybook(def, a) {
+    const p = a.playbook; const missing = [];
+    if (!p.outcome) missing.push({ id: 'outcome', label: 'Write the outcome you’re committing to for the next 30 days.' });
+    if (!p.behavior) missing.push({ id: 'behavior', label: 'Choose one leadership behavior to practice.' });
+    if (!p.review_date) missing.push({ id: 'review_date', label: 'Set the date you’ll review your playbook.' });
+    return { complete: !missing.length, missing };
+  }
+
   // ------------------------------------------------------------ the exported Business Systems Plan
   function planDocument(def, answers, related, nowIso) {
     const a = normalize(def, answers);
@@ -847,6 +946,7 @@
     return {
       shareable: { completed_at: a.systems.completed_at, roadmap: a.roadmap.actions.map(x => actionOut(def, x)), commitment: c ? actionOut(def, c) : null },
       scorecards: scorecardsProfile(def, a, related),
+      playbook: { completed_at: a.playbook.completed_at, outcome: a.playbook.outcome || null, behavior: a.playbook.behavior || null, review_date: a.playbook.review_date },
       private: { stress: stressSummary(def, a) },
     };
   }
@@ -870,5 +970,6 @@
     moduleStatus, moduleProgress, progress, markComplete, computeResults, resultLabel, planDocument, roadmapCsv, profileSection, checkDefinition, newId, plural, listJoin,
     SC_MODULES, scFunctions, scRoles, dataSources, goalSuggestions, addGoal, updateGoal, removeGoal, dismissKey, kpiSuggestions, addKpi, updateKpi, removeKpi, addActual, removeActual,
     currentTarget, suggestedThresholds, kpiStatus, fmt, targetText, confirmMissing, kpiState, confirmKpi, baselineAction, scorecardViews, roleSuggestions, rhythmView,
-    addDecision, updateDecision, decisionAction, gapText, scorecardCsv, scorecardDocument, scorecardsProfile };
+    addDecision, updateDecision, decisionAction, gapText, scorecardCsv, scorecardDocument, scorecardsProfile,
+    statusOfDay, unfinishedDays, playbookScenes, playbookDocument, validatePlaybook };
 });

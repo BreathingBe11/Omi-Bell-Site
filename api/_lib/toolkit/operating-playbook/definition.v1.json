@@ -1353,5 +1353,75 @@
     "review": "Check response time again at the next monthly review."
    }
   }
+ },
+ "playbook": {
+  "story": {
+   "label": "Your 21-day story",
+   "skip": "Skip to my playbook",
+   "cta": "Reveal Your Business Operating Playbook",
+   "chapters": [
+    {
+     "id": "standards",
+     "kicker": "Chapter One · Week One",
+     "headline": "You set the standards.",
+     "narrative": "You decided how this business is led, who owns what, who decides what and what “good” looks like here.",
+     "days": [
+      2,
+      3,
+      4,
+      5,
+      6
+     ]
+    },
+    {
+     "id": "systems",
+     "kicker": "Chapter Two · Week Two",
+     "headline": "You built the systems.",
+     "narrative": "You mapped where the business depends on you, then built the technology, processes, SOPs, team rhythm and hiring plans to carry it.",
+     "days": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+     ]
+    },
+    {
+     "id": "scorecards",
+     "kicker": "Chapter Three · Week Three",
+     "headline": "You learned to read the business.",
+     "narrative": "You chose what matters, gave every number an owner and set up a way to turn results into decisions.",
+     "days": [
+      15,
+      16,
+      17,
+      18,
+      19
+     ]
+    }
+   ],
+   "final": "You have standards to guide you, systems to support you and scorecards to inform you. You no longer have to be the business to run the business."
+  },
+  "intro": "Everything you built over 21 days, in one place. Review it, download it, print it, and make one commitment for the next 30 days.",
+  "parts": {
+   "standards": "Part One · Standards",
+   "systems": "Part Two · Systems",
+   "scorecards": "Part Three · Scorecards",
+   "operate": "Part Four · Operating the Business"
+  },
+  "commit": {
+   "title": "Your final commitment",
+   "help": "One outcome, one behavior and a date to come back to this playbook.",
+   "outcome": "In the next 30 days, the outcome I’m committing to is…",
+   "behavior": "One leadership behavior I’ll practice is…",
+   "review": "I’ll review this playbook again on…",
+   "action": "Make one commitment for the next 30 days and set the date you’ll review your playbook."
+  },
+  "closing": {
+   "headline": "You are a Smooth Operator.",
+   "body": "You built the standards, systems and scorecards that let this business run without you holding every piece. Keep your playbook close, come back to it on your review date, and keep leading from the operator seat."
+  }
  }
 }

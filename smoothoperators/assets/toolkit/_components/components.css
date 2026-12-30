@@ -171,6 +171,8 @@
   .otk-print h2 { font-family: Georgia, serif; font-weight: 400; font-size: 17pt; border-bottom: 1px solid #ddd5c8; padding-bottom: .2rem; break-after: avoid; }
   .otk-print .t { font-weight: 700; color: #0f6b73; margin: .5rem 0 .2rem; }
   .otk-print .miss { color: #a3292c; font-style: italic; }
+  .otk-print .part { break-before: page; font: 700 10pt Helvetica, Arial, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #0f6b73; margin: 0 0 .4rem; }
+  .otk-print .cover + .part { break-before: auto; }
   .otk-print table { border-collapse: collapse; width: 100%; font-size: 9pt; }
   .otk-print th, .otk-print td { border-bottom: 1px solid #ddd5c8; padding: .25rem .4rem; text-align: left; vertical-align: top; }
   .otk-print dl div { display: flex; gap: .5rem; } .otk-print dt { font-weight: 700; } .otk-print dd { margin: 0; }

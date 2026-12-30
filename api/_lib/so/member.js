@@ -195,8 +195,15 @@ routes['GET me'] = async ({ sql, req, now }) => {
     access: { active: access.active, reason: access.reason },
     review_state: enrollment ? enrollment.review_state : null,
     test_enrollment: !!(enrollment && enrollment.is_test),
+    // "My Playbook" in the menu once the Business Operating Playbook's day (Day 21) has opened.
+    playbook_day: enrollment && access.active ? await playbookDay(sql, cohort, now) : null,
   };
 };
+async function playbookDay(sql, cohort, now) {
+  const rows = await sql`select * from so_days where cohort_id = ${cohort.id} and tool_id = 'operating-playbook' order by day_number`.catch(() => []);
+  const d = rows.find(x => C.dayState(cohort, x, now) === 'available');
+  return d ? d.day_number : null;
+}
 
 routes['GET home'] = async ({ sql, req, now }) => {
   const ctx = await ctxFor(sql, req, now);

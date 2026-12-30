@@ -177,3 +177,25 @@
 .opb-kpi { border-bottom: 1px solid var(--opb-line); }
 .opb-goal > .opb-link, .opb-kpi .opb-link.opb-danger, .opb-sec > .opb-link { justify-self: start; }
 @media (prefers-reduced-motion: reduce) { .opb-chev { transition: none; } }
+
+/* ------------------------------------------------------------ Day 21 · Business Operating Playbook */
+.opb-open-days summary, .opb-details > summary { cursor: pointer; min-height: 40px; font-weight: 600; color: var(--opb-ink); }
+.opb-toc { border: 1px solid var(--opb-line); border-radius: var(--opb-radius); padding: .7rem 1rem; background: var(--opb-card); }
+.opb-toc ol { list-style: none; margin: 0; padding: 0; columns: 2 16rem; column-gap: 2rem; }
+.opb-toc li { break-inside: avoid; padding: .1rem 0; }
+.opb-toc a { color: var(--opb-accent-deep); display: inline-block; min-height: 28px; }
+.opb-toc-part { font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--opb-muted); margin-top: .5rem; }
+.opb-docview { background: #fff; border: 1px solid var(--opb-line); border-radius: var(--opb-radius); padding: clamp(1rem, 4vw, 2.5rem); }
+.opb-docview .cover { border-left: 6px solid var(--opb-gold); padding-left: 1.2rem; margin-bottom: 1.5rem; }
+.opb-docview .brand { margin: 0; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--opb-accent-deep); }
+.opb-doc-t { font-family: var(--opb-serif); font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--opb-ink); margin: .2rem 0; }
+.opb-docview .biz { font-size: 1.1rem; margin: 0; } .opb-docview .meta { color: var(--opb-muted); font-size: .85rem; margin: .2rem 0 0; }
+.opb-docview .part { margin: 2rem 0 .3rem; padding-top: 1rem; border-top: 2px solid var(--opb-ink); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--opb-accent-deep); }
+.opb-doc-h { font-family: var(--opb-serif); font-weight: 400; font-size: 1.35rem; color: var(--opb-ink); border-bottom: 1px solid var(--opb-line); padding-bottom: .2rem; margin: 1.2rem 0 .5rem; scroll-margin-top: 1rem; }
+.opb-docview .t { font-weight: 700; color: var(--opb-accent-deep); margin: .6rem 0 .2rem; font-size: .9rem; }
+.opb-docview .miss { color: var(--opb-error); font-style: italic; }
+.opb-docview dl { margin: .3rem 0; display: grid; gap: .35rem; }
+.opb-docview dl div { display: grid; grid-template-columns: minmax(8rem, 14rem) 1fr; gap: .6rem; } .opb-docview dt { font-weight: 600; } .opb-docview dd { margin: 0; }
+.opb-docview ul { margin: .2rem 0 .6rem; padding-left: 1.2rem; }
+.opb-final { border-color: var(--opb-ink); }
+@media (max-width: 640px) { .opb-docview dl div { grid-template-columns: 1fr; gap: 0; } }

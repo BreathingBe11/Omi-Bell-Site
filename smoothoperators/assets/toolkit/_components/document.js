@@ -2,7 +2,7 @@
    A tool builds one plain document object; this renders it the same way everywhere, so the Week Three
    Systems Plan, Scorecards and the full Business Operating Playbook export consistently.
 
-   doc = { brand, title, business, generated_at (ISO), label (e.g. "Week Two"), sections: [{ title, blocks: [
+   doc = { brand, title, business, generated_at (ISO), label (e.g. "Week Two"), sections: [{ part (optional: starts a new part on a new page), title, blocks: [
      { type: 'p', text } | { type: 'list', title, items: [text] } | { type: 'kv', items: [[k, v]] }
      | { type: 'table', title, head: [..], rows: [[..]] } | { type: 'missing', text } ] }] }
    OmiToolkit.ui.doc.html(doc) → HTML string · .print(doc) · .pdf(jsPDF, doc) → Blob · .csv(head, rows) → string · .save(blob, name) */
@@ -24,7 +24,7 @@
   }
   function html(doc) {
     return `<div class="cover"><p class="brand">${esc(doc.brand || '')}</p><h1>${esc(doc.title)}</h1><p class="biz">${esc(doc.business || '')}</p><p class="meta">${esc(meta(doc))}</p></div>
-${doc.sections.map(s => `<section><h2>${esc(s.title)}</h2>${s.blocks.map(block).join('')}</section>`).join('')}`;
+${doc.sections.map(s => `${s.part ? `<p class="part">${esc(s.part)}</p>` : ''}<section><h2>${esc(s.title)}</h2>${s.blocks.map(block).join('')}</section>`).join('')}`;
   }
   function print(doc) {
     const prev = document.querySelector('.otk-print-root'); if (prev) prev.remove();
@@ -59,7 +59,14 @@ ${doc.sections.map(s => `<section><h2>${esc(s.title)}</h2>${s.blocks.map(block).
     p.setFont('helvetica', 'normal'); p.setFontSize(16); p.text(pdfText(doc.business || ''), M, 350);
     p.setFontSize(10.5); p.setTextColor(221, 213, 200); p.text(pdfText(meta(doc)), M, 380);
     p.addPage(); y = M;
+    let first = true;
     for (const s of doc.sections) {
+      if (s.part) {
+        if (!first) { p.addPage(); y = M; }
+        p.setFont('helvetica', 'bold'); p.setFontSize(10); color(TEAL); p.text(pdfText(String(s.part).toUpperCase()), M, y + 10); y += 22;
+        p.setFillColor(INK[0], INK[1], INK[2]); p.rect(M, y, CW, 1, 'F'); y += 16;
+      }
+      first = false;
       room(60);
       p.setFillColor(GOLD[0], GOLD[1], GOLD[2]); p.rect(M, y, 24, 2, 'F'); y += 10;
       text(s.title, { size: 17, font: 'times', gap: 6 });

@@ -719,6 +719,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--teal); outline: 
 }
 .tool-h1 { margin: 0 0 1.25rem; }
 .tool-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-top: 1rem; padding: 1.1rem 1.25rem; border-left: 3px solid var(--gold); }
+.deliverables { margin-top: 1rem; padding: 1.1rem 1.25rem; border-left: 3px solid var(--gold); }
+.deliverables h3 { font-family: var(--sans); font-size: 1.1rem; font-weight: 600; margin: 0 0 .3rem; }
+.deliverables h4 { font-size: 1rem; margin: 1rem 0 .2rem; }
+.deliv-list { margin: .4rem 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.deliv-list a { display: inline-block; min-height: 24px; }
 .tool-card > div { flex: 1 1 18rem; }
 .tool-card h3 { margin: 0 0 .25rem; font-family: var(--sans); font-size: 1.1rem; font-weight: 600; }
 .tool-card p { margin: 0 0 .25rem; }

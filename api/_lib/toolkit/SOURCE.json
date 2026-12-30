@@ -51,7 +51,7 @@
     },
     "operating-playbook": {
       "current_version": 1,
-      "toolkit_commit": "1551276"
+      "toolkit_commit": "73f1f83"
     }
   }
 }
