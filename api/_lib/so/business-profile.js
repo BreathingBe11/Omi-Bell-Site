@@ -193,6 +193,8 @@ async function businessProfile(sql, userId, cohortId) {
       systems_plan: null,
       // Days 15–19: goals, KPIs (targets, target history, latest result, status), review rhythm and the Leadership Decision Log.
       scorecards: null,
+      // Day 21: the final 30-day commitment and playbook review date.
+      playbook: null,
     },
     private: {
       operations_audit: audit,
@@ -247,6 +249,7 @@ async function businessProfile(sql, userId, cohortId) {
     const x = opbRow.tool.engine.profileSection(opbRow.def, opbRow.r.answers, { profile });
     profile.shareable.systems_plan = x.shareable;
     profile.shareable.scorecards = x.scorecards || null;
+    profile.shareable.playbook = x.playbook || null;
     profile.private.systems_plan_analysis = x.private;
   }
   return profile;

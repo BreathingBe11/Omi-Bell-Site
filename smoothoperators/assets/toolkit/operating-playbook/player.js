@@ -73,7 +73,7 @@
       if (destroyed) return;
       if (board) { board.destroy(); board = null; }
       if (story) { story.destroy(); story = null; }
-      if (module === 'playbook') return renderPlaybookPlaceholder();
+      if (module === 'playbook') return renderPlaybook();
       if (st.tab) return renderSC();
       if (st.view === 'story') return renderStory();
       if (st.view === 'done') return renderDone();
@@ -86,9 +86,6 @@
       if (!T.ui || !T.ui.story) { toPlan(); return; }
       story = T.ui.story(el.querySelector('[data-story]'), { label: S.story.label, scenes, skipLabel: S.story.skip, onSkip: toPlan, cta: { label: S.story.cta, run: toPlan } });
       if (!st.a.systems.story_seen_at) { st.a.systems.story_seen_at = now(); changed(); }
-    }
-    function renderPlaybookPlaceholder() {
-      el.innerHTML = `<section class="opb-wrap"><p class="opb-kicker">${esc(def.modules.playbook.week)} · Day ${def.modules.playbook.day}</p><h2 class="opb-title" tabindex="-1">${esc(def.modules.playbook.title)}</h2><p>${esc(def.modules.playbook.opens)}</p></section>`;
     }
     function exportsHtml() {
       return `<div class="opb-row opb-exports"><button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="print">Print plan</button>
@@ -238,6 +235,89 @@ ${exportsHtml()}
 ${opts.next ? nextHtml(opts.next) : ''}${sr}</section>`;
     }
 
+
+    // ============================================================ Day 21 · Business Operating Playbook
+    const PB = def.playbook;
+    function renderPlaybook() {
+      if (st.pbView === 'story') return renderPbStory();
+      if (st.pbView === 'done') return renderPbDone();
+      return renderPbBook();
+    }
+    function renderPbStory() {
+      el.innerHTML = '<div data-story></div>';
+      const toBook = () => { st.pbView = 'book'; render(); focusTitle(); };
+      if (!T.ui || !T.ui.story) { toBook(); return; }
+      story = T.ui.story(el.querySelector('[data-story]'), { label: PB.story.label, scenes: E.playbookScenes(def, st.a, related), skipLabel: PB.story.skip, onSkip: toBook, cta: { label: PB.story.cta, run: toBook } });
+      if (!st.a.playbook.story_seen_at) { st.a.playbook.story_seen_at = now(); changed(); }
+    }
+    // The document as on-screen HTML: headings fit inside the page, wide tables scroll on their own.
+    function docHtml(doc) {
+      let n = 0;
+      return T.ui.doc.html(doc).replace(/<h1>/g, '<p class="opb-doc-t">').replace(/<\/h1>/g, '</p>').replace(/<h2>/g, () => `<h3 class="opb-doc-h" id="${uid}-sec-${n++}">`).replace(/<\/h2>/g, '</h3>')
+        .replace(/<table>/g, '<div class="opb-tablewrap" role="region" tabindex="0" aria-label="Table"><table class="opb-ro">').replace(/<\/table>/g, '</table></div>');
+    }
+    function pbExports() {
+      return `<div class="opb-row opb-exports"><button type="button" class="opb-btn opb-btn-primary opb-btn-sm" data-act="pb-pdf" data-part="all">Download my full Playbook (PDF)</button><button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="pb-print">Print</button></div>
+<details class="opb-details" data-sec="pb-more"${st.open.has('pb-more') ? ' open' : ''}><summary>More downloads</summary><div class="opb-row opb-exports">
+<button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="pb-pdf" data-part="standards">Week One: Standards (PDF)</button>
+<button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="pb-pdf" data-part="systems">Week Two: Systems (PDF)</button>
+<button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="pb-pdf" data-part="scorecards">Week Three: Scorecards (PDF)</button>
+<button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="sc-csv">Scorecard (CSV)</button>
+<button type="button" class="opb-btn opb-btn-secondary opb-btn-sm" data-act="csv">Roadmap (CSV)</button></div></details><p class="opb-small opb-muted" data-export-msg aria-live="polite"></p>`;
+    }
+    function renderPbBook() {
+      const M = def.modules.playbook; const biz = E.businessName(related); const p = st.a.playbook; const C = PB.commit;
+      const doc = E.playbookDocument(def, st.a, related, now());
+      const pil = E.pillars(def, st.a, related);
+      const open = E.unfinishedDays(def, st.a, related);
+      const done = E.moduleStatus(def, st.a, 'playbook') === 'completed';
+      el.innerHTML = `<div class="opb-wrap"><header class="opb-head"><p class="opb-kicker">${esc(M.week)} · Day ${M.day} · ${esc(M.lesson)}</p><h2 class="opb-title" tabindex="-1">${esc(M.title)}</h2>${biz ? `<p class="opb-biz">${esc(biz)}</p>` : ''}
+<p class="opb-lead">${esc(PB.intro)}</p><div class="opb-row opb-row-between"><button type="button" class="opb-link" data-act="pb-replay">Replay your 21-day story</button><p class="opb-save" data-save aria-live="polite"></p></div></header>
+<ol class="opb-pillars">${pil.map(x => `<li class="opb-pillar opb-pillar-${x.status}"><span class="opb-pillar-i" aria-hidden="true">${x.status === 'completed' ? '✓' : x.status === 'in_progress' ? '◐' : '○'}</span><div><p class="opb-kicker">${esc(x.week)}</p><p class="opb-pillar-t">${esc(x.label)}</p><p class="opb-small">${x.done} of ${x.total} days complete</p></div></li>`).join('')}</ol>
+${open.length ? `<details class="opb-details opb-open-days" data-sec="pb-open"${st.open.has('pb-open') ? ' open' : ''}><summary>${E.plural(open.length, 'day')} still open. Your playbook shows what’s missing; finish them any time and it updates.</summary><ul class="opb-list">${open.map(d => `<li>${links[d.day] ? `<a href="${esc(links[d.day])}">Day ${d.day}: ${esc(d.title)}</a>` : `Day ${d.day}: ${esc(d.title)}`} <span class="opb-small opb-muted">(${d.status === 'in_progress' ? 'in progress' : 'not started'})</span></li>`).join('')}</ul></details>` : ''}
+${pbExports()}
+<nav class="opb-toc" aria-label="Playbook contents"><ol>${doc.sections.map((s, i) => `${s.part ? `<li class="opb-toc-part">${esc(s.part)}</li>` : ''}<li><a href="#${uid}-sec-${i}">${esc(s.title)}</a></li>`).join('')}</ol></nav>
+<article class="opb-docview" aria-label="${esc(M.title)}">${docHtml(doc)}</article>
+<section class="opb-sc opb-final" aria-labelledby="${uid}-fc"><h3 id="${uid}-fc" class="opb-h3">${esc(C.title)}</h3><p class="opb-small opb-muted">${esc(C.help)}</p>
+<div class="opb-grid"><div class="opb-field opb-span"><label for="${uid}-po">${esc(C.outcome)}</label><textarea id="${uid}-po" rows="2" maxlength="600" data-pb="outcome">${esc(p.outcome)}</textarea></div>
+<div class="opb-field opb-span"><label for="${uid}-pbh">${esc(C.behavior)}</label><textarea id="${uid}-pbh" rows="2" maxlength="400" data-pb="behavior">${esc(p.behavior)}</textarea></div>
+<div class="opb-field"><label for="${uid}-pr">${esc(C.review)}</label><input id="${uid}-pr" type="date" value="${esc(p.review_date || '')}" data-pb="review_date"></div></div>
+<div class="opb-sda"><p class="opb-bt">Small doable action</p><p>${esc(C.action)}</p></div>
+${st.missing ? `<div class="opb-missing" role="alert" tabindex="-1" data-missing><p>Before you save:</p><ul>${st.missing.map(x => `<li>${esc(x.label)}</li>`).join('')}</ul></div>` : ''}
+<div class="opb-row opb-row-end"><button type="button" class="opb-btn opb-btn-primary" data-act="pb-submit"${st.busy ? ' disabled' : ''}>${st.busy ? 'Saving…' : done ? 'Save changes' : 'Save my commitment'}</button></div><p class="opb-error" data-error role="alert" hidden></p></section>
+${sr}</div>`;
+      setSave(save.status);
+    }
+    function renderPbDone() {
+      const Cl = PB.closing; const p = st.a.playbook;
+      el.innerHTML = `<section class="opb-wrap opb-closing" aria-labelledby="${uid}-cl"><p class="opb-kicker">Week Three · Day 21</p><h2 id="${uid}-cl" class="opb-title opb-hero" tabindex="-1">${esc(Cl.headline)}</h2><p class="opb-lead">${esc(Cl.body)}</p>
+<div class="opb-sda"><p class="opb-bt">Your next 30 days</p><p><strong>${esc(p.outcome)}</strong></p><p>Leadership behavior: ${esc(p.behavior)}</p><p>Playbook review: ${esc(p.review_date || '')}</p></div>
+${pbExports()}
+<div class="opb-row"><button type="button" class="opb-btn opb-btn-secondary" data-act="pb-book">Back to my Playbook</button>${entry === 'day' && exitHref ? `<a class="opb-btn opb-btn-ghost" href="${esc(exitHref)}">Return to today’s curriculum</a>` : ''}</div>
+${opts.next ? nextHtml(opts.next) : ''}${sr}</section>`;
+    }
+    async function pbSubmit() {
+      const v = E.validateSubmit(def, st.a, 'playbook');
+      if (!v.complete) { st.missing = v.missing; rerender('[data-missing]'); return; }
+      st.missing = null; st.busy = true; rerender();
+      try {
+        await settle();
+        const r = await opts.adapter.submit(clone(E.normalize(def, st.a)));
+        if (r && r.answers) st.a = E.normalize(def, r.answers);
+        st.busy = false; setSave('saved'); st.pbView = 'done'; render(); focusTitle();
+      } catch (e) {
+        st.busy = false; rerender();
+        const err = el.querySelector('[data-error]'); if (err) { err.hidden = false; err.textContent = isReadOnlyError(e) ? 'Preview: this isn’t saved here.' : `${(e && e.message) || 'That didn’t save.'} Try again.`; }
+      }
+    }
+    function pbClick(b, act) {
+      if (act === 'pb-replay') { st.pbView = 'story'; render(); return true; }
+      if (act === 'pb-book') { st.pbView = 'book'; render(); focusTitle(); return true; }
+      if (act === 'pb-print') { T.ui.doc.print(E.playbookDocument(def, st.a, related, now())); return true; }
+      if (act === 'pb-pdf') { const part = b.dataset.part || 'all'; exportDoc(E.playbookDocument(def, st.a, related, now(), part), part === 'all' ? 'business-operating-playbook' : `playbook-${part}`); return true; }
+      if (act === 'pb-submit') { pbSubmit(); return true; }
+      return false;
+    }
 
     // ============================================================ Business Scorecard Builder (Days 15–19)
     const SC = def.scorecards;
@@ -610,6 +690,7 @@ ${sdaBox('decisions')}<p class="opb-quote">${esc(T2.closing)}</p>${saveBox('deci
       if (act === 'retry') { flush(); return; }
       if (act === 'complete-day') { completeDay(b); return; }
       if (act.startsWith('sc-')) { scClick(b, act); return; }
+      if (act.startsWith('pb-') && pbClick(b, act)) return;
       if (act === 'step') { goStep(b.dataset.step); return; }
       if (act === 'replay') { st.view = 'story'; render(); return; }
       if (act === 'back-plan') { st.view = 'plan'; render(); focusTitle(); return; }
@@ -637,6 +718,7 @@ ${sdaBox('decisions')}<p class="opb-quote">${esc(T2.closing)}</p>${saveBox('deci
     function fieldTarget(t) { const box = t.closest('[data-action]'); return box ? box.dataset.action : null; }
     function onInput(e) {
       const t = e.target;
+      if (t.dataset.pb && t.tagName === 'TEXTAREA') { st.a.playbook[t.dataset.pb] = t.value; changed(1000); return; }
       if (t.dataset.f && fieldTarget(t)) {
         const id = fieldTarget(t);
         const k = t.dataset.f;
@@ -648,6 +730,7 @@ ${sdaBox('decisions')}<p class="opb-quote">${esc(T2.closing)}</p>${saveBox('deci
     function onChange(e) {
       const t = e.target;
       if (st.tab && scChange(t)) return;
+      if (t.dataset.pb) { st.a.playbook[t.dataset.pb] = t.value || (t.dataset.pb === 'review_date' ? null : ''); changed(); return; }
       if (t.dataset.f && fieldTarget(t)) {
         const id = fieldTarget(t); const k = t.dataset.f;
         const val = k === 'column' ? (t.value || null) : t.value;
@@ -696,6 +779,7 @@ ${sdaBox('decisions')}<p class="opb-quote">${esc(T2.closing)}</p>${saveBox('deci
         st.submitted = !!(s && s.submitted_at) && E.moduleStatus(def, st.a, 'systems') === 'completed';
         st.step = st.a.systems.step || 'plan';
         st.view = module === 'systems' && !st.a.systems.story_seen_at && entry === 'day' ? 'story' : 'plan';
+        if (module === 'playbook') { const pd = E.moduleStatus(def, st.a, 'playbook') === 'completed'; st.pbView = !st.a.playbook.story_seen_at && entry === 'day' ? 'story' : pd && entry === 'day' ? 'done' : 'book'; }
         if (st.tab && !st.a.scorecards.modules[st.tab].visited_at && !st.readOnly) { st.a.scorecards.modules[st.tab].visited_at = now(); changed(); }
         render();
         if (st.view === 'plan') setSave('idle');
