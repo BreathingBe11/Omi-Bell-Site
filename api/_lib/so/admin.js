@@ -14,6 +14,7 @@ const { requireAdmin } = require('./identity');
 const { SITE_CONTENT, SITE_CONTENT_KEYS } = require('./content');
 const member = require('./member');
 const payments = require('./payments');
+const daily = require('./daily');
 
 const { HttpError } = H;
 const routes = {};
@@ -670,6 +671,8 @@ routes['PUT admin/content/:key'] = admin(async ({ query, sql, req, params, admin
   let value = H.text(b.value, { max: 60000, field: def.label, multiline: true });
   const status = H.oneOf(b.status, ['draft', 'published'], 'Status');
   if (key === 'support.email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) throw new HttpError(400, 'invalid_input', 'Enter a valid email address.');
+  if (key === 'email.daily_time' && !daily.isSendTime(value)) throw new HttpError(400, 'invalid_input', 'Enter a time from 06:00 to 11:00, such as 06:00.');
+  if (key === 'email.daily_audience') H.oneOf(value, daily.AUDIENCES, 'Who gets the daily email');
   if (key === 'about.photo_url' && value) value = H.optionalUrl(value, { field: 'Photo URL', allowRelative: true });
   if (status === 'published' && !value && def.default === '') throw new HttpError(400, 'invalid_input', 'Write the text before publishing it.');
   const before = (await sql`select value, status from so_site_content where key = ${key}`)[0] || null;

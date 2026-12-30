@@ -651,6 +651,8 @@ async function sampleVars(sql, cohort) {
     refund_amount: '$997.00', refund_message: refunds.refundMessage({ status: 'pending', amount_cents: 99700 }, 99700, (await C.loadContent(sql)).get('purchase.refund_timing')),
     thread_subject: 'Question about my account', thread_link: `${env.siteUrl()}${env.BASE_PATH}/app/help`, call_title: 'Solutions Seat',
     call_time: 'Wednesday, January 6 at 1:00 p.m. PST',
+    day_number: 1, day_title: 'Where the business depends on you', day_summary: '(The day’s approved preview summary appears here, if it has one.)',
+    day_link: `${env.siteUrl()}${env.BASE_PATH}/login?next=%2Fapp%2Fday%2F1`, off_link: `${env.siteUrl()}/api/so/daily-email/off?example`,
     account_link: `${env.siteUrl()}${env.BASE_PATH}/login?next=%2Fapp&email=jordan%40example.com`,
     member_name: 'Jordan Rivera', member_email: 'jordan@example.com', member_phone: '(555) 555-0123', member_zip: '90034', amount: '$997',
     price_label: 'Black Friday–Cyber Monday sale', business_name: 'Rivera Studio', website: 'https://rivera.example.com', business_stage: 'Growing: steady, repeat revenue',

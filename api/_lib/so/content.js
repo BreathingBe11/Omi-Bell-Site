@@ -71,6 +71,8 @@ const SITE_CONTENT = [
   ['calls.recording_policy', 'Live calls are recorded. Recordings are available inside the platform for your 12-month access period.', 'Call recording & replay policy (required before live sales)', 'Purchase & legal', true],
   ['legal.terms', LEGAL.TERMS, 'Terms of purchase / use (full text; "## " = heading, "- " = bullet)', 'Purchase & legal', true],
   ['legal.privacy', LEGAL.PRIVACY, 'Privacy policy (full text; "## " = heading, "- " = bullet)', 'Purchase & legal', true],
+  ['email.daily_time', '06:00', 'Daily email: send time, cohort timezone (HH:MM, from 06:00 to 11:00)', 'Daily email'],
+  ['email.daily_audience', 'everyone', 'Daily email: who gets it. "everyone" = all members except those who turn it off; "opted_in" = only members who tick the box', 'Daily email'],
   ['support.email', 'hello@omisworld.com', 'Support email address', 'Support'],
   ['support.note', 'Inside the platform, you can submit questions and chat back and forth with Omi in the support area. During the 21-day cohort, Omi responds within 24 hours, Monday through Friday. Questions sent over the weekend receive a response by the end of Monday.', 'Support expectations (e.g. response time)', 'Support', true],
 ].map(([key, def, label, group, multiline]) => ({ key, default: def, label, group, multiline: !!multiline }));

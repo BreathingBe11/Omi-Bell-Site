@@ -129,16 +129,6 @@ async function sendDueReminders(sql, now, { actor = 'system' } = {}) {
   return { sent: ids.length };
 }
 
-function page(res, title, body) {
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  res.statusCode = 200;
-  res.end(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>${H.escapeHtml(title)}</title><link rel="stylesheet" href="${env.BASE_PATH}/assets/so.css"></head>
-<body><main id="main" class="band"><div class="wrap narrow"><p class="wordmark">Smooth Operators</p><h1>${H.escapeHtml(title)}</h1>${body}</div></main></body></html>`);
-  return H.HANDLED;
-}
-
 // ------------------------------------------------ special pricing inquiries
 // "Missed the flash sale?" Open only once the sale window has ended, until the
 // cohort is over. Each request is saved and emailed to Omi.
@@ -218,17 +208,14 @@ const routes = {
 
   'GET leads/unsubscribe': async ({ sql, query, res }) => {
     const token = String(query.token || '');
-    if (!/^[0-9a-f]{20,64}$/.test(token)) return page(res, 'Link not recognized', '<p>This unsubscribe link isn’t valid.</p>');
+    if (!/^[0-9a-f]{20,64}$/.test(token)) return H.simplePage(res, 'Link not recognized', '<p>This unsubscribe link isn’t valid.</p>');
     await sql`update so_leads set unsubscribed_at = coalesce(unsubscribed_at, now()), updated_at = now() where unsubscribe_token = ${token}`;
-    return page(res, 'You’re unsubscribed', '<p>We won’t send you any more reminders about finishing your enrollment.</p>');
+    return H.simplePage(res, 'You’re unsubscribed', '<p>We won’t send you any more reminders about finishing your enrollment.</p>');
   },
 
   // Vercel Cron (daily). Vercel sends "Authorization: Bearer $CRON_SECRET".
   'GET cron/reminders': async ({ sql, req, now }) => {
-    const secret = process.env.CRON_SECRET;
-    const given = Buffer.from(String(req.headers.authorization || ''));
-    const want = Buffer.from(`Bearer ${secret || ''}`);
-    if (!secret || given.length !== want.length || !require('crypto').timingSafeEqual(given, want)) throw new HttpError(401, 'unauthorized', 'Not allowed.');
+    H.requireCron(req);
     return sendDueReminders(sql, now, { actor: 'cron' });
   },
 

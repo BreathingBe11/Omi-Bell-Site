@@ -171,6 +171,19 @@ You’re receiving this because you opted in to cohort reminders. You can change
 Open your cohort space: {{app_link}}
 
 You’re receiving this because you opted in to cohort reminders. You can change that in your account.`, ['start_date']],
+  daily_content: ['Daily email: a day is open (automatic)', 'optional',
+    'Day {{day_number}} is open: {{day_title}}',
+    `Hi {{first_name}},
+
+Day {{day_number}} of {{cohort_name}} is open: {{day_title}}.
+
+{{day_summary}}
+
+Go to Day {{day_number}}: {{day_link}}
+
+Plan for 5–10 minutes of guided audio and about 20–40 minutes to apply the day’s work. If you’ve missed a day, it’s still there waiting for you.
+
+Don’t want a daily email? Turn it off: {{off_link}}`, ['day_number', 'day_title', 'day_summary', 'day_link', 'off_link']],
   call_reminder: ['Solutions Seat reminder (optional)', 'optional',
     'Solutions Seat: {{call_time}}',
     `Hi {{first_name}},
@@ -254,8 +267,11 @@ async function enqueue(db, { key, dedupeKey, to, userId = null, cohortId = null,
   return rows[0] || null;
 }
 
-function toHtml(text) {
-  const linked = escapeHtml(text).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#5b2a5e">$1</a>');
+// labelLinks: "Go to Day 3: https://…" becomes a link reading "Go to Day 3" (the plain-text version keeps the address).
+function toHtml(text, { labelLinks = false } = {}) {
+  let safe = escapeHtml(text);
+  if (labelLinks) safe = safe.replace(/([^\n:.?!]+): (https?:\/\/[^\s<]+)$/gm, (_, label, url) => `${/^\s*/.exec(label)[0]}<a href="${url}" style="color:#5b2a5e;font-weight:bold">${label.trim()}</a>`);
+  const linked = labelLinks ? safe : safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#5b2a5e">$1</a>');
   const paras = linked.split(/\n\s*\n/).map(p => `<p style="margin:0 0 16px">${p.replace(/\n/g, '<br>')}</p>`).join('');
   return `<div style="font-family:Georgia,serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#3a1f3d;background:#fbf7f1;line-height:1.7;font-size:16px">
 <p style="font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#87482a;margin:0 0 20px">Smooth Operators</p>${paras}</div>`;
@@ -290,7 +306,7 @@ async function processOutbox(sql, { ids = null, limit = 20 } = {}) {
           ...(process.env.SO_EMAIL_REPLY_TO ? { reply_to: process.env.SO_EMAIL_REPLY_TO } : {}),
           subject: mode === 'sandbox' ? `[sandbox → ${m.to_email}] ${m.subject}` : m.subject,
           text: m.body_text,
-          html: toHtml(m.body_text),
+          html: toHtml(m.body_text, { labelLinks: m.template_key === 'daily_content' }),
           tags: [{ name: 'so_outbox', value: m.id.replace(/-/g, '') }],
         }),
         signal: AbortSignal.timeout(10000),
